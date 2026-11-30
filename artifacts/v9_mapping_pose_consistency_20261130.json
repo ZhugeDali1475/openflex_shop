@@ -1,0 +1,456 @@
+{
+  "scope": "v9_mapping_coordinate_chain_diagnosis_and_candidate_map_NOT_PHYSICAL",
+  "physical_verification": false,
+  "original_profile_map_unchanged": true,
+  "coordinate_probe": {
+    "route_result": "PASS",
+    "waypoints": [
+      {
+        "target_odom": [
+          0.0,
+          2.8,
+          -1.5707963267948966
+        ],
+        "wheel_odom": [
+          0.0,
+          2.829892,
+          -1.570796
+        ],
+        "lio_odom": [
+          0.031405,
+          0.225702,
+          0.016679
+        ]
+      },
+      {
+        "target_odom": [
+          -1.0,
+          2.8,
+          -1.5707963267948966
+        ],
+        "wheel_odom": [
+          -0.970158,
+          2.800001,
+          -1.570796
+        ],
+        "lio_odom": [
+          1.004274,
+          0.273679,
+          0.024516
+        ]
+      },
+      {
+        "target_odom": [
+          0.0,
+          2.8,
+          -1.5707963267948966
+        ],
+        "wheel_odom": [
+          -0.029469,
+          2.8,
+          -1.570796
+        ],
+        "lio_odom": [
+          0.075152,
+          0.224237,
+          0.029539
+        ]
+      },
+      {
+        "target_odom": [
+          0.0,
+          3.6,
+          -1.5707963267948966
+        ],
+        "wheel_odom": [
+          -6e-06,
+          3.570411,
+          -1.570796
+        ],
+        "lio_odom": [
+          0.038933,
+          0.003047,
+          0.020528
+        ]
+      }
+    ],
+    "finding": "Before correction, at target x=-1.0 wheel odom was about -0.970 m while raw FAST-LIO odom was about +1.004 m; FAST-LIO also used its gravity-aligned origin, whereas PGO treated it as the wheel/map plane pose."
+  },
+  "correction": {
+    "mapping_body_frame": "base_link",
+    "pgo_keyframe_odom_topic": "/swerve_drive_controller/odom",
+    "body_cloud_to_base_link": "inverse T_imu_base composed with LiDAR-to-IMU extrinsic",
+    "mapping_self_filter": "enabled; mapping-only self-return removal",
+    "fastlio2_build": "PASS",
+    "mujoco_mapping_package_build": "existing overlay missing transitive packages; source configs were synced to local overlay for the runtime probe"
+  },
+  "full_candidate_route": {
+    "result": "PASS",
+    "completed_waypoints": 7,
+    "total_waypoints": 7,
+    "muJoCo_safety_stop": false,
+    "waypoints_odom": [
+      [
+        0.0,
+        3.6,
+        -1.5707963267948966
+      ],
+      [
+        0.0,
+        2.8,
+        -1.5707963267948966
+      ],
+      [
+        -2.3,
+        2.8,
+        -1.5707963267948966
+      ],
+      [
+        -2.3,
+        0.3,
+        -1.5707963267948966
+      ],
+      [
+        -2.3,
+        2.8,
+        -1.5707963267948966
+      ],
+      [
+        0.0,
+        2.8,
+        -1.5707963267948966
+      ],
+      [
+        0.0,
+        3.6,
+        -1.5707963267948966
+      ]
+    ],
+    "pgO_saved_keyframes": 42,
+    "pgO_saved_keyframe_bounds_xy": {
+      "x": [
+        -2.30516,
+        -3.28151e-27
+      ],
+      "y": [
+        0.451993,
+        3.6
+      ]
+    },
+    "selected_keyframes": [
+      {
+        "patch": "0.pcd",
+        "x": -3.28151e-27,
+        "y": 3.6,
+        "yaw": -1.5707969456925137
+      },
+      {
+        "patch": "5.pcd",
+        "x": -0.507029,
+        "y": 2.79962,
+        "yaw": -1.5708676576733267
+      },
+      {
+        "patch": "10.pcd",
+        "x": -1.77795,
+        "y": 2.79904,
+        "yaw": -1.5709440295720718
+      },
+      {
+        "patch": "15.pcd",
+        "x": -2.30291,
+        "y": 2.00266,
+        "yaw": -1.5710232332971061
+      },
+      {
+        "patch": "20.pcd",
+        "x": -2.30416,
+        "y": 0.712105,
+        "yaw": -1.5710911248988433
+      },
+      {
+        "patch": "25.pcd",
+        "x": -2.30482,
+        "y": 1.47995,
+        "yaw": -1.571156190014523
+      },
+      {
+        "patch": "30.pcd",
+        "x": -2.3013,
+        "y": 2.77063,
+        "yaw": -1.5712325735676336
+      },
+      {
+        "patch": "35.pcd",
+        "x": -1.02464,
+        "y": 2.79573,
+        "yaw": -1.5713089609155328
+      },
+      {
+        "patch": "40.pcd",
+        "x": -0.00705381,
+        "y": 3.15577,
+        "yaw": -1.5713400822692636
+      }
+    ]
+  },
+  "candidate_assets": {
+    "root": "/tmp/openflex_mapping_group1_widefilter_20261130/map_20261130_171844",
+    "pcd_sha256": "a6ddafcf73420a9eac65d69062f2ce829cda53e6453791e962ae148338a2c57c",
+    "poses_sha256": "9d40b39e22b53859674b245f1024068e635272dfffc8a7dd0062ad06f932dd3f",
+    "map_yaml_sha256": "0d39c7cd66770fafef32db175d5fd40021a83fb47ffebad2bba8f61506982b66",
+    "map_pgm_sha256": "31bff6bc78b263d9f4c584de230302ebad04ce64c7a39be1585263d863eb133e"
+  },
+  "viewpoint_footprint_audit": {
+    "candidate_profile": "/tmp/openflex_known_map_group1_widefilter.yaml",
+    "summary": {
+      "free": 0,
+      "unknown": 7,
+      "occupied": 5
+    },
+    "viewpoints": [
+      {
+        "viewpoint_id": "shelf_view_shelf_group_1_00",
+        "goal_map": [
+          -2.2525000000000004,
+          0.42999999999999994,
+          0.0
+        ],
+        "center_cell": [
+          51,
+          49
+        ],
+        "center_state": "unknown",
+        "footprint_state": "unknown",
+        "footprint_cell_counts": {
+          "occupied": 0,
+          "unknown": 318,
+          "free": 62,
+          "outside": 0
+        }
+      },
+      {
+        "viewpoint_id": "shelf_view_shelf_group_1_01",
+        "goal_map": [
+          -2.2525000000000004,
+          0.73,
+          0.0
+        ],
+        "center_cell": [
+          51,
+          55
+        ],
+        "center_state": "free",
+        "footprint_state": "unknown",
+        "footprint_cell_counts": {
+          "occupied": 0,
+          "unknown": 262,
+          "free": 118,
+          "outside": 0
+        }
+      },
+      {
+        "viewpoint_id": "shelf_view_shelf_group_1_02",
+        "goal_map": [
+          -2.2525000000000004,
+          1.0299999999999998,
+          0.0
+        ],
+        "center_cell": [
+          51,
+          61
+        ],
+        "center_state": "free",
+        "footprint_state": "unknown",
+        "footprint_cell_counts": {
+          "occupied": 0,
+          "unknown": 192,
+          "free": 188,
+          "outside": 0
+        }
+      },
+      {
+        "viewpoint_id": "shelf_view_shelf_group_1_03",
+        "goal_map": [
+          -2.2525000000000004,
+          1.3299999999999998,
+          0.0
+        ],
+        "center_cell": [
+          51,
+          67
+        ],
+        "center_state": "free",
+        "footprint_state": "unknown",
+        "footprint_cell_counts": {
+          "occupied": 0,
+          "unknown": 132,
+          "free": 248,
+          "outside": 0
+        }
+      },
+      {
+        "viewpoint_id": "shelf_view_shelf_group_1_04",
+        "goal_map": [
+          -2.2525000000000004,
+          1.63,
+          0.0
+        ],
+        "center_cell": [
+          51,
+          73
+        ],
+        "center_state": "free",
+        "footprint_state": "unknown",
+        "footprint_cell_counts": {
+          "occupied": 0,
+          "unknown": 76,
+          "free": 304,
+          "outside": 0
+        }
+      },
+      {
+        "viewpoint_id": "shelf_view_shelf_group_1_05",
+        "goal_map": [
+          -2.2525000000000004,
+          1.93,
+          0.0
+        ],
+        "center_cell": [
+          51,
+          79
+        ],
+        "center_state": "free",
+        "footprint_state": "unknown",
+        "footprint_cell_counts": {
+          "occupied": 0,
+          "unknown": 48,
+          "free": 332,
+          "outside": 0
+        }
+      },
+      {
+        "viewpoint_id": "shelf_view_thesis_shelf_00",
+        "goal_map": [
+          -0.05249999999999999,
+          0.42999999999999994,
+          0.0
+        ],
+        "center_cell": [
+          95,
+          49
+        ],
+        "center_state": "unknown",
+        "footprint_state": "occupied",
+        "footprint_cell_counts": {
+          "occupied": 3,
+          "unknown": 377,
+          "free": 0,
+          "outside": 0
+        }
+      },
+      {
+        "viewpoint_id": "shelf_view_thesis_shelf_01",
+        "goal_map": [
+          -0.05249999999999999,
+          0.73,
+          0.0
+        ],
+        "center_cell": [
+          95,
+          55
+        ],
+        "center_state": "unknown",
+        "footprint_state": "occupied",
+        "footprint_cell_counts": {
+          "occupied": 6,
+          "unknown": 374,
+          "free": 0,
+          "outside": 0
+        }
+      },
+      {
+        "viewpoint_id": "shelf_view_thesis_shelf_02",
+        "goal_map": [
+          -0.05249999999999999,
+          1.0299999999999998,
+          0.0
+        ],
+        "center_cell": [
+          95,
+          61
+        ],
+        "center_state": "unknown",
+        "footprint_state": "occupied",
+        "footprint_cell_counts": {
+          "occupied": 9,
+          "unknown": 371,
+          "free": 0,
+          "outside": 0
+        }
+      },
+      {
+        "viewpoint_id": "shelf_view_thesis_shelf_03",
+        "goal_map": [
+          -0.05249999999999999,
+          1.3299999999999998,
+          0.0
+        ],
+        "center_cell": [
+          95,
+          67
+        ],
+        "center_state": "unknown",
+        "footprint_state": "occupied",
+        "footprint_cell_counts": {
+          "occupied": 6,
+          "unknown": 370,
+          "free": 4,
+          "outside": 0
+        }
+      },
+      {
+        "viewpoint_id": "shelf_view_thesis_shelf_04",
+        "goal_map": [
+          -0.05249999999999999,
+          1.63,
+          0.0
+        ],
+        "center_cell": [
+          95,
+          73
+        ],
+        "center_state": "unknown",
+        "footprint_state": "occupied",
+        "footprint_cell_counts": {
+          "occupied": 3,
+          "unknown": 346,
+          "free": 31,
+          "outside": 0
+        }
+      },
+      {
+        "viewpoint_id": "shelf_view_thesis_shelf_05",
+        "goal_map": [
+          -0.05249999999999999,
+          1.93,
+          0.0
+        ],
+        "center_cell": [
+          95,
+          79
+        ],
+        "center_state": "free",
+        "footprint_state": "unknown",
+        "footprint_cell_counts": {
+          "occupied": 0,
+          "unknown": 279,
+          "free": 101,
+          "outside": 0
+        }
+      }
+    ],
+    "result": "REJECTED; candidate does not satisfy the all-free footprint contract"
+  },
+  "next_gate": "Determine and correct remaining point-cloud/map projection coverage and obstacle artifacts; keep the existing frozen profile and online search disabled until all 12 footprints are free."
+}

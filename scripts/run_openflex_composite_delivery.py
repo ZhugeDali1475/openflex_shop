@@ -112,6 +112,10 @@ def scene_reset(arguments, log):
         'OPENFLEX_SIM_SCENE_CONFIG': str(arguments.scene_yaml),
         'OPENFLEX_SIM_SHELF_SCENE_CONFIG': str(arguments.shelf_scene),
         'OPENFLEX_SIM_SHELF_SCENE': str(arguments.shelf_scene),
+        'OPENFLEX_KNOWN_MAP_PROFILE': str(
+            ROOT / 'openflex_ws/src/openflex_thesis/'
+            'openflex_thesis_experiments/config/known_map_profile.yaml'),
+        'OPENFLEX_KNOWN_MAP_ROOT': str(ROOT),
     })
     active = any(openflex_runtime.active(unit) for unit in openflex_runtime.UNITS.values())
     if active or openflex_runtime.pending_operations():

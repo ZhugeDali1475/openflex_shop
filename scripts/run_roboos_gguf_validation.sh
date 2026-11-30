@@ -4,7 +4,7 @@ set -euo pipefail
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 python_path="$project_root/.venvs/roboos-client/bin/python"
 if [[ ! -x "$python_path" ]]; then
-    printf '缺少独立客户端环境，请参阅 ROBOOS_GGUF_INTEGRATION_CN.md。\n' >&2
+    printf '缺少独立客户端环境，请参阅 README.md 和 OPENFLEX_THESIS_MASTER_TASK_PLAN_CN.md。\n' >&2
     exit 1
 fi
 cd "$project_root"

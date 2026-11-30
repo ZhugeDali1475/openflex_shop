@@ -1,0 +1,37 @@
+# E1 deterministic reset profile: base at odom origin, no object motion/randomization,
+# and no occluder body because E1 targets are synthetic task-space points.
+openflex_thesis_mujoco_bridge:
+  ros__parameters:
+    initial_base_pose: [0.0, 0.0, 0.0]
+    object_nominal_pose: [-5.0, -5.0, 0.84, 3.141592653589793]
+    object_randomization_xy_m: [0.0, 0.0]
+    object_randomization_yaw_rad: 0.0
+    occlusion_probability: 0.0
+    occluder_free_joint: ""
+    environment_body_names:
+      - divider_line
+      - divider_black_1
+      - divider_black_3
+      - divider_black_5
+      - divider_black_7
+      - divider_black_9
+      - divider_black_11
+      - divider_black_13
+      - divider_black_15
+      - divider_black_17
+      - divider_black_19
+      - divider_black_21
+      - divider_black_23
+      - divider_black_25
+      - divider_black_27
+      - divider_black_29
+      - boundary_top
+      - boundary_left
+      - boundary_right
+      - wall_top
+      - wall_left
+      - wall_right
+      - shelf_group_1
+      - thesis_shelf
+      - thesis_delivery_table
+      - counter_top_right

@@ -246,6 +246,9 @@ class MujocoBridgeNode(Node):
             # Oracle/debug profiles may publish simulator TF.  Estimator
             # profiles must disable it so no ground-truth pose reaches /tf.
             "publish_ground_truth_tf": True,
+            # Mapping mode may expose only the simulated wheel-odometry edge;
+            # LIO/PGO then owns map->odom.
+            "publish_ground_truth_odom_tf": False,
             "camera_rate_hz": 5.0,
             "publish_lidar": False,
             "lidar_rate_hz": 10.0,
@@ -263,7 +266,11 @@ class MujocoBridgeNode(Node):
             "max_angular_rps": 0.80,
             "object_id": "thesis_item_01",
             "initial_base_pose": [0.0, 0.0, 0.0],
-            "inactive_arm_park_positions": [-0.7, -1.2, 0.4, 1.2, 0.0, 0.0, 0.0],
+            # Keep the code fallback aligned with config/mujoco.yaml.  The
+            # launch profile remains the authoritative experiment input, but
+            # a missing parameter must not silently restore the old shelf-
+            # contacting posture.
+            "inactive_arm_park_positions": [-2.8, -1.2, 0.4, 1.2, 0.0, 0.0, 0.0],
             "hold_left_arm_park": True,
             "inactive_gripper_open_position": 0.04,
             "object_nominal_pose": [1.12, 0.0, 0.84, math.pi],
@@ -1929,7 +1936,12 @@ class MujocoBridgeNode(Node):
         return message
 
     def _publish_tf(self, stamp, base_pose) -> None:
-        if not self._publish_ground_truth_tf_enabled():
+        publish_map_tf = self._publish_ground_truth_tf_enabled()
+        try:
+            publish_odom_tf = bool(self.get_parameter("publish_ground_truth_odom_tf").value)
+        except (AttributeError, KeyError):
+            publish_odom_tf = False
+        if not publish_map_tf and not publish_odom_tf:
             return
         # The SRDF declares the chassis as
         #   <virtual_joint name="base_planar_joint" type="planar"
@@ -1943,12 +1955,6 @@ class MujocoBridgeNode(Node):
         # base_link target at z = 0.6739 produced a TCP at z = 0.8439, i.e. the
         # arm missed the object by exactly the mount height). The composite
         # map -> base_link transform is unchanged either way.
-        map_to_odom = TransformStamped()
-        map_to_odom.header.stamp = deepcopy(stamp)
-        map_to_odom.header.frame_id = "map"
-        map_to_odom.child_frame_id = "odom"
-        map_to_odom.transform.translation.z = self.base_link_height
-        map_to_odom.transform.rotation.w = 1.0
         odom_to_base = TransformStamped()
         odom_to_base.header.stamp = deepcopy(stamp)
         odom_to_base.header.frame_id = "odom"
@@ -1959,7 +1965,17 @@ class MujocoBridgeNode(Node):
         q = yaw_to_quaternion(base_pose[2])
         odom_to_base.transform.rotation.x, odom_to_base.transform.rotation.y, \
             odom_to_base.transform.rotation.z, odom_to_base.transform.rotation.w = q
-        self.tf_broadcaster.sendTransform([map_to_odom, odom_to_base])
+        if publish_map_tf:
+            map_to_odom = TransformStamped()
+            map_to_odom.header.stamp = deepcopy(stamp)
+            map_to_odom.header.frame_id = "map"
+            map_to_odom.child_frame_id = "odom"
+            map_to_odom.transform.translation.z = self.base_link_height
+            map_to_odom.transform.rotation.w = 1.0
+            self.tf_broadcaster.sendTransform([map_to_odom, odom_to_base])
+        else:
+            # LIO/PGO supplies map->odom; expose only the simulated wheel edge.
+            self.tf_broadcaster.sendTransform(odom_to_base)
 
     def _publish_ground_truth_tf_enabled(self) -> bool:
         """Return whether simulator pose is allowed onto /tf.

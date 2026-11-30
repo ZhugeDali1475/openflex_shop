@@ -4,7 +4,7 @@
 # Starts the simulation navigation profile with the simulated MID-360 lidar,
 # runs fastlio2/lio_node on /livox/lidar + /livox/imu, then drives the base only
 # through the audited velocity arbiter (NAV2 mode) with a short scripted pattern
-# and compares /lio_odom against the MuJoCo ground-truth odometry.  Motion is
+# and compares /fastlio2/lio_odom against the MuJoCo ground-truth odometry. Motion is
 # base-only, low speed and bounded; the arm, lift and gripper are never
 # commanded.  Requires the LIO overlay (see scripts/run_openflex_lio_sim.sh).
 set -eo pipefail
@@ -74,9 +74,9 @@ echo "/livox/lidar and the velocity arbiter are up; starting fastlio2/lio_node"
 
 lio_exe="${root}/openflex_ws/install_lio/fastlio2/lib/fastlio2/lio_node"
 if [[ -x "${lio_exe}" ]]; then
-    "${lio_exe}" --ros-args -p config_path:="${config}" > "${lio_log}" 2>&1 &
+    "${lio_exe}" --ros-args -r __ns:=/fastlio2 -p config_path:="${config}" > "${lio_log}" 2>&1 &
 else
-    ros2 run fastlio2 lio_node --ros-args -p config_path:="${config}" > "${lio_log}" 2>&1 &
+    ros2 run fastlio2 lio_node --ros-args -r __ns:=/fastlio2 -p config_path:="${config}" > "${lio_log}" 2>&1 &
 fi
 lio_pid=$!
 echo "Started lio_node (pid ${lio_pid}); log ${lio_log}"

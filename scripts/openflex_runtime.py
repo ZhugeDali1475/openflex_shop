@@ -143,7 +143,9 @@ def start(arguments):
             environment += ['OPENFLEX_ENABLE_SIM_NAV=1', 'OPENFLEX_ENABLE_SIM_MANIPULATION=1',
                             'OPENFLEX_ENABLE_SIM_PLACE=1', 'OPENFLEX_MOTION_PROFILE=' + profile]
         if name in ('readonly', 'simulation'):
-            for key in ('OPENFLEX_SIM_SCENE_MODEL', 'OPENFLEX_SIM_SCENE_CONFIG'):
+            for key in ('OPENFLEX_SIM_SCENE_MODEL', 'OPENFLEX_SIM_SCENE_CONFIG',
+                        'OPENFLEX_SIM_SHELF_SCENE_CONFIG', 'OPENFLEX_SIM_SHELF_SCENE',
+                        'OPENFLEX_KNOWN_MAP_PROFILE', 'OPENFLEX_KNOWN_MAP_ROOT'):
                 if os.environ.get(key):
                     environment.append(f'{key}={os.environ[key]}')
         if name == 'planning':

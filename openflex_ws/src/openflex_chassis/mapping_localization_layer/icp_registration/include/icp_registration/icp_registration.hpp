@@ -255,6 +255,7 @@ private:
   // while the chassis is stopped and stage consecutive ICP candidates here.
   // Only a candidate sequence that is mutually consistent is committed.
   bool recovery_candidate_valid_ = false;
+  std::atomic<bool> manual_pose_anchor_active_{false};
   recovery_guard::StabilityWindow recovery_stability_window_{5, 4};
   double recovery_candidate_base_x_ = 0.0;
   double recovery_candidate_base_y_ = 0.0;

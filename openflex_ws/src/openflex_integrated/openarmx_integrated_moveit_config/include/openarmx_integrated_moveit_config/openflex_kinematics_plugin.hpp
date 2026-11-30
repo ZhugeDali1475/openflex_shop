@@ -50,6 +50,15 @@ public:
 private:
   struct Parameters
   {
+    // "hierarchical" selects the routed A/B/C pipeline; "direct_full_space"
+    // applies damped least-squares IK directly to all 11 group variables.
+    std::string whole_body_solver_strategy = "hierarchical";
+    // Experimental ablation switch: false runs A -> B -> C sequentially;
+    // true uses Stage 0 to choose an initial route, retaining fall-through.
+    bool stage_zero_routing_enabled = true;
+    // E1 ablation: keep Stage C's arm solve and candidate validation, but do
+    // not analytically rebase XY/lift from the arm FK result.
+    bool stage_c_analytic_correction_enabled = true;
     // Stage 0 is a conservative routing aid. A failure always falls through
     // to the later stages, so the radius never rejects an otherwise valid IK.
     double workspace_fixed_lift_radius_m = 1.10;
@@ -115,6 +124,10 @@ private:
                       double timeout, const std::vector<double>& consistency_limits,
                       const IKCallbackFn& solution_callback, bool search, std::vector<double>& solution,
                       moveit_msgs::msg::MoveItErrorCodes& error_code) const;
+  bool solveWholeBodyDirect(const Eigen::Isometry3d& target, const std::vector<double>& seed,
+                            double timeout, const std::vector<double>& consistency_limits,
+                            const IKCallbackFn& solution_callback, bool search,
+                            std::vector<double>& solution, moveit_msgs::msg::MoveItErrorCodes& error_code) const;
   InitialRoute routeStageZero(const Eigen::Isometry3d& target, const std::vector<double>& seed) const;
   bool solveWholeBodyStageA(const Eigen::Isometry3d& target, const std::vector<double>& original_seed,
                             const std::vector<double>& stage_seed, double timeout,

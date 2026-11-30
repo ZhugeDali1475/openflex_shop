@@ -299,6 +299,18 @@ bool OpenflexKinematicsPlugin::loadParameters(const rclcpp::Node::SharedPtr& nod
       node->declare_parameter<int>(name, value);
     node->get_parameter(name, value);
   };
+  const std::string strategy_parameter = prefix + "whole_body_solver_strategy";
+  if (!node->has_parameter(strategy_parameter))
+    node->declare_parameter<std::string>(strategy_parameter, parameters_.whole_body_solver_strategy);
+  node->get_parameter(strategy_parameter, parameters_.whole_body_solver_strategy);
+  const std::string routing_parameter = prefix + "stage_zero_routing_enabled";
+  if (!node->has_parameter(routing_parameter))
+    node->declare_parameter<bool>(routing_parameter, parameters_.stage_zero_routing_enabled);
+  node->get_parameter(routing_parameter, parameters_.stage_zero_routing_enabled);
+  const std::string correction_parameter = prefix + "stage_c_analytic_correction_enabled";
+  if (!node->has_parameter(correction_parameter))
+    node->declare_parameter<bool>(correction_parameter, parameters_.stage_c_analytic_correction_enabled);
+  node->get_parameter(correction_parameter, parameters_.stage_c_analytic_correction_enabled);
   load_double("workspace_fixed_lift_radius_m", parameters_.workspace_fixed_lift_radius_m);
   load_double("stage_a_timeout_sec", parameters_.stage_a_timeout_sec);
   load_double("stage_b_timeout_sec", parameters_.stage_b_timeout_sec);
@@ -1006,12 +1018,15 @@ bool OpenflexKinematicsPlugin::solveWholeBodyStageC(
         continue;
       }
 
-      // Stage C belongs to PickIK only. Preserve the sampled heading, use the
-      // PickIK arm FK, then analytically close XY and lift Z. Stage A/B remain
-      // the only paths that invoke the official KDL child solvers.
-      candidate[base_x_index_] += target.translation().x() - tip_before_rebase.translation().x();
-      candidate[base_y_index_] += target.translation().y() - tip_before_rebase.translation().y();
-      candidate[lift_index_] += target.translation().z() - tip_before_rebase.translation().z();
+      // Stage C belongs to PickIK only. The frozen ablation disables only
+      // this post-FK XY/lift closure; the candidate still passes the same FK,
+      // bounds, consistency and callback checks in acceptCandidate().
+      if (parameters_.stage_c_analytic_correction_enabled)
+      {
+        candidate[base_x_index_] += target.translation().x() - tip_before_rebase.translation().x();
+        candidate[base_y_index_] += target.translation().y() - tip_before_rebase.translation().y();
+        candidate[lift_index_] += target.translation().z() - tip_before_rebase.translation().z();
+      }
       if (!acceptCandidate(eigenToPose(target), original_seed, consistency_limits, solution_callback, candidate,
                            stage_error))
       {
@@ -1073,7 +1088,14 @@ bool OpenflexKinematicsPlugin::solveWholeBody(const geometry_msgs::msg::Pose& ta
     return false;
 
   const Eigen::Isometry3d target = poseToEigen(target_pose);
-  InitialRoute route = routeStageZero(target, seed);
+  if (parameters_.whole_body_solver_strategy == "direct_full_space")
+    return solveWholeBodyDirect(target, seed, timeout, consistency_limits, solution_callback, search, solution,
+                                error_code);
+  if (parameters_.whole_body_solver_strategy != "hierarchical")
+    return false;
+  InitialRoute route = parameters_.stage_zero_routing_enabled
+                           ? routeStageZero(target, seed)
+                           : InitialRoute::SEQUENTIAL;
 
   const auto start = std::chrono::steady_clock::now();
   const auto elapsed = [&start] {
@@ -1106,6 +1128,62 @@ bool OpenflexKinematicsPlugin::solveWholeBody(const geometry_msgs::msg::Pose& ta
   {
     solution = solverFromGroupOrder(accepted);
     return true;
+  }
+  return false;
+}
+
+bool OpenflexKinematicsPlugin::solveWholeBodyDirect(
+    const Eigen::Isometry3d& target, const std::vector<double>& seed, double timeout,
+    const std::vector<double>& consistency_limits, const IKCallbackFn& solution_callback, bool search,
+    std::vector<double>& solution, moveit_msgs::msg::MoveItErrorCodes& error_code) const
+{
+  error_code.val = moveit_msgs::msg::MoveItErrorCodes::NO_IK_SOLUTION;
+  if (!whole_body_mode_ || !robot_model_ptr_ || !full_group_ || seed.size() != full_variable_names_.size())
+    return false;
+  const auto start = std::chrono::steady_clock::now();
+  const double budget = search ? std::max(0.0, timeout) : std::numeric_limits<double>::infinity();
+  const int max_iterations = 128;
+  const double damping = 1e-3;
+  const double step_scale = 0.75;
+  std::vector<double> candidate = seed;
+  moveit::core::RobotState state(robot_model_ptr_);
+  const auto* tip = robot_model_ptr_->getLinkModel(tip_frame_);
+  if (!tip)
+    return false;
+  for (int iteration = 0; iteration < max_iterations; ++iteration)
+  {
+    if (search && std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count() >= budget)
+      break;
+    state.setJointGroupPositions(full_group_, candidate);
+    state.update();
+    const Eigen::Isometry3d actual = state.getGlobalLinkTransform(tip_frame_);
+    const Eigen::AngleAxisd orientation_delta(target.rotation() * actual.rotation().transpose());
+    Eigen::Matrix<double, 6, 1> error;
+    error.head<3>() = target.translation() - actual.translation();
+    error.tail<3>().setZero();
+    if (orientation_delta.angle() >= 1e-10)
+      error.tail<3>() = orientation_delta.axis() * orientation_delta.angle();
+    if (error.head<3>().norm() <= parameters_.position_tolerance &&
+        error.tail<3>().norm() <= parameters_.rotation_tolerance_deg * kPi / 180.0)
+    {
+      if (acceptCandidate(eigenToPose(target), seed, consistency_limits, solution_callback, candidate, error_code))
+      {
+        solution = solverFromGroupOrder(candidate);
+        return true;
+      }
+      return false;
+    }
+    Eigen::MatrixXd jacobian;
+    if (!state.getJacobian(full_group_, tip, Eigen::Vector3d::Zero(), jacobian, false) ||
+        jacobian.rows() != 6 || jacobian.cols() != static_cast<int>(candidate.size()))
+      return false;
+    const Eigen::MatrixXd regularized = jacobian * jacobian.transpose() + damping * Eigen::MatrixXd::Identity(6, 6);
+    const Eigen::VectorXd delta = step_scale * jacobian.transpose() * regularized.ldlt().solve(error);
+    if (!delta.allFinite() || delta.norm() < 1e-10)
+      return false;
+    for (std::size_t index = 0; index < candidate.size(); ++index)
+      candidate[index] = std::clamp(candidate[index] + delta[static_cast<int>(index)], lower_bounds_[index],
+                                    upper_bounds_[index]);
   }
   return false;
 }

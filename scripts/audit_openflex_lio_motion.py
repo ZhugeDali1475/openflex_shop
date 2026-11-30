@@ -3,7 +3,7 @@
 
 Drives the base *only* through the audited velocity arbiter (NAV2 mode,
 ``/thesis/nav_cmd_vel``) with a short, low-speed, scripted pattern (forward,
-turn in place, forward), then compares the FAST-LIO2 estimate on ``/lio_odom``
+turn in place, forward), then compares the FAST-LIO2 estimate on ``/fastlio2/lio_odom``
 against the MuJoCo bridge ground truth on ``/swerve_drive_controller/odom``
 after aligning each trajectory to its own pose at the moment motion starts.
 
@@ -46,7 +46,7 @@ class LioMotionProbe(Node):
         super().__init__("openflex_lio_motion_probe")
         self.estimate = None          # (x, y, yaw) from FAST-LIO2
         self.truth = None             # (x, y, yaw) from the MuJoCo bridge
-        self.create_subscription(Odometry, "/lio_odom", self.on_estimate, 20)
+        self.create_subscription(Odometry, "/fastlio2/lio_odom", self.on_estimate, 20)
         self.create_subscription(Odometry, "/swerve_drive_controller/odom", self.on_truth, 20)
         self.command = Twist()
         self.command_publisher = self.create_publisher(Twist, "/thesis/nav_cmd_vel", 10)
@@ -155,7 +155,7 @@ def run(arguments) -> dict:
     try:
         node = LioMotionProbe()
         if not node.wait_for_inputs(arguments.timeout):
-            raise RuntimeError("timed out waiting for /lio_odom and ground-truth odometry")
+            raise RuntimeError("timed out waiting for /fastlio2/lio_odom and ground-truth odometry")
         node.set_mode(NAV2, "phase C2 LIO motion audit")
 
         settle_deadline = time.monotonic() + arguments.settle_seconds

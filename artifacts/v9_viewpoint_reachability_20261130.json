@@ -1,0 +1,270 @@
+{
+  "scope": "v9_known_map_viewpoint_static_occupancy_audit_NOT_PHYSICAL",
+  "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+  "map_id": "retail_fixture_sim_static_shelf_v9_20261126_192955",
+  "map_yaml": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/mujoco_maps/map_20261126_192955/2d/map.yaml",
+  "map_image": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/mujoco_maps/map_20261126_192955/2d/map.pgm",
+  "map_metadata": {
+    "width": 177,
+    "height": 110,
+    "resolution": 0.05,
+    "origin": [
+      -4.24532,
+      -2.5,
+      0.0
+    ],
+    "occupied_thresh": 0.65,
+    "free_thresh": 0.196,
+    "negate": 0
+  },
+  "footprint": {
+    "half_length_m": 0.46,
+    "half_width_m": 0.45,
+    "padding_m": 0.02
+  },
+  "viewpoints": [
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_00",
+      "goal_map": [
+        -2.2525000000000004,
+        0.42999999999999994,
+        0.0
+      ],
+      "center_cell": [
+        39,
+        58
+      ],
+      "center_state": "unknown",
+      "footprint_state": "unknown",
+      "footprint_cell_counts": {
+        "occupied": 0,
+        "unknown": 351,
+        "free": 10,
+        "outside": 0
+      }
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_01",
+      "goal_map": [
+        -2.2525000000000004,
+        0.73,
+        0.0
+      ],
+      "center_cell": [
+        39,
+        64
+      ],
+      "center_state": "unknown",
+      "footprint_state": "unknown",
+      "footprint_cell_counts": {
+        "occupied": 0,
+        "unknown": 361,
+        "free": 0,
+        "outside": 0
+      }
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_02",
+      "goal_map": [
+        -2.2525000000000004,
+        1.0299999999999998,
+        0.0
+      ],
+      "center_cell": [
+        39,
+        70
+      ],
+      "center_state": "unknown",
+      "footprint_state": "unknown",
+      "footprint_cell_counts": {
+        "occupied": 0,
+        "unknown": 361,
+        "free": 0,
+        "outside": 0
+      }
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_03",
+      "goal_map": [
+        -2.2525000000000004,
+        1.3299999999999998,
+        0.0
+      ],
+      "center_cell": [
+        39,
+        76
+      ],
+      "center_state": "unknown",
+      "footprint_state": "unknown",
+      "footprint_cell_counts": {
+        "occupied": 0,
+        "unknown": 361,
+        "free": 0,
+        "outside": 0
+      }
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_04",
+      "goal_map": [
+        -2.2525000000000004,
+        1.63,
+        0.0
+      ],
+      "center_cell": [
+        39,
+        82
+      ],
+      "center_state": "unknown",
+      "footprint_state": "unknown",
+      "footprint_cell_counts": {
+        "occupied": 0,
+        "unknown": 361,
+        "free": 0,
+        "outside": 0
+      }
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_05",
+      "goal_map": [
+        -2.2525000000000004,
+        1.93,
+        0.0
+      ],
+      "center_cell": [
+        39,
+        88
+      ],
+      "center_state": "unknown",
+      "footprint_state": "unknown",
+      "footprint_cell_counts": {
+        "occupied": 0,
+        "unknown": 361,
+        "free": 0,
+        "outside": 0
+      }
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_00",
+      "goal_map": [
+        -0.05249999999999999,
+        0.42999999999999994,
+        0.0
+      ],
+      "center_cell": [
+        83,
+        58
+      ],
+      "center_state": "free",
+      "footprint_state": "free",
+      "footprint_cell_counts": {
+        "occupied": 0,
+        "unknown": 0,
+        "free": 361,
+        "outside": 0
+      }
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_01",
+      "goal_map": [
+        -0.05249999999999999,
+        0.73,
+        0.0
+      ],
+      "center_cell": [
+        83,
+        64
+      ],
+      "center_state": "free",
+      "footprint_state": "free",
+      "footprint_cell_counts": {
+        "occupied": 0,
+        "unknown": 0,
+        "free": 361,
+        "outside": 0
+      }
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_02",
+      "goal_map": [
+        -0.05249999999999999,
+        1.0299999999999998,
+        0.0
+      ],
+      "center_cell": [
+        83,
+        70
+      ],
+      "center_state": "free",
+      "footprint_state": "unknown",
+      "footprint_cell_counts": {
+        "occupied": 0,
+        "unknown": 7,
+        "free": 354,
+        "outside": 0
+      }
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_03",
+      "goal_map": [
+        -0.05249999999999999,
+        1.3299999999999998,
+        0.0
+      ],
+      "center_cell": [
+        83,
+        76
+      ],
+      "center_state": "free",
+      "footprint_state": "unknown",
+      "footprint_cell_counts": {
+        "occupied": 0,
+        "unknown": 64,
+        "free": 297,
+        "outside": 0
+      }
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_04",
+      "goal_map": [
+        -0.05249999999999999,
+        1.63,
+        0.0
+      ],
+      "center_cell": [
+        83,
+        82
+      ],
+      "center_state": "unknown",
+      "footprint_state": "unknown",
+      "footprint_cell_counts": {
+        "occupied": 0,
+        "unknown": 166,
+        "free": 195,
+        "outside": 0
+      }
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_05",
+      "goal_map": [
+        -0.05249999999999999,
+        1.93,
+        0.0
+      ],
+      "center_cell": [
+        83,
+        88
+      ],
+      "center_state": "unknown",
+      "footprint_state": "unknown",
+      "footprint_cell_counts": {
+        "occupied": 0,
+        "unknown": 277,
+        "free": 84,
+        "outside": 0
+      }
+    }
+  ],
+  "physical_verification": false,
+  "simulator_state_used": false,
+  "target_pose_used": false
+}

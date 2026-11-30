@@ -1,0 +1,60 @@
+# FAST-LIO2 mapping profile for the MuJoCo MID-360 ray-cast bridge.
+#
+# The bridge publishes only odom -> base_link from the simulated wheel edge;
+# robot_state_publisher supplies base_link -> mid360_link. Mapping cloud and
+# PGO keyframe poses use base_link so both share the wheel-odom plane frame.
+imu_topic: /livox/imu
+lidar_topic: /livox/lidar
+use_pointcloud2: true
+body_frame: base_link
+world_frame: map
+odom_frame: odom
+odom_topic: /swerve_drive_controller/odom
+print_time_cost: false
+
+publish_tf: false
+publish_map_odom: true
+freeze_map_odom_when_static: true
+static_linear_thresh: 0.01
+static_angular_thresh: 0.02
+static_hold_time: 0.2
+
+imu_accel_scale: 1.0
+lidar_filter_num: 1
+lidar_min_range: 0.5
+lidar_max_range: 20.0
+scan_resolution: 0.10
+map_resolution: 0.20
+cube_len: 200
+det_range: 30
+move_thresh: 0.5
+na: 0.01
+ng: 0.01
+nba: 0.0001
+nbg: 0.0001
+imu_init_num: 20
+near_search_num: 5
+ieskf_max_iter: 3
+gravity_align: true
+esti_il: false
+
+r_il: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+t_il: [0.0, 0.0, 0.0]
+lidar_cov_inv: 1000.0
+r_ib: [0.0, -1.0, 0.0, 0.8660254, 0.0, -0.5, 0.5, 0.0, 0.8660254]
+t_ib: [0.0, -0.1998076, -0.2539230]
+
+# Do not turn the robot or parked arm into static map obstacles. The mapping
+# cloud is already in base_link, so this box is applied in the same frame.
+# The box must cover the chassis, lift column and parked arms/head (roughly
+# x +/-0.55 m, y +/-0.55 m, z up to ~1.6 m) but stay well inside the 0.75 m
+# shelf standoff so real shelf returns are preserved. A previous +/-1.20 m box
+# deleted most of the environment and left the candidate map mostly unknown.
+body_cloud_self_filter_enabled: true
+body_cloud_self_filter_min_x: -0.55
+body_cloud_self_filter_max_x: 0.55
+body_cloud_self_filter_min_y: -0.55
+body_cloud_self_filter_max_y: 0.55
+body_cloud_self_filter_min_z: -0.30
+body_cloud_self_filter_max_z: 1.60
+

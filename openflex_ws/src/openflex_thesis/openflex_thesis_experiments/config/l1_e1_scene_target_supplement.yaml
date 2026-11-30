@@ -1,0 +1,478 @@
+supplement_version: l1_e1_scene_target_supplement_v1
+status: draft_not_frozen
+formal_execution_allowed: false
+layer: L1
+protocol_version: l1_core_methods_v1
+source_protocol: config/l1_core_experiment_protocol.yaml
+frame_id: map
+evidence_source: digital_scene_geometry_only
+target_rule:
+  description: Synthetic task-space target points derived from shelf envelope categories;
+    these are not object poses, grasp poses, or MuJoCo runtime observations.
+  position_semantics: hand_link_target_point
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  target_tolerance:
+    position_m: 0.01
+    orientation_rad: 0.1
+  safe_clearance_m: 0.02
+  category_coordinates_m:
+    target_depth:
+      near: 2.01
+      middle: 1.78
+      far: 1.55
+    target_height:
+      low: 0.16
+      middle: 0.96
+      high: 1.76
+    target_side:
+      left: 1.35
+      right: 0.85
+  rule_review_required: true
+scene_geometry:
+  source_files:
+  - openflex_ws/src/openflex_thesis/openflex_thesis_experiments/config/known_map_v9_scene.yaml
+  - local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9/scene.xml
+  calibrated: false
+  shelf_group: thesis_shelf
+  shelf:
+    center_x_m: 1.1
+    center_y_m: 1.18
+    half_width_x_m: 0.405
+    front_y_m: 2.11
+    back_clear_boundary_y_m: 0.25
+    board_top_z_m:
+    - 0.06
+    - 0.86
+    - 1.66
+    back_panel:
+      dimensions_m:
+      - 0.005
+      - 1.86
+      - 1.65
+      center_m:
+      - 1.1
+      - 1.18
+      - 0.825
+    boards:
+      dimensions_m:
+      - 0.805
+      - 1.86
+      - 0.02
+    side_walls:
+      dimensions_m:
+      - 0.005
+      - 1.86
+      - 1.65
+      center_x_m:
+      - 0.695
+      - 1.505
+  delivery_table:
+    center_m:
+    - 2.4
+    - 3.6
+    - 0.75
+    top_dimensions_m:
+    - 1.2
+    - 0.8
+    - 0.03
+  geometry_sha256: 9d94f556c40546a632705818862da0bf4b430792d8105a62a7289180b27ab170
+obstacle_rule:
+  none: []
+  adjacent:
+  - name: local_adjacent_box
+    shape: box
+    dimensions_m:
+    - 0.08
+    - 0.08
+    - 0.12
+    center_offset_from_target_m:
+    - 0.0
+    - 0.04
+    - 0.0
+    orientation_xyzw:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    geometry_review_required: true
+initial_state:
+  status: unresolved
+  source: null
+  robot_state: null
+  sha256: null
+  candidate_reset_profile:
+    name: digital_nominal_reset_candidate_v1
+    status: candidate_only_not_frozen
+    source_files:
+    - openflex_ws/src/openflex_thesis/openflex_thesis_mujoco/config/mujoco.yaml
+    - openflex_ws/src/openflex_thesis/openflex_thesis_mujoco/openflex_thesis_mujoco/bridge_node.py
+    - openflex_ws/src/openflex_integrated/openarmx_integrated_moveit_config/config/initial_positions.yaml
+    source_sha256:
+      mujoco_yaml: 439b82b433d7871f37478973a0fe21b3714bbf22326c151839eca4d28b6815db
+      bridge_node: ea0fbd7a65099563ccd8a3afa53a1eb1baa31192e4da3e92fd79a66f58b7fb74
+      moveit_initial_positions_yaml: bbc391095653b489d7378b0db0f9b85d7e06cfeb43a692ea61ca39f93a7c4538
+    base_planar_joint:
+      frame_id: odom
+      xy_yaw:
+      - 0.0
+      - 0.0
+      - 0.0
+    joint_positions:
+      fl_steering_joint: 0.0
+      fl_wheel_joint: 0.0
+      fr_steering_joint: 0.0
+      fr_wheel_joint: 0.0
+      bl_steering_joint: 0.0
+      bl_wheel_joint: 0.0
+      br_steering_joint: 0.0
+      br_wheel_joint: 0.0
+      lift_joint: 0.0
+      openarmx_left_joint1: -2.8
+      openarmx_left_joint2: -1.2
+      openarmx_left_joint3: 0.4
+      openarmx_left_joint4: 1.2
+      openarmx_left_joint5: 0.0
+      openarmx_left_joint6: 0.0
+      openarmx_left_joint7: 0.0
+      openarmx_right_joint1: 0.0
+      openarmx_right_joint2: 0.0
+      openarmx_right_joint3: 0.0
+      openarmx_right_joint4: 0.0
+      openarmx_right_joint5: 0.0
+      openarmx_right_joint6: 0.0
+      openarmx_right_joint7: 0.0
+      openarmx_left_finger_joint1: 0.04
+      openarmx_left_finger_joint2: 0.04
+      openarmx_right_finger_joint1: 0.04
+      openarmx_right_finger_joint2: 0.04
+      openarmx_head_pitch_joint: 0.0
+      openarmx_head_yaw_joint: 0.0
+    velocities_all_zero: true
+    candidate_state_sha256: b31ec46e67ea2eeefa5ca875d5a8da459ac8a73f49431d541f4996f6baf318b0
+    excluded_from_candidate:
+    - scene_entities
+    - object_state
+    - runtime_tf
+    - oracle_topics
+    missing_validation:
+    - complete_moveit_joint_model_coverage
+    - check_state_validity_with_shelf_and_each_local_obstacle
+    - deterministic_reset_execution_and_capture
+  requirement: Must be explicitly selected and frozen as a complete MoveIt RobotState,
+    including planar virtual joint and all physical joints. Do not sample an unrecorded
+    live state. Generate and hash only after a named deterministic reset profile is
+    approved.
+common_execution_contract:
+  methods:
+  - direct_full_space
+  - hierarchical_no_route
+  - hierarchical_routed
+  - hierarchical_no_analytic_correction
+  budget:
+    wall_time_sec: 5.0
+    planning_attempts: 1
+    max_path_points: 1000
+  collision_scene: shelf_geometry_plus_declared_local_obstacle
+  success_gate:
+    ik: MoveIt IK success and target FK within declared position/orientation tolerances
+    path: collision-checked plan-only path from exact frozen initial RobotState
+    execution: forbidden
+  method_rows_must_share:
+  - target_pose
+  - initial_robot_state
+  - seed
+  - collision_scene
+  - budget
+conditions:
+- height: low
+  depth: near
+  side: left
+  obstacle: none
+  target_position_m:
+  - 1.35
+  - 2.01
+  - 0.16
+- height: low
+  depth: near
+  side: left
+  obstacle: adjacent
+  target_position_m:
+  - 1.35
+  - 2.01
+  - 0.16
+- height: low
+  depth: near
+  side: right
+  obstacle: none
+  target_position_m:
+  - 0.85
+  - 2.01
+  - 0.16
+- height: low
+  depth: near
+  side: right
+  obstacle: adjacent
+  target_position_m:
+  - 0.85
+  - 2.01
+  - 0.16
+- height: low
+  depth: middle
+  side: left
+  obstacle: none
+  target_position_m:
+  - 1.35
+  - 1.78
+  - 0.16
+- height: low
+  depth: middle
+  side: left
+  obstacle: adjacent
+  target_position_m:
+  - 1.35
+  - 1.78
+  - 0.16
+- height: low
+  depth: middle
+  side: right
+  obstacle: none
+  target_position_m:
+  - 0.85
+  - 1.78
+  - 0.16
+- height: low
+  depth: middle
+  side: right
+  obstacle: adjacent
+  target_position_m:
+  - 0.85
+  - 1.78
+  - 0.16
+- height: low
+  depth: far
+  side: left
+  obstacle: none
+  target_position_m:
+  - 1.35
+  - 1.55
+  - 0.16
+- height: low
+  depth: far
+  side: left
+  obstacle: adjacent
+  target_position_m:
+  - 1.35
+  - 1.55
+  - 0.16
+- height: low
+  depth: far
+  side: right
+  obstacle: none
+  target_position_m:
+  - 0.85
+  - 1.55
+  - 0.16
+- height: low
+  depth: far
+  side: right
+  obstacle: adjacent
+  target_position_m:
+  - 0.85
+  - 1.55
+  - 0.16
+- height: middle
+  depth: near
+  side: left
+  obstacle: none
+  target_position_m:
+  - 1.35
+  - 2.01
+  - 0.96
+- height: middle
+  depth: near
+  side: left
+  obstacle: adjacent
+  target_position_m:
+  - 1.35
+  - 2.01
+  - 0.96
+- height: middle
+  depth: near
+  side: right
+  obstacle: none
+  target_position_m:
+  - 0.85
+  - 2.01
+  - 0.96
+- height: middle
+  depth: near
+  side: right
+  obstacle: adjacent
+  target_position_m:
+  - 0.85
+  - 2.01
+  - 0.96
+- height: middle
+  depth: middle
+  side: left
+  obstacle: none
+  target_position_m:
+  - 1.35
+  - 1.78
+  - 0.96
+- height: middle
+  depth: middle
+  side: left
+  obstacle: adjacent
+  target_position_m:
+  - 1.35
+  - 1.78
+  - 0.96
+- height: middle
+  depth: middle
+  side: right
+  obstacle: none
+  target_position_m:
+  - 0.85
+  - 1.78
+  - 0.96
+- height: middle
+  depth: middle
+  side: right
+  obstacle: adjacent
+  target_position_m:
+  - 0.85
+  - 1.78
+  - 0.96
+- height: middle
+  depth: far
+  side: left
+  obstacle: none
+  target_position_m:
+  - 1.35
+  - 1.55
+  - 0.96
+- height: middle
+  depth: far
+  side: left
+  obstacle: adjacent
+  target_position_m:
+  - 1.35
+  - 1.55
+  - 0.96
+- height: middle
+  depth: far
+  side: right
+  obstacle: none
+  target_position_m:
+  - 0.85
+  - 1.55
+  - 0.96
+- height: middle
+  depth: far
+  side: right
+  obstacle: adjacent
+  target_position_m:
+  - 0.85
+  - 1.55
+  - 0.96
+- height: high
+  depth: near
+  side: left
+  obstacle: none
+  target_position_m:
+  - 1.35
+  - 2.01
+  - 1.76
+- height: high
+  depth: near
+  side: left
+  obstacle: adjacent
+  target_position_m:
+  - 1.35
+  - 2.01
+  - 1.76
+- height: high
+  depth: near
+  side: right
+  obstacle: none
+  target_position_m:
+  - 0.85
+  - 2.01
+  - 1.76
+- height: high
+  depth: near
+  side: right
+  obstacle: adjacent
+  target_position_m:
+  - 0.85
+  - 2.01
+  - 1.76
+- height: high
+  depth: middle
+  side: left
+  obstacle: none
+  target_position_m:
+  - 1.35
+  - 1.78
+  - 1.76
+- height: high
+  depth: middle
+  side: left
+  obstacle: adjacent
+  target_position_m:
+  - 1.35
+  - 1.78
+  - 1.76
+- height: high
+  depth: middle
+  side: right
+  obstacle: none
+  target_position_m:
+  - 0.85
+  - 1.78
+  - 1.76
+- height: high
+  depth: middle
+  side: right
+  obstacle: adjacent
+  target_position_m:
+  - 0.85
+  - 1.78
+  - 1.76
+- height: high
+  depth: far
+  side: left
+  obstacle: none
+  target_position_m:
+  - 1.35
+  - 1.55
+  - 1.76
+- height: high
+  depth: far
+  side: left
+  obstacle: adjacent
+  target_position_m:
+  - 1.35
+  - 1.55
+  - 1.76
+- height: high
+  depth: far
+  side: right
+  obstacle: none
+  target_position_m:
+  - 0.85
+  - 1.55
+  - 1.76
+- height: high
+  depth: far
+  side: right
+  obstacle: adjacent
+  target_position_m:
+  - 0.85
+  - 1.55
+  - 1.76

@@ -6,6 +6,7 @@ openflex_thesis_mujoco_bridge:
     real_time_factor: 1.0
     enable_viewer: false
     publish_ground_truth_tf: true
+    publish_ground_truth_odom_tf: false
     publish_rate_hz: 50.0
     command_timeout_sec: 0.25
     base_velocity_tau_sec: 0.08

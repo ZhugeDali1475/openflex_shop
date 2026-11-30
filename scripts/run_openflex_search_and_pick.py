@@ -104,7 +104,11 @@ def scene_reset(arguments, wait=240.0):
     environment = os.environ.copy()
     environment.update({"OPENFLEX_SIM_SCENE_MODEL": str(scene / "scene.xml"),
                         "OPENFLEX_SIM_SCENE_CONFIG": str(scene / "runtime.yaml"),
-                        "OPENFLEX_SIM_SHELF_SCENE_CONFIG": str(scene / "shelf_scene.yaml")})
+                        "OPENFLEX_SIM_SHELF_SCENE_CONFIG": str(scene / "shelf_scene.yaml"),
+                        "OPENFLEX_KNOWN_MAP_PROFILE": str(
+                            ROOT / "openflex_ws/src/openflex_thesis/"
+                            "openflex_thesis_experiments/config/known_map_profile.yaml"),
+                        "OPENFLEX_KNOWN_MAP_ROOT": str(ROOT)})
     if any(openflex_runtime.active(unit) for unit in openflex_runtime.UNITS.values()) \
             or openflex_runtime.pending_operations():
         subprocess.run([sys.executable, str(ROOT / "scripts/openflex_runtime.py"), "stop",

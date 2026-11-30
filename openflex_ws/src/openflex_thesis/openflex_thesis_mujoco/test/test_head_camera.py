@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from sensor_msgs.msg import CameraInfo
 
-from openflex_thesis_mujoco.bridge_node import CAMERAS, MujocoBridgeNode
+from openflex_thesis_mujoco.bridge_node import CAMERAS, ControlModeReceiver, MujocoBridgeNode
 from openflex_thesis_mujoco.camera_spec import HEAD_CAMERA, MID360_LIDAR
 from openflex_thesis_mujoco.model_builder import build_thesis_model
 
@@ -33,6 +33,22 @@ def test_head_camera_is_on_head_not_chassis(camera_scene):
     camera = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_CAMERA, "thesis_head_camera")
     assert data.cam_xpos[camera, 2] > 1.2
     assert (-data.cam_xmat[camera].reshape(3, 3)[:, 2])[0] > 0.99
+
+
+def test_control_mode_receiver_is_not_renamed_by_global_launch_remap():
+    """A process-wide ``__node`` remap must not create duplicate bridge nodes."""
+    import rclpy
+
+    rclpy.init(args=["--ros-args", "-r", "__node:=launch_alias"])
+    receiver = None
+    try:
+        bridge = SimpleNamespace(_latched_qos=lambda: 10, _on_control_mode=lambda _: None)
+        receiver = ControlModeReceiver(bridge)
+        assert receiver.get_name() == "mujoco_control_mode_receiver"
+    finally:
+        if receiver is not None:
+            receiver.destroy_node()
+        rclpy.shutdown()
 
 
 def test_optical_frame_matches_renderer_and_camera_info(camera_scene):

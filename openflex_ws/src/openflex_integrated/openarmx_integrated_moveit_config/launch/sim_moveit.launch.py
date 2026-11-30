@@ -71,7 +71,30 @@ def generate_launch_description():
         package="moveit_ros_move_group",
         executable="move_group",
         output="screen",
-        parameters=[moveit_params, {"use_sim_time": True}],
+        parameters=[
+            moveit_params,
+            {
+                "use_sim_time": True,
+                "robot_description_kinematics.left_whole_body.openflex_ik.whole_body_solver_strategy": LaunchConfiguration(
+                    "whole_body_solver_strategy"
+                ),
+                "robot_description_kinematics.right_whole_body.openflex_ik.whole_body_solver_strategy": LaunchConfiguration(
+                    "whole_body_solver_strategy"
+                ),
+                "robot_description_kinematics.left_whole_body.openflex_ik.stage_zero_routing_enabled": ParameterValue(
+                    LaunchConfiguration("stage_zero_routing_enabled"), value_type=bool
+                ),
+                "robot_description_kinematics.right_whole_body.openflex_ik.stage_zero_routing_enabled": ParameterValue(
+                    LaunchConfiguration("stage_zero_routing_enabled"), value_type=bool
+                ),
+                "robot_description_kinematics.left_whole_body.openflex_ik.stage_c_analytic_correction_enabled": ParameterValue(
+                    LaunchConfiguration("stage_c_analytic_correction_enabled"), value_type=bool
+                ),
+                "robot_description_kinematics.right_whole_body.openflex_ik.stage_c_analytic_correction_enabled": ParameterValue(
+                    LaunchConfiguration("stage_c_analytic_correction_enabled"), value_type=bool
+                ),
+            },
+        ],
     )
     pick_task_executor = Node(
         package="openarmx_integrated_moveit_config",
@@ -120,6 +143,24 @@ def generate_launch_description():
     return LaunchDescription(
         [
             DeclareLaunchArgument("use_rviz", default_value="true"),
+            DeclareLaunchArgument(
+                "whole_body_solver_strategy",
+                default_value="hierarchical",
+                description=(
+                    "Optional whole-body IK strategy override for isolated L1 tests; "
+                    "use direct_full_space only in the frozen E1 direct profile."
+                ),
+            ),
+            DeclareLaunchArgument(
+                "stage_zero_routing_enabled",
+                default_value="true",
+                description="Enable Stage 0 route selection for hierarchical whole-body IK.",
+            ),
+            DeclareLaunchArgument(
+                "stage_c_analytic_correction_enabled",
+                default_value="true",
+                description="Enable Stage C XY/lift analytic correction for hierarchical IK.",
+            ),
             DeclareLaunchArgument(
                 "require_controllers",
                 default_value="true",

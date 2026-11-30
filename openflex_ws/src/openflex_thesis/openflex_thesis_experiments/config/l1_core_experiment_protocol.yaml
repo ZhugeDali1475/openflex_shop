@@ -1,0 +1,58 @@
+protocol_version: l1_core_methods_v1
+frozen: true
+layer: L1
+evidence_source: simulation_geometry_only
+randomization:
+  seed: 20261123
+  split_unit: base_scenario
+  order: deterministic_manifest_order
+  method_comparison: common_random_numbers
+  trial_seed: base_seed_plus_repetition_minus_one
+
+# E1 follows the thesis plan: 3 heights x 3 depths x 2 lateral sides x
+# 2 local-obstacle conditions x 10 solver seeds.  Each scenario is repeated
+# across methods, but method rows are not independent physical trials.
+experiments:
+  - name: E1_hierarchical_whole_body_ik
+    repetitions: 10
+    factors:
+      target_height: [low, middle, high]
+      target_depth: [near, middle, far]
+      target_side: [left, right]
+      local_obstacle: [none, adjacent]
+      method: [direct_full_space, hierarchical_no_route,
+               hierarchical_routed, hierarchical_no_analytic_correction]
+    required_metrics:
+      - ik_status
+      - trajectory_validation_status
+      - failure_stage
+      - elapsed_sec
+      - arm_joint_delta_l2
+      - lift_delta_m
+      - base_translation_m
+      - base_yaw_delta_rad
+      - collision_free
+      - budget_exhausted
+
+# E2 keeps the same scenario identity and compares station-selection policies.
+# It is a separate experiment: no E1 success is reused as an E2 outcome.
+  - name: E2_conditioned_stand_and_path
+    repetitions: 2
+    factors:
+      target_height: [low, high]
+      target_depth: [near, far]
+      target_side: [left, right]
+      diagnostic_task: [condition_mixture, blocked_direct_transfer]
+      method: [B0_fixed_station, B1_reachability_score,
+               B2_condition_preserving, B3_condition_and_path_validation]
+    required_metrics:
+      - selected_station_id
+      - selected_arm
+      - selected_lift_band
+      - arrival_reachable
+      - manipulation_feasible
+      - approach_path_valid
+      - retreat_path_valid
+      - planning_calls
+      - elapsed_sec
+      - failure_stage

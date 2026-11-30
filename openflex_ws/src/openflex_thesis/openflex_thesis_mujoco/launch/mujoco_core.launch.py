@@ -1,10 +1,11 @@
 import os
+from typing import List
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
-from launch.substitutions import Command, LaunchConfiguration
+from launch.substitutions import Command, LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
@@ -24,6 +25,9 @@ def generate_launch_description():
             DeclareLaunchArgument("upstream_model_path", default_value=""),
             DeclareLaunchArgument("scene_model_path", default_value=""),
             DeclareLaunchArgument("experiment_config", default_value=os.path.join(share, "config", "mujoco.yaml")),
+            DeclareLaunchArgument("initial_base_x", default_value="0.0"),
+            DeclareLaunchArgument("initial_base_y", default_value="0.0"),
+            DeclareLaunchArgument("initial_base_yaw", default_value="0.0"),
             DeclareLaunchArgument("enable_viewer", default_value="false"),
             DeclareLaunchArgument("publish_rgbd", default_value="true"),
             DeclareLaunchArgument("publish_lidar", default_value="false"),
@@ -31,7 +35,9 @@ def generate_launch_description():
             DeclareLaunchArgument("lidar_azimuth_bins", default_value="240"),
             DeclareLaunchArgument("lidar_channels", default_value="8"),
             DeclareLaunchArgument("publish_ground_truth_tf", default_value="true"),
+            DeclareLaunchArgument("publish_ground_truth_odom_tf", default_value="false"),
             DeclareLaunchArgument("start_lio_odom_tf_bridge", default_value="false"),
+            DeclareLaunchArgument("align_lio_odom_to_wheel", default_value="false"),
             Node(
                 package="openflex_thesis_mujoco",
                 executable="mujoco_bridge",
@@ -43,6 +49,14 @@ def generate_launch_description():
                     {
                         "upstream_model_path": LaunchConfiguration("upstream_model_path"),
                         "scene_model_path": LaunchConfiguration("scene_model_path"),
+                        "initial_base_pose": ParameterValue(
+                            PythonExpression([
+                                "[", LaunchConfiguration("initial_base_x"), ",",
+                                LaunchConfiguration("initial_base_y"), ",",
+                                LaunchConfiguration("initial_base_yaw"), "]",
+                            ]),
+                            value_type=List[float],
+                        ),
                         "enable_viewer": ParameterValue(
                             LaunchConfiguration("enable_viewer"), value_type=bool
                         ),
@@ -64,6 +78,9 @@ def generate_launch_description():
                         "publish_ground_truth_tf": ParameterValue(
                             LaunchConfiguration("publish_ground_truth_tf"), value_type=bool
                         ),
+                        "publish_ground_truth_odom_tf": ParameterValue(
+                            LaunchConfiguration("publish_ground_truth_odom_tf"), value_type=bool
+                        ),
                         "use_sim_time": False,
                     },
                 ],
@@ -81,7 +98,10 @@ def generate_launch_description():
                 name="lio_odom_tf_bridge",
                 output="screen",
                 condition=IfCondition(LaunchConfiguration("start_lio_odom_tf_bridge")),
-                parameters=[{"use_sim_time": True}],
+                parameters=[{
+                    "use_sim_time": True,
+                    "align_to_wheel_odom": LaunchConfiguration("align_lio_odom_to_wheel"),
+                }],
             ),
         ]
     )

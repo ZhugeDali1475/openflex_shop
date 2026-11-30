@@ -84,9 +84,9 @@ echo "/livox/lidar is up; starting fastlio2/lio_node"
 # (``ros2 run`` would only track its own wrapper).  Fall back to ``ros2 run``.
 lio_exe="${root}/openflex_ws/install_lio/fastlio2/lib/fastlio2/lio_node"
 if [[ -x "${lio_exe}" ]]; then
-    "${lio_exe}" --ros-args -p config_path:="${config}" > "${lio_log}" 2>&1 &
+    "${lio_exe}" --ros-args -r __ns:=/fastlio2 -p config_path:="${config}" > "${lio_log}" 2>&1 &
 else
-    ros2 run fastlio2 lio_node --ros-args -p config_path:="${config}" > "${lio_log}" 2>&1 &
+    ros2 run fastlio2 lio_node --ros-args -r __ns:=/fastlio2 -p config_path:="${config}" > "${lio_log}" 2>&1 &
 fi
 lio_pid=$!
 echo "Started lio_node (pid ${lio_pid}); log ${lio_log}"

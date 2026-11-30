@@ -225,8 +225,10 @@ class NavigationNode(Node):
             threading.Thread(target=self.execute, args=(arguments,), daemon=True).start()
         return record
 
-    def execute(self, arguments, target_override=None, finalize=True, allow_attached=False):
+    def execute(self, arguments, target_override=None, finalize=True, allow_attached=False,
+                journal_request_id=None):
         request_id = arguments["request_id"]
+        event_request_id = journal_request_id or request_id
         handle, result_future = None, None
         status, detail, success, released = "failed", "", False, False
         deadline = time.monotonic() + float(arguments["timeout_sec"])
@@ -239,7 +241,7 @@ class NavigationNode(Node):
                     raise RuntimeError('Fresh independent right-hand retention required for transport')
                 allow_attached = True
             self.healthy(allow_attached=allow_attached)
-            self.store.event(request_id, "hold_before_preflight", self.set_mode(ControlMode.HOLD))
+            self.store.event(event_request_id, "hold_before_preflight", self.set_mode(ControlMode.HOLD))
             if not self.stopped():
                 raise RuntimeError("Base stop was not confirmed")
             target = target_override if target_override is not None else self.registry["stations"][arguments["target_id"]]["approach_candidate_xyyaw"]
@@ -247,12 +249,12 @@ class NavigationNode(Node):
             payload = self.sample('diagnostic')['object_pose'] if carrying else None
             check = self.guard.check(self.sample("joints"), self.base_pose(), target,
                                      payload=payload, via=route or None)
-            self.store.event(request_id, "offline_geometry_preflight", check)
+            self.store.event(event_request_id, "offline_geometry_preflight", check)
             if not check["accepted"]:
                 raise RuntimeError("Sampled path intersects robot/environment geometry")
             if not self.action.wait_for_server(timeout_sec=2):
                 raise RuntimeError("Existing simulator navigation action unavailable")
-            self.store.event(request_id, "control_acquired", self.set_mode(ControlMode.NAV2))
+            self.store.event(event_request_id, "control_acquired", self.set_mode(ControlMode.NAV2))
             for waypoint in check["waypoints"]:
                 self.healthy(allow_attached=allow_attached)
                 if carrying and not self.manipulation.retained():
@@ -289,7 +291,7 @@ class NavigationNode(Node):
                     time.sleep(0.02)
                 result = result_future.result()
                 record_terminal(self.store, request_id, handle, result)
-                self.store.event(request_id, "action_result", {"status": int(result.status), "waypoint": waypoint})
+                self.store.event(event_request_id, "action_result", {"status": int(result.status), "waypoint": waypoint})
                 if result.status != GoalStatus.STATUS_SUCCEEDED:
                     raise RuntimeError(f"Navigation action did not succeed: {result.status}")
                 handle, result_future = None, None
@@ -300,13 +302,13 @@ class NavigationNode(Node):
             if math.dist(actual[:2], target[:2]) > 0.06 or abs(angle_difference(target[2], actual[2])) > 0.07:
                 raise RuntimeError("Reported action success disagrees with measured pose")
             status, success = "succeeded", True
-            self.store.event(request_id, "measured_goal", {"expected": target, "actual": actual})
+            self.store.event(event_request_id, "measured_goal", {"expected": target, "actual": actual})
         except Exception as error:
             detail = str(error)
         finally:
             try:
                 cancel_future = handle.cancel_goal_async() if handle is not None else None
-                self.store.event(request_id, "terminal_hold", self.set_mode(ControlMode.HOLD))
+                self.store.event(event_request_id, "terminal_hold", self.set_mode(ControlMode.HOLD))
                 if cancel_future is not None:
                     self.await_future(cancel_future, 3)
                     terminal = self.await_future(result_future, 3)
@@ -325,6 +327,30 @@ class NavigationNode(Node):
                 self.store.finish(request_id, status, **result)
             else:
                 return dict(status=status, **result)
+
+    def navigate_internal(self, parent_request_id, target_xyyaw, timeout_sec, sequence):
+        """Navigate a host-owned search leg under the parent operation journal.
+
+        This is intentionally not exposed through MCP.  A known-map search owns
+        the parent operation and may request several static shelf viewpoints;
+        each leg reuses the same audited navigation gates without opening a
+        second concurrent operation in ``OperationStore``.
+        """
+
+        if not isinstance(parent_request_id, str) or not parent_request_id:
+            raise ValueError("parent_request_id must be non-empty")
+        if len(parent_request_id) > 80:
+            raise ValueError("parent_request_id is too long for an internal navigation leg")
+        target = [float(value) for value in target_xyyaw]
+        if len(target) != 3 or not all(math.isfinite(value) for value in target):
+            raise ValueError("target_xyyaw must contain three finite values")
+        timeout = float(timeout_sec)
+        if not math.isfinite(timeout) or not 0.1 <= timeout <= 90.0:
+            raise ValueError("timeout_sec must be 0.1-90")
+        child_id = f"{parent_request_id[:60]}__view{int(sequence):02d}"
+        return self.execute(
+            {"target_id": "pickup_zone", "request_id": child_id, "timeout_sec": timeout},
+            target_override=target, finalize=False, journal_request_id=parent_request_id)
 
     def destroy_node(self):
         if self.store.active_id is not None:

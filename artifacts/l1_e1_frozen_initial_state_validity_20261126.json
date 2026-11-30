@@ -1,0 +1,703 @@
+{
+  "scope": "FROZEN_L1_INITIAL_STATE_VALIDITY_AUDIT",
+  "checked_at_utc": "2026-11-26T12:23:14.110779+00:00",
+  "ros_domain_id": "124",
+  "manifest_path": "/home/wgb/openflex_shop/openflex_ws/src/openflex_thesis/openflex_thesis_experiments/config/l1_e1_scene_target_frozen.yaml",
+  "manifest_sha256": "291c2d8b66843726b3625028dce26c3c6deeaf7047f8bf9b66212d58de6a37c2",
+  "supplement_sha256": "fed20e9f898e42bb7907ce6aa068d9005151b2a218c74c5be50d462fb88ca4bd",
+  "geometry_sha256": "9d94f556c40546a632705818862da0bf4b430792d8105a62a7289180b27ab170",
+  "candidate_state_sha256": "cf0861163d4530c69d2cde5caee9f526f6bd05721a12213587b62a1adb57fc08",
+  "validity_group": "",
+  "formal_execution_allowed": true,
+  "robot_motion_executed": false,
+  "initial_state_resolved": true,
+  "results": [
+    {
+      "height": "low",
+      "depth": "near",
+      "side": "left",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        2.01,
+        0.16
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "low",
+      "depth": "near",
+      "side": "left",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        2.01,
+        0.16
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "low",
+      "depth": "near",
+      "side": "right",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        2.01,
+        0.16
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "low",
+      "depth": "near",
+      "side": "right",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        2.01,
+        0.16
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "low",
+      "depth": "middle",
+      "side": "left",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        1.78,
+        0.16
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "low",
+      "depth": "middle",
+      "side": "left",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        1.78,
+        0.16
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "low",
+      "depth": "middle",
+      "side": "right",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        1.78,
+        0.16
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "low",
+      "depth": "middle",
+      "side": "right",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        1.78,
+        0.16
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "low",
+      "depth": "far",
+      "side": "left",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        1.55,
+        0.16
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "low",
+      "depth": "far",
+      "side": "left",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        1.55,
+        0.16
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "low",
+      "depth": "far",
+      "side": "right",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        1.55,
+        0.16
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "low",
+      "depth": "far",
+      "side": "right",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        1.55,
+        0.16
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "middle",
+      "depth": "near",
+      "side": "left",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        2.01,
+        0.96
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "middle",
+      "depth": "near",
+      "side": "left",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        2.01,
+        0.96
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "middle",
+      "depth": "near",
+      "side": "right",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        2.01,
+        0.96
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "middle",
+      "depth": "near",
+      "side": "right",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        2.01,
+        0.96
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "middle",
+      "depth": "middle",
+      "side": "left",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        1.78,
+        0.96
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "middle",
+      "depth": "middle",
+      "side": "left",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        1.78,
+        0.96
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "middle",
+      "depth": "middle",
+      "side": "right",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        1.78,
+        0.96
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "middle",
+      "depth": "middle",
+      "side": "right",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        1.78,
+        0.96
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "middle",
+      "depth": "far",
+      "side": "left",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        1.55,
+        0.96
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "middle",
+      "depth": "far",
+      "side": "left",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        1.55,
+        0.96
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "middle",
+      "depth": "far",
+      "side": "right",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        1.55,
+        0.96
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "middle",
+      "depth": "far",
+      "side": "right",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        1.55,
+        0.96
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "high",
+      "depth": "near",
+      "side": "left",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        2.01,
+        1.76
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "high",
+      "depth": "near",
+      "side": "left",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        2.01,
+        1.76
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "high",
+      "depth": "near",
+      "side": "right",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        2.01,
+        1.76
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "high",
+      "depth": "near",
+      "side": "right",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        2.01,
+        1.76
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "high",
+      "depth": "middle",
+      "side": "left",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        1.78,
+        1.76
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "high",
+      "depth": "middle",
+      "side": "left",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        1.78,
+        1.76
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "high",
+      "depth": "middle",
+      "side": "right",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        1.78,
+        1.76
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "high",
+      "depth": "middle",
+      "side": "right",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        1.78,
+        1.76
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "high",
+      "depth": "far",
+      "side": "left",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        1.55,
+        1.76
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "high",
+      "depth": "far",
+      "side": "left",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        1.35,
+        1.55,
+        1.76
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "high",
+      "depth": "far",
+      "side": "right",
+      "obstacle": "none",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        1.55,
+        1.76
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "height": "high",
+      "depth": "far",
+      "side": "right",
+      "obstacle": "adjacent",
+      "valid": true,
+      "contacts": 0,
+      "target_position_m": [
+        0.85,
+        1.55,
+        1.76
+      ],
+      "target_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "valid_count": 36,
+  "total": 36,
+  "output_path": "/tmp/l1_e1_v9_validity.json"
+}

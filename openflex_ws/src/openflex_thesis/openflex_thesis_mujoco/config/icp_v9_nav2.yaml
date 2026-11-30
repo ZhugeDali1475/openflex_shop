@@ -1,0 +1,20 @@
+# v9 simulation-only ICP quality profile.
+#
+# The frozen point cloud is collected from the same MuJoCo ray-cast sensor,
+# but its 0.20 m map voxel and unmapped scan residuals produce a larger
+# continuous median/RMSE than the real-robot defaults in icp.yaml.  Inlier
+# ratio, candidate score, wheel innovation, and multi-scan stability gates
+# remain unchanged; these values only describe the measured v9 residual.
+/icp_registration:
+  ros__parameters:
+    continuous_realign_interval_sec: 1.0
+    # The v9 simulator spawn and explicit /initialpose are set from the same
+    # checked map-free start. Keep manual scan matching near that surveyed pose
+    # so repeated shelves cannot pull the candidate to a distant aisle.
+    manual_pose_xy_search_radius: 0.10
+    manual_pose_yaw_search_range: 0.10
+    # Validate manual poses with planar scan support because the simulated
+    # ray-cast cloud is vertically sparse at the known-free start.
+    preserve_3d_structure_for_planar_icp: false
+    continuous_max_inlier_rmse: 0.24
+    continuous_max_median_distance: 0.20

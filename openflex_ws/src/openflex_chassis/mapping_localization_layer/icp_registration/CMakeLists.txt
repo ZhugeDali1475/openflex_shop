@@ -47,6 +47,13 @@ if(BUILD_TESTING)
     )
   endif()
 
+  ament_add_gtest(manual_pose_guard_test test/manual_pose_guard_test.cpp)
+  if(TARGET manual_pose_guard_test)
+    target_include_directories(manual_pose_guard_test PRIVATE
+      ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+  endif()
+
   ament_add_gtest(registration_quality_test test/registration_quality_test.cpp)
   if(TARGET registration_quality_test)
     target_include_directories(registration_quality_test PRIVATE

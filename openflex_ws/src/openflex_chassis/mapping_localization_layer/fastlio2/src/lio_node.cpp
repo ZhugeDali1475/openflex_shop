@@ -726,8 +726,13 @@ public:
 
             publishOdometry(m_odom_pub, m_node_config.world_frame, m_node_config.body_frame, m_package.cloud_end_time, r_wi, t_wi, m_last_body_angular_vel);
 
-            // body_cloud: LiDAR→IMU body (无 r_ib/t_ib 补偿)
-            CloudType::Ptr body_cloud = m_builder->lidar_processor()->transformCloud(m_package.cloud, m_kf->x().r_il, m_kf->x().t_il);
+            // Keep mapping PGO cloud coordinates aligned with the wheel-odom
+            // keyframe poses: both are expressed in base_link.
+            const M3D r_bi = m_node_config.r_ib.transpose();
+            const V3D t_bi = -r_bi * m_node_config.t_ib;
+            const M3D r_bl = r_bi * m_kf->x().r_il;
+            const V3D t_bl = r_bi * m_kf->x().t_il + t_bi;
+            CloudType::Ptr body_cloud = m_builder->lidar_processor()->transformCloud(m_package.cloud, r_bl, t_bl);
             body_cloud = filterBodyCloud(body_cloud);
             publishCloud(m_body_cloud_pub, body_cloud, m_node_config.body_frame, m_package.cloud_end_time);
 
@@ -759,9 +764,15 @@ public:
 
             publishOdometry(m_odom_pub, m_node_config.world_frame, m_node_config.body_frame, m_package.cloud_end_time, r_wb, t_wb, m_last_body_angular_vel);
 
-            // body_cloud: LiDAR→base_link = T_ib × T_il
-            M3D r_bl = r_ib * m_kf->x().r_il;
-            V3D t_bl = r_ib * m_kf->x().t_il + t_ib;
+            // ``r_ib/t_ib`` map base_link coordinates into the IMU frame
+            // (T_imu_base), as required above for T_world_base =
+            // T_world_imu * T_imu_base.  A body cloud needs the opposite
+            // direction: LiDAR -> IMU -> base_link.  Invert T_imu_base before
+            // composing it with the configured LiDAR -> IMU extrinsic.
+            const M3D r_bi = r_ib.transpose();
+            const V3D t_bi = -r_bi * t_ib;
+            M3D r_bl = r_bi * m_kf->x().r_il;
+            V3D t_bl = r_bi * m_kf->x().t_il + t_bi;
             CloudType::Ptr body_cloud = m_builder->lidar_processor()->transformCloud(m_package.cloud, r_bl, t_bl);
             body_cloud = filterBodyCloud(body_cloud);
             publishCloud(m_body_cloud_pub, body_cloud, m_node_config.body_frame, m_package.cloud_end_time);

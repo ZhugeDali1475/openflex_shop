@@ -1,6 +1,7 @@
 #include "icp_registration/icp_registration.hpp"
 #include "icp_registration/fine_alignment_guard.hpp"
 #include "icp_registration/low_support_guard.hpp"
+#include "icp_registration/manual_pose_guard.hpp"
 #include "icp_registration/pure_rotation_guard.hpp"
 #include "icp_registration/recovery_guard.hpp"
 #include "icp_registration/registration_quality.hpp"
@@ -851,6 +852,7 @@ void IcpNode::processPendingInitialPoseRequest() {
   lio_yaw_jump_detected_ = false;
   consecutive_reject_count_ = 0;
   resetLocalizationStability("manual_initial_pose");
+  manual_pose_anchor_active_.store(false);
   std::lock_guard<std::mutex> lock(align_thread_mutex_);
   if (align_thread_.joinable()) {
     align_thread_.join();
@@ -2668,6 +2670,9 @@ void IcpNode::initialPoseCallback(
     recovery_candidate_base_y_ = candidate_y;
     recovery_candidate_base_yaw_ = candidate_yaw;
     recovery_candidate_valid_ = true;
+    if (explicit_initial_pose) {
+      manual_pose_anchor_active_.store(true);
+    }
     local_recovery_active_ = false;
     global_recovery_active_ = true;
     pure_rotation_anchor_valid_ = false;
@@ -2944,6 +2949,43 @@ fallback:
     icp_refine_.setMaxCorrespondenceDistance(
         continuous_icp_max_correspondence_distance_);
     icp_refine_.align(aligned, icp_initial_guess.cast<float>());
+
+    Eigen::Matrix4d continuous_result_transform =
+        icp_refine_.getFinalTransformation().cast<double>();
+    if (manual_pose_anchor_active_.load() && constrain_to_2d_ &&
+        !preserve_3d_structure_for_planar_icp_) {
+      const auto planar_pose = [](const Eigen::Matrix4d &transform) {
+        return manual_pose_guard::PlanarPose{
+          transform(0, 3), transform(1, 3),
+          std::atan2(transform(1, 0), transform(0, 0))};
+      };
+      const auto optimized_offset = manual_pose_guard::evaluate(
+          planar_pose(icp_initial_guess),
+          planar_pose(continuous_result_transform),
+          get_parameter("manual_pose_xy_search_radius").as_double(),
+          get_parameter("manual_pose_yaw_search_range").as_double());
+      if (!optimized_offset.accepted) {
+        PointCloudXYZI fixed_prior_aligned;
+        pcl::transformPointCloud(
+            *refine_source, fixed_prior_aligned,
+            icp_initial_guess.cast<float>());
+        const auto fixed_prior_quality = calculateRegistrationQuality(
+            fixed_prior_aligned, local_refine_map,
+            continuous_icp_max_correspondence_distance_);
+        if (registration_quality::passesThresholds(
+                fixed_prior_quality, continuous_min_inlier_ratio_,
+                continuous_max_inlier_rmse_, continuous_max_median_distance_)) {
+          aligned = std::move(fixed_prior_aligned);
+          continuous_result_transform = icp_initial_guess;
+          RCLCPP_WARN(
+              this->get_logger(),
+              "Continuous ICP left the explicit manual prior "
+              "(%.3fm/%.3frad); retaining wheel-predicted pose with "
+              "verified planar scan support",
+              optimized_offset.position_error, optimized_offset.yaw_error);
+        }
+      }
+    }
 
     continuous_quality_ = calculateRegistrationQuality(
         aligned, local_refine_map,
@@ -3244,7 +3286,7 @@ fallback:
       refreshFineAlignmentCompletedLease();
     }
     pure_rotation_weak_quality_hold_active_ = false;
-    map_to_laser = icp_refine_.getFinalTransformation().cast<double>();
+    map_to_laser = continuous_result_transform;
   } else {
     // Initial alignment: full grid-search
     RCLCPP_INFO(this->get_logger(), "Aligning the pointcloud");
@@ -3310,6 +3352,12 @@ fallback:
     result = projectTransformToPlane(result);
     map_to_laser = result * odom_to_laser;
   }
+
+  // ICP aligns the cloud in laser_frame_id_ (the simulated MID-360 frame),
+  // while the localization safety gates and public pose are expressed in
+  // base_frame_id_.  Keep the sensor-frame transform for map->odom, but
+  // explicitly convert it before evaluating base pose stability.
+  map_to_base = map_to_laser * base_to_laser.inverse();
 
   // Continuous ICP may become weakly observable after rotation. Compare its
   // x/y correction with the pose propagated by the local odom transform. This
@@ -3513,13 +3561,12 @@ fallback:
   // large corrections.  Compare the NEW map→base_link pose against the
   // PREVIOUS one.  This catches both ICP errors AND odom jumps.
   if (skip_sc && initial_localization_done_) {
-    // Compute new map→base_link = result(map→odom) × odom→base_link
-    // We already have map_to_laser (=map→base_link since laser=base_link)
-    // and result = map_to_laser * laser_to_odom (=map→odom).
-    // But map_to_laser IS the new map→base estimate from ICP.
-    const double new_base_x = map_to_laser(0, 3);
-    const double new_base_y = map_to_laser(1, 3);
-    const double new_base_yaw = std::atan2(map_to_laser(1, 0), map_to_laser(0, 0));
+    map_to_base = map_to_laser * base_to_laser.inverse();
+    // Compute the new map→base_link from the sensor-frame ICP result.
+    // ``result`` is map→odom and ``map_to_laser`` is map→laser.
+    const double new_base_x = map_to_base(0, 3);
+    const double new_base_y = map_to_base(1, 3);
+    const double new_base_yaw = std::atan2(map_to_base(1, 0), map_to_base(0, 0));
     double accepted_pos_delta = std::numeric_limits<double>::infinity();
     double accepted_yaw_delta = std::numeric_limits<double>::infinity();
 
@@ -3938,10 +3985,12 @@ fallback:
   }
 
   updateMapToOdom(result);
-  const double accepted_base_x = map_to_laser(0, 3);
-  const double accepted_base_y = map_to_laser(1, 3);
+  const Eigen::Matrix4d accepted_map_to_base =
+      map_to_laser * base_to_laser.inverse();
+  const double accepted_base_x = accepted_map_to_base(0, 3);
+  const double accepted_base_y = accepted_map_to_base(1, 3);
   const double accepted_base_yaw =
-      std::atan2(map_to_laser(1, 0), map_to_laser(0, 0));
+      std::atan2(accepted_map_to_base(1, 0), accepted_map_to_base(0, 0));
   RCLCPP_INFO(this->get_logger(),
               "ICP accepted map->%s pose: x=%.2f y=%.2f yaw=%.1f deg score=%.4f",
               laser_frame_id_.c_str(), accepted_base_x, accepted_base_y,
@@ -4104,6 +4153,38 @@ Eigen::Matrix4d IcpNode::multiAlignSync(PointCloudXYZI::Ptr source,
     return Eigen::Matrix4d::Zero();
   }
 
+  if (use_tight_prior && constrain_to_2d_ &&
+      !preserve_3d_structure_for_planar_icp_) {
+    const Eigen::Matrix4d fixed_prior = projectTransformToPlane(init_guess);
+    const Eigen::Matrix4f fixed_prior_float = fixed_prior.cast<float>();
+    PointCloudXYZI::Ptr aligned_at_prior(new PointCloudXYZI);
+    pcl::transformPointCloud(
+        *refine_source, *aligned_at_prior, fixed_prior_float);
+    const auto prior_quality = calculateRegistrationQuality(
+        *aligned_at_prior, local_refine_map,
+        continuous_icp_max_correspondence_distance_);
+    if (registration_quality::passesThresholds(
+            prior_quality, continuous_min_inlier_ratio_,
+            continuous_max_inlier_rmse_, continuous_max_median_distance_)) {
+      success_ = true;
+      score_ = prior_quality.all_mse;
+      RCLCPP_INFO(
+          this->get_logger(),
+          "Explicit manual prior accepted without pose optimization: "
+          "inliers=%.3f rmse=%.3fm p50=%.3fm; awaiting continuous verification",
+          prior_quality.inlier_ratio, prior_quality.inlier_rmse,
+          prior_quality.p50_distance);
+      return fixed_prior;
+    }
+    RCLCPP_WARN(
+        this->get_logger(),
+        "Explicit manual prior lacks planar scan support: "
+        "inliers=%.3f/%.3f rmse=%.3f/%.3fm p50=%.3f/%.3fm",
+        prior_quality.inlier_ratio, continuous_min_inlier_ratio_,
+        prior_quality.inlier_rmse, continuous_max_inlier_rmse_,
+        prior_quality.p50_distance, continuous_max_median_distance_);
+  }
+
   PointCloudXYZI::Ptr align_point(new PointCloudXYZI);
 
   // Diagnostic: source/target stats for grid search
@@ -4122,10 +4203,14 @@ Eigen::Matrix4d IcpNode::multiAlignSync(PointCloudXYZI::Ptr source,
 
   Eigen::Matrix4f best_rough_transform;
   double best_rough_score = 10.0;
+  double best_unconstrained_score = std::numeric_limits<double>::infinity();
+  Eigen::Matrix4f best_unconstrained_transform = Eigen::Matrix4f::Identity();
+  bool have_unconstrained_candidate = false;
   bool rough_converge = false;
   int total_converged = 0;
   int total_evaluated = 0;
   double worst_score = 0.0;
+  std::size_t manual_prior_rejected_candidates = 0;
   std::vector<std::pair<double, Eigen::Matrix4f>> rough_results;
   rough_results.reserve(candidates.size());
   const double grid_search_timeout_sec = std::max(
@@ -4137,6 +4222,11 @@ Eigen::Matrix4d IcpNode::multiAlignSync(PointCloudXYZI::Ptr source,
   icp_refine_.setMaxCorrespondenceDistance(
       global_icp_max_correspondence_distance_);
   icp_rough_.setInputTarget(local_rough_map);
+  const auto planar_pose = [](const Eigen::Matrix4d &transform) {
+    return manual_pose_guard::PlanarPose{
+      transform(0, 3), transform(1, 3),
+      std::atan2(transform(1, 0), transform(0, 0))};
+  };
   for (Eigen::Matrix4f &init_pose : candidates) {
     if (manual_alignment_cancel_requested_.load()) {
       RCLCPP_INFO(this->get_logger(),
@@ -4164,10 +4254,26 @@ Eigen::Matrix4d IcpNode::multiAlignSync(PointCloudXYZI::Ptr source,
     total_converged++;
     if (rough_score > worst_score)
       worst_score = rough_score;
+    const Eigen::Matrix4f rough_transform =
+        icp_rough_.getFinalTransformation();
+    if (rough_score < best_unconstrained_score) {
+      best_unconstrained_score = rough_score;
+      best_unconstrained_transform = rough_transform;
+      have_unconstrained_candidate = true;
+    }
+    if (use_tight_prior) {
+      const auto prior_result = manual_pose_guard::evaluate(
+          planar_pose(init_guess),
+          planar_pose(rough_transform.cast<double>()),
+          manual_xy_search_radius, manual_yaw_search_range);
+      if (!prior_result.accepted) {
+        ++manual_prior_rejected_candidates;
+        continue;
+      }
+    }
     if (rough_score > 2 * thresh_)
       continue;
-    rough_results.emplace_back(
-        rough_score, icp_rough_.getFinalTransformation());
+    rough_results.emplace_back(rough_score, rough_transform);
     if (rough_score < best_rough_score) {
       best_rough_score = rough_score;
       rough_converge = true;
@@ -4176,8 +4282,27 @@ Eigen::Matrix4d IcpNode::multiAlignSync(PointCloudXYZI::Ptr source,
   }
 
   RCLCPP_INFO(this->get_logger(),
-              "Grid-search done: %zu candidates, %d converged, best_rough=%.4f, worst=%.4f, thresh=%.2f",
-              candidates.size(), total_converged, best_rough_score, worst_score, thresh_);
+              "Grid-search done: %zu candidates, %d converged, "
+              "%zu outside manual prior, best_rough=%.4f, worst=%.4f, "
+              "thresh=%.2f",
+              candidates.size(), total_converged,
+              manual_prior_rejected_candidates, best_rough_score,
+              worst_score, thresh_);
+
+  if (use_tight_prior && !rough_converge && have_unconstrained_candidate &&
+      !search_timed_out) {
+    const auto best_pose = planar_pose(best_unconstrained_transform.cast<double>());
+    const auto prior_result = manual_pose_guard::evaluate(
+        planar_pose(init_guess), best_pose,
+        manual_xy_search_radius, manual_yaw_search_range);
+    RCLCPP_WARN(
+        this->get_logger(),
+        "No rough ICP candidate passed the explicit prior: best_score=%.4f "
+        "pose=(%.2f,%.2f,%.1fdeg), offset=%.3fm/%.3frad",
+        best_unconstrained_score, best_pose.x, best_pose.y,
+        best_pose.yaw * 180.0 / M_PI,
+        prior_result.position_error, prior_result.yaw_error);
+  }
 
   // A partial search has no known optimum and must never be treated as a
   // successful global localization.  The caller will retry with a fresh scan.
@@ -4232,13 +4357,32 @@ Eigen::Matrix4d IcpNode::multiAlignSync(PointCloudXYZI::Ptr source,
     return Eigen::Matrix4d::Zero();
   if (score_ > thresh_)
     return Eigen::Matrix4d::Zero();
+
+  const Eigen::Matrix4d refined_transform =
+      icp_refine_.getFinalTransformation().cast<double>();
+  if (use_tight_prior) {
+    const auto prior_result = manual_pose_guard::evaluate(
+        planar_pose(init_guess), planar_pose(refined_transform),
+        manual_xy_search_radius, manual_yaw_search_range);
+    if (!prior_result.accepted) {
+      RCLCPP_WARN(
+          this->get_logger(),
+          "Manual-prior ICP candidate rejected after refinement: "
+          "offset=%.3fm/%.3frad, limits=%.3fm/%.3frad; "
+          "keeping localization held",
+          prior_result.position_error, prior_result.yaw_error,
+          manual_xy_search_radius, manual_yaw_search_range);
+      return Eigen::Matrix4d::Zero();
+    }
+  }
+
   success_ = true;
   auto toc = std::chrono::system_clock::now();
   std::chrono::duration<double> duration = toc - tic;
   RCLCPP_INFO(this->get_logger(), "align used: %f ms", duration.count() * 1000);
   RCLCPP_INFO(this->get_logger(), "score: %f", score_);
 
-  return icp_refine_.getFinalTransformation().cast<double>();
+  return refined_transform;
 }
 
 } // namespace icp

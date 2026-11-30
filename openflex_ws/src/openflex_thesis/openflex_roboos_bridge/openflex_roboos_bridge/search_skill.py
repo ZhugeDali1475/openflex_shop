@@ -2,11 +2,11 @@
 
 Wired into ``NavigationNode`` next to ``ManipulationSkill``/``PlaceSkill``.  It
 subscribes to the head camera (RGB + aligned depth + intrinsics), resolves the
-natural-language query from the *live* frame with ``target_search_contract``
+natural-language query from live frames with ``target_search_contract``
 (oracle object observation is never used for selection), records per-attempt
-evidence (frame PNG + depth PNG + candidate list + model output + selection
-reason), and only when the target is uniquely observed delegates to the
-verified grasp skill.
+evidence, and only when the target is uniquely observed delegates to the
+verified grasp skill.  When a known-map profile is supplied, the host-owned
+operation navigates through static shelf viewpoints before each observation.
 
 Failure is always fail-closed: an absent / occluded / wrong-class / ambiguous /
 uncertain observation re-observes a bounded number of times and then ends the
@@ -28,6 +28,8 @@ from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import CameraInfo, Image as RosImage
 from tf2_ros import Buffer, TransformListener
 
+from .active_search import ActiveSearch
+from .known_map_contract import KnownMapError, load_known_map_profile
 from .target_search_contract import (
     CameraIntrinsics,
     CameraPose,
@@ -54,6 +56,20 @@ class SearchSkill:
         self.node = node
         self.root = Path(__file__).resolve().parents[5]
         self.runs = self.root / "local_dependencies/openflex_roboos/runs"
+        self.known_map_profile = None
+        profile_path = os.environ.get("OPENFLEX_KNOWN_MAP_PROFILE", "").strip()
+        if profile_path:
+            profile_root = os.environ.get("OPENFLEX_KNOWN_MAP_ROOT", str(self.root))
+            try:
+                self.known_map_profile = load_known_map_profile(
+                    profile_path, root=profile_root, require_files=True)
+                self.known_map_profile.validate_files(root=profile_root)
+                self.known_map_profile.validate_navigation_coverage(root=profile_root)
+                self.known_map_root = Path(profile_root).resolve()
+            except KnownMapError as error:
+                raise RuntimeError(f"known-map mission profile rejected: {error}") from error
+        else:
+            self.known_map_root = self.root
         self.color = None
         self.depth = None
         self.info = None
@@ -111,6 +127,7 @@ class SearchSkill:
         pose = self._camera_pose()
         analysis = analyze_frame(rgb, depth, intrinsics, pose, color=color)
         resolution = resolve_search_target(analysis, query, color=color, object_id=None)
+        timestamp = _stamp_seconds(color_message.header.stamp)
         observation = None
         if resolution.outcome == "authorized":
             candidate = next(item for item in analysis.candidates
@@ -123,7 +140,6 @@ class SearchSkill:
             depth_roi = depth[max(0, y0):min(depth.shape[0], y1 + 1),
                               max(0, x0):min(depth.shape[1], x1 + 1)]
             depth_valid_fraction = float(np.count_nonzero(depth_roi > 0) / depth_roi.size) if depth_roi.size else 0.0
-            timestamp = _stamp_seconds(color_message.header.stamp)
             observation = observation_from_candidate(
                 candidate, task_target=query, timestamp_sec=timestamp,
                 camera_frame=self.color_frame, map_frame="map",
@@ -132,10 +148,11 @@ class SearchSkill:
                 track_id=resolution.selected_perception_track_id,
                 arm_name="right")
         artifacts = {"rgb": rgb, "depth": depth, "analysis": analysis,
-                     "observation": observation}
+                     "observation": observation,
+                     "frame_timestamp_sec": timestamp}
         return resolution, artifacts
 
-    def save_evidence(self, directory: Path, index: int, resolution, artifacts):
+    def save_evidence(self, directory: Path, index: int, resolution, artifacts, viewpoint=None):
         directory.mkdir(parents=True, exist_ok=True)
         image_path = directory / f"attempt{index:02d}_frame.png"
         depth_path = directory / f"attempt{index:02d}_depth.png"
@@ -147,6 +164,10 @@ class SearchSkill:
         record["frame_ref"] = str(image_path.relative_to(self.root))
         record["depth_ref"] = str(depth_path.relative_to(self.root))
         record["attempt"] = index
+        if viewpoint is not None:
+            record["known_map_viewpoint"] = viewpoint.to_dict()
+        if self.known_map_profile is not None:
+            record["known_map_profile"] = self.known_map_profile.to_dict()
         (directory / f"attempt{index:02d}_resolution.json").write_text(
             json.dumps(record, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
         perception = PerceptionEvidence(
@@ -170,6 +191,75 @@ class SearchSkill:
             (directory / f"attempt{index:02d}_evaluation.json").relative_to(self.root)
         )
         return record
+
+    def _execute_known_map(self, arguments, deadline, directory):
+        """Run static-map viewpoint navigation and image search as one operation."""
+
+        viewpoints = self.known_map_profile.build_viewpoints(root=self.known_map_root)
+        search = ActiveSearch(viewpoints=viewpoints)
+        request_id = arguments["request_id"]
+        attempts = 0
+        record = None
+        detail = ""
+        while not search.finished:
+            if time.monotonic() >= deadline:
+                detail = "known-map search deadline reached"
+                break
+            viewpoint = search.next_viewpoint()
+            if viewpoint is None:
+                break
+            remaining = max(0.1, min(90.0, deadline - time.monotonic()))
+            navigation = self.node.navigate_internal(
+                request_id, (*viewpoint.position_xy, viewpoint.yaw_rad), remaining,
+                search.report()["viewpoints_observed"] + 1)
+            self.node.store.event(request_id, "known_map_viewpoint_navigation", {
+                "viewpoint": viewpoint.to_dict(),
+                "status": navigation.get("status"),
+                "success": bool(navigation.get("success")),
+                "detail": navigation.get("detail", ""),
+                "map_profile": self.known_map_profile.profile_id,
+            })
+            if navigation.get("success") is not True:
+                detail = f"navigation failed at {viewpoint.viewpoint_id}: {navigation.get('detail', '')}"
+                break
+            attempts += 1
+            try:
+                resolution, artifacts = self.analyze_once(arguments["query"], arguments["color"])
+            except Exception as error:
+                detail = f"observation at {viewpoint.viewpoint_id} failed: {error}"
+                break
+            record = self.save_evidence(directory, attempts, resolution, artifacts, viewpoint)
+            self.node.store.event(request_id, "search_observation", record)
+            now_sec = _stamp_seconds(self.node.get_clock().now().to_msg())
+            decision = search.submit(
+                viewpoint,
+                frame_timestamp_sec=artifacts["frame_timestamp_sec"],
+                now_sec=now_sec,
+                depth_valid_fraction=float(resolution.model_output.get("depth_valid_fraction", 0.0)),
+                resolution=resolution,
+                settled=True,
+            )
+            self.node.store.event(request_id, "known_map_search_decision", decision.to_dict())
+            if decision.finished:
+                detail = decision.detail
+                break
+        stopped = self.node.stopped()
+        report = search.report()
+        if report["outcome"] == "found":
+            # The visual observation still has to pass the separate grasp backend
+            # contract.  Do not turn a found image into an execution success.
+            detail = "visual candidate found on known map, but visual-observation grasp input is not integrated; no motion issued"
+        elif not detail:
+            detail = report["detail"]
+        return {
+            "status": "failed" if report["outcome"] != "found" else "failed",
+            "success": False,
+            "detail": detail,
+            "stopped": stopped,
+            "attempts": attempts,
+            "record": record,
+            "search": {**report, "map_profile": self.known_map_profile.to_dict()},
+        }
 
     # ---- operation ---------------------------------------------------
     def submit(self, arguments):
@@ -196,34 +286,46 @@ class SearchSkill:
         directory = self.runs / f"search_{request_id}"
         status, success, detail, stopped = "failed", False, "", False
         attempts, resolution, record = 0, None, None
+        known_map_search = None
         try:
-            while attempts < 3:
-                attempts += 1
-                try:
-                    resolution, artifacts = self.analyze_once(arguments["query"], arguments["color"])
-                except Exception as error:
-                    detail = f"observation {attempts} failed: {error}"
-                    time.sleep(0.4)
-                    continue
-                record = self.save_evidence(directory, attempts, resolution, artifacts)
-                self.node.store.event(request_id, "search_observation", record)
-                if resolution.outcome == "authorized":
-                    break
-                detail = f"{resolution.reason}: {resolution.selection_reason}"
-                time.sleep(0.4)
-            if resolution is None or resolution.outcome != "authorized":
-                status = "failed"
-                stopped = self.node.stopped()
-                detail = detail or "target was never uniquely observed"
-            elif time.monotonic() >= deadline:
-                status, detail = "timed_out", "deadline reached before grasp"
-                stopped = self.node.stopped()
+            if self.known_map_profile is not None:
+                known_map_result = self._execute_known_map(arguments, deadline, directory)
+                status = known_map_result["status"]
+                success = known_map_result["success"]
+                detail = known_map_result["detail"]
+                stopped = known_map_result["stopped"]
+                attempts = known_map_result["attempts"]
+                record = known_map_result["record"]
+                known_map_search = known_map_result["search"]
             else:
-                # The visual observation is not yet wired through the grasp
-                # planner.  Never fall back to the registered MuJoCo object id.
-                status = "failed"
-                detail = "visual candidate found, but visual-observation grasp input is not integrated; no motion issued"
-                stopped = self.node.stopped()
+                known_map_search = None
+                while attempts < 3:
+                    attempts += 1
+                    try:
+                        resolution, artifacts = self.analyze_once(arguments["query"], arguments["color"])
+                    except Exception as error:
+                        detail = f"observation {attempts} failed: {error}"
+                        time.sleep(0.4)
+                        continue
+                    record = self.save_evidence(directory, attempts, resolution, artifacts)
+                    self.node.store.event(request_id, "search_observation", record)
+                    if resolution.outcome == "authorized":
+                        break
+                    detail = f"{resolution.reason}: {resolution.selection_reason}"
+                    time.sleep(0.4)
+                if resolution is None or resolution.outcome != "authorized":
+                    status = "failed"
+                    stopped = self.node.stopped()
+                    detail = detail or "target was never uniquely observed"
+                elif time.monotonic() >= deadline:
+                    status, detail = "timed_out", "deadline reached before grasp"
+                    stopped = self.node.stopped()
+                else:
+                    # The visual observation is not yet wired through the grasp
+                    # planner.  Never fall back to the registered MuJoCo object id.
+                    status = "failed"
+                    detail = "visual candidate found, but visual-observation grasp input is not integrated; no motion issued"
+                    stopped = self.node.stopped()
         except Exception as error:
             detail = str(error)
             try:
@@ -239,7 +341,10 @@ class SearchSkill:
             request_id, status, success=success and stopped, detail=detail,
             stopped_confirmed=stopped, physical_verification=False,
             attempts=attempts, search=record, evidence_dir=str(directory.relative_to(self.root)),
-            backend="image_derived_colour_candidates_NOT_oracle_id")
+            backend=("known_map_viewpoint_search_image_candidates_NOT_oracle_id"
+                     if self.known_map_profile is not None
+                     else "image_derived_colour_candidates_NOT_oracle_id"),
+            known_map_search=(known_map_search if self.known_map_profile is not None else None))
 
 
 def rclpy_time():

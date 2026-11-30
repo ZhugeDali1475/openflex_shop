@@ -11,6 +11,8 @@ lift_only:
   kinematics_solver_timeout: 0.02
   kinematics_solver_attempts: 1
   openflex_ik:
+    # Set to direct_full_space only in the frozen E1 direct baseline profile.
+    whole_body_solver_strategy: hierarchical
     position_tolerance: 0.002
     rotation_tolerance_deg: 1.0
 
@@ -20,6 +22,8 @@ left_arm_with_lift:
   kinematics_solver_timeout: 0.10
   kinematics_solver_attempts: 1
   openflex_ik:
+    # Set to direct_full_space only in the frozen E1 direct baseline profile.
+    whole_body_solver_strategy: hierarchical
     # Clamp finite live-state IK seeds to the nearest bound. IK solutions still
     # obey the strict RobotModel limits.
     stage_a_timeout_sec: 0.05
@@ -91,6 +95,13 @@ left_whole_body:
   kinematics_solver_timeout: 0.15
   kinematics_solver_attempts: 1
   openflex_ik:
+    # Set to direct_full_space only in the frozen E1 direct baseline profile.
+    whole_body_solver_strategy: hierarchical
+    # Set false only in a frozen L1 ablation profile to compare sequential A/B/C.
+    stage_zero_routing_enabled: true
+    # Set false only for hierarchical_no_analytic_correction; the unclosed
+    # Stage C candidate is still checked by the normal FK acceptance gate.
+    stage_c_analytic_correction_enabled: true
     workspace_fixed_lift_radius_m: 1.10
     stage_a_timeout_sec: 0.03
     stage_b_timeout_sec: 0.03
@@ -133,6 +144,13 @@ right_whole_body:
   kinematics_solver_timeout: 0.15
   kinematics_solver_attempts: 1
   openflex_ik:
+    # Set to direct_full_space only in the frozen E1 direct baseline profile.
+    whole_body_solver_strategy: hierarchical
+    # Set false only in a frozen L1 ablation profile to compare sequential A/B/C.
+    stage_zero_routing_enabled: true
+    # Set false only for hierarchical_no_analytic_correction; the unclosed
+    # Stage C candidate is still checked by the normal FK acceptance gate.
+    stage_c_analytic_correction_enabled: true
     workspace_fixed_lift_radius_m: 1.10
     stage_a_timeout_sec: 0.03
     stage_b_timeout_sec: 0.03

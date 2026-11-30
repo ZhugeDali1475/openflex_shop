@@ -1,0 +1,36 @@
+# FAST-LIO2 navigation/localization profile for the frozen v9 map.
+# ICP registration owns map->odom; this node only estimates odom->base_link.
+imu_topic: /livox/imu
+lidar_topic: /livox/lidar
+use_pointcloud2: true
+body_frame: base_link
+world_frame: odom
+odom_frame: odom
+odom_topic: /swerve_drive_controller/odom
+print_time_cost: false
+publish_tf: false
+publish_map_odom: false
+
+imu_accel_scale: 1.0
+lidar_filter_num: 1
+lidar_min_range: 0.5
+lidar_max_range: 20.0
+scan_resolution: 0.10
+map_resolution: 0.20
+cube_len: 200
+det_range: 30
+move_thresh: 0.5
+na: 0.01
+ng: 0.01
+nba: 0.0001
+nbg: 0.0001
+imu_init_num: 20
+near_search_num: 5
+ieskf_max_iter: 3
+gravity_align: true
+esti_il: false
+r_il: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+t_il: [0.0, 0.0, 0.0]
+lidar_cov_inv: 1000.0
+r_ib: [0.0, -1.0, 0.0, 0.8660254, 0.0, -0.5, 0.5, 0.0, 0.8660254]
+t_ib: [0.0, -0.1998076, -0.2539230]

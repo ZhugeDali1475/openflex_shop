@@ -42,6 +42,7 @@ class ShelfScene:
     calibrated: bool
     object_ids: Tuple[str, ...]
     obstacles: Tuple[Aabb, ...]
+    obstacle_groups: Tuple[Tuple[str, Tuple[Aabb, ...]], ...] = ()
 
     def to_dict(self) -> Mapping[str, object]:
         return {
@@ -49,6 +50,7 @@ class ShelfScene:
             "calibrated": bool(self.calibrated),
             "collision_object_ids": list(self.object_ids),
             "collision_object_count": len(self.obstacles),
+            "collision_object_groups": [name for name, _ in self.obstacle_groups],
             "calibration_note": "digital scene only; not physical shelf calibration",
         }
 
@@ -102,6 +104,7 @@ def load_shelf_scene(source: Union[str, Path, Mapping]) -> ShelfScene:
         raise ShelfSceneError("shelf scene contains no collision objects")
     identifiers = []
     obstacles = []
+    grouped = {}
     for specification in specifications:
         if not isinstance(specification, Mapping):
             raise ShelfSceneError("each shelf collision object must be a mapping")
@@ -118,10 +121,14 @@ def load_shelf_scene(source: Union[str, Path, Mapping]) -> ShelfScene:
             specification.get("orientation_xyzw"), 4, f"{name}: orientation")
         obstacles.append(_box_aabb(position, dimensions, orientation, name))
         identifiers.append(identifier)
+        group = str(specification.get("group", "default")).strip() or "default"
+        grouped.setdefault(group, []).append(obstacles[-1])
     if len(set(identifiers)) != len(identifiers):
         raise ShelfSceneError("shelf collision object ids must be unique")
     return ShelfScene(frame_id=frame_id, calibrated=calibrated,
-                      object_ids=tuple(identifiers), obstacles=tuple(obstacles))
+                      object_ids=tuple(identifiers), obstacles=tuple(obstacles),
+                      obstacle_groups=tuple((name, tuple(values))
+                                            for name, values in grouped.items()))
 
 
 def frame_transform_from_tf(*, planning_frame: str, camera_frame: str,

@@ -12,7 +12,7 @@ projector_file="$model_dir/RoboBrain2.5-4B.mmproj-f16.gguf"
 
 for required_file in "$loader" "$binary_dir/llama-server" "$model_file" "$projector_file"; do
     if [[ ! -f "$required_file" ]]; then
-        printf '缺少文件：%s\n请参阅 ROBOBRAIN25_GGUF_LOCAL_CN.md。\n' "$required_file" >&2
+        printf '缺少文件：%s\n请参阅 README.md 和 OPENFLEX_THESIS_MASTER_TASK_PLAN_CN.md。\n' "$required_file" >&2
         exit 1
     fi
 done

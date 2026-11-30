@@ -1,0 +1,142 @@
+{
+  "scope": "DRAFT_L1_RULE_REVIEW_NOT_APPROVAL_NOT_RESULTS",
+  "review_status": "blocked_pending_methodological_review",
+  "formal_execution_allowed": false,
+  "can_freeze": false,
+  "checked_at_utc": "2026-11-23T12:37:16.234592+00:00",
+  "manifest_sha256": "76d622b070832d7941941a319dd2d72e0b985a75d4a51a5bd28c43ed7742fbcc",
+  "supplement_sha256": "eaf3c928f5638f8d5d39e8e85efaf23238c648a929e2ba01807b8a1ea34f34d5",
+  "source_scene_sha256": "1af295dc8b02da03eeeff73e1b18020e7213bc1f8d4743eff87a76ae60104692",
+  "geometry_sha256": "42f47cfb84177d6dc50aaba379bfcae112faf6fd390bc199eb8ae34d400e0321",
+  "checks": {
+    "target_orientation_unit": true,
+    "target_height_offsets_consistent": true,
+    "targets_within_safe_envelope": true,
+    "source_geometry_matches_supplement": true,
+    "success_gate_plan_only_and_collision_checked": true,
+    "no_blocking_geometry_findings": false
+  },
+  "findings": [
+    {
+      "code": "adjacent_obstacle_overlaps_back_panel",
+      "severity": "blocking",
+      "message": "adjacent obstacle box overlaps the digital shelf back panel",
+      "condition": {
+        "height": "low",
+        "depth": "far",
+        "side": "left",
+        "obstacle": "adjacent"
+      },
+      "obstacle_x": [
+        1.3599999999999999,
+        1.44
+      ],
+      "back_panel_x": [
+        1.435,
+        1.4849999999999999
+      ],
+      "overlap_m": 0.004999999999999893
+    },
+    {
+      "code": "adjacent_obstacle_overlaps_back_panel",
+      "severity": "blocking",
+      "message": "adjacent obstacle box overlaps the digital shelf back panel",
+      "condition": {
+        "height": "low",
+        "depth": "far",
+        "side": "right",
+        "obstacle": "adjacent"
+      },
+      "obstacle_x": [
+        1.3599999999999999,
+        1.44
+      ],
+      "back_panel_x": [
+        1.435,
+        1.4849999999999999
+      ],
+      "overlap_m": 0.004999999999999893
+    },
+    {
+      "code": "adjacent_obstacle_overlaps_back_panel",
+      "severity": "blocking",
+      "message": "adjacent obstacle box overlaps the digital shelf back panel",
+      "condition": {
+        "height": "middle",
+        "depth": "far",
+        "side": "left",
+        "obstacle": "adjacent"
+      },
+      "obstacle_x": [
+        1.3599999999999999,
+        1.44
+      ],
+      "back_panel_x": [
+        1.435,
+        1.4849999999999999
+      ],
+      "overlap_m": 0.004999999999999893
+    },
+    {
+      "code": "adjacent_obstacle_overlaps_back_panel",
+      "severity": "blocking",
+      "message": "adjacent obstacle box overlaps the digital shelf back panel",
+      "condition": {
+        "height": "middle",
+        "depth": "far",
+        "side": "right",
+        "obstacle": "adjacent"
+      },
+      "obstacle_x": [
+        1.3599999999999999,
+        1.44
+      ],
+      "back_panel_x": [
+        1.435,
+        1.4849999999999999
+      ],
+      "overlap_m": 0.004999999999999893
+    },
+    {
+      "code": "adjacent_obstacle_overlaps_back_panel",
+      "severity": "blocking",
+      "message": "adjacent obstacle box overlaps the digital shelf back panel",
+      "condition": {
+        "height": "high",
+        "depth": "far",
+        "side": "left",
+        "obstacle": "adjacent"
+      },
+      "obstacle_x": [
+        1.3599999999999999,
+        1.44
+      ],
+      "back_panel_x": [
+        1.435,
+        1.4849999999999999
+      ],
+      "overlap_m": 0.004999999999999893
+    },
+    {
+      "code": "adjacent_obstacle_overlaps_back_panel",
+      "severity": "blocking",
+      "message": "adjacent obstacle box overlaps the digital shelf back panel",
+      "condition": {
+        "height": "high",
+        "depth": "far",
+        "side": "right",
+        "obstacle": "adjacent"
+      },
+      "obstacle_x": [
+        1.3599999999999999,
+        1.44
+      ],
+      "back_panel_x": [
+        1.435,
+        1.4849999999999999
+      ],
+      "overlap_m": 0.004999999999999893
+    }
+  ],
+  "output_path": "/home/wgb/openflex_shop/artifacts/l1_e1_rule_review_20261123.json"
+}

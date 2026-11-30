@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Read-only smoke probe for the simulated MID-360 + FAST-LIO2 bridge.
 
-Subscribes to ``/lio_odom`` and ``/world_cloud`` published by ``fastlio2/lio_node``
+Subscribes to ``/fastlio2/lio_odom`` and ``/fastlio2/world_cloud`` published by
+``fastlio2/lio_node``
 while the MuJoCo bridge feeds it the simulated MID-360 point cloud and IMU, and
 reports whether the odometry is present and stationary-consistent.  It never
 commands motion and never writes to the TF tree.
@@ -46,10 +47,10 @@ def main(argv=None) -> int:
         covariances.append([list(row) for row in np.asarray(message.pose.covariance).reshape(6, 6)])
 
     node.create_subscription(
-        Odometry, "/lio_odom", on_odometry, 20,
+        Odometry, "/fastlio2/lio_odom", on_odometry, 20,
     )
     node.create_subscription(
-        PointCloud2, "/world_cloud",
+        PointCloud2, "/fastlio2/world_cloud",
         lambda msg: clouds.append((int(msg.width), msg.header.frame_id)),
         5,
     )
@@ -70,12 +71,12 @@ def main(argv=None) -> int:
             print(f"FAIL: stationary odometry drifted more than {arguments.max_stationary_span_m} m")
             ok = False
     else:
-        print("FAIL: no /lio_odom samples")
+        print("FAIL: no /fastlio2/lio_odom samples")
     print(f"world_cloud messages: {len(clouds)}"
           + (f"  widths={sorted({width for width, _ in clouds})}"
              f"  frames={sorted({frame for _, frame in clouds})}" if clouds else ""))
     if not clouds or min(width for width, _ in clouds) <= 0:
-        print("FAIL: /world_cloud is empty")
+        print("FAIL: /fastlio2/world_cloud is empty")
         ok = False
 
     if covariances:

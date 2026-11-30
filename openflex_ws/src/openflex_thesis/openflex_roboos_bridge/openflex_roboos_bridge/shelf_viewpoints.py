@@ -77,7 +77,8 @@ def visible_span_at(standoff_m: float, horizontal_fov_rad: float) -> float:
 def generate_shelf_viewpoints(obstacles: Sequence[Aabb], *, standoff_m: float,
                               lateral_step_m: float, horizontal_fov_rad: float,
                               clearance_m: float, yaw_rad: float = 0.0,
-                              center_on_shelf: bool = True) -> Tuple[Viewpoint, ...]:
+                              center_on_shelf: bool = True,
+                              id_prefix: str = "shelf_view") -> Tuple[Viewpoint, ...]:
     """Derive legal observation stands covering the shelf's lateral extent.
 
     The number of stands is the smallest that covers ``[y_min, y_max]`` with the
@@ -104,7 +105,7 @@ def generate_shelf_viewpoints(obstacles: Sequence[Aabb], *, standoff_m: float,
     if stand_x > front_x - clearance:
         raise ShelfViewpointError("standoff must clear the shelf front by clearance_m")
     viewpoints = tuple(
-        Viewpoint(viewpoint_id=f"shelf_view_{index:02d}", position_xy=(stand_x, float(y)),
+        Viewpoint(viewpoint_id=f"{id_prefix}_{index:02d}", position_xy=(stand_x, float(y)),
                   yaw_rad=float(yaw_rad), standoff_m=float(standoff_m),
                   covered_y=(float(y) - span / 2.0, float(y) + span / 2.0))
         for index, y in enumerate(centers))

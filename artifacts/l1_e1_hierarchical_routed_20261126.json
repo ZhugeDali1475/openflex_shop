@@ -1,0 +1,705 @@
+{
+  "scope": "FROZEN_L1_E1_MOVEIT_PLAN_ONLY_BATCH",
+  "manifest": "openflex_ws/src/openflex_thesis/openflex_thesis_experiments/config/l1_e1_scene_target_frozen.yaml",
+  "manifest_sha256": "291c2d8b66843726b3625028dce26c3c6deeaf7047f8bf9b66212d58de6a37c2",
+  "method": "hierarchical_routed",
+  "strategy": [
+    "hierarchical",
+    true,
+    true
+  ],
+  "formal_execution_allowed": true,
+  "trajectory_execution": false,
+  "rows": [
+    {
+      "index": 1,
+      "height": "low",
+      "depth": "near",
+      "side": "left",
+      "obstacle": "none",
+      "target_position_m": [
+        1.35,
+        2.01,
+        0.16
+      ],
+      "ik_status": "moveit_error_-31",
+      "trajectory_validation_status": "not_run",
+      "failure_stage": "ik",
+      "elapsed_sec": 0.46469911304302514,
+      "plan_points": 0,
+      "collision_free": false,
+      "budget_exhausted": false
+    },
+    {
+      "index": 2,
+      "height": "low",
+      "depth": "near",
+      "side": "left",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        1.35,
+        2.01,
+        0.16
+      ],
+      "ik_status": "moveit_error_-31",
+      "trajectory_validation_status": "not_run",
+      "failure_stage": "ik",
+      "elapsed_sec": 0.4206737570348196,
+      "plan_points": 0,
+      "collision_free": false,
+      "budget_exhausted": false
+    },
+    {
+      "index": 3,
+      "height": "low",
+      "depth": "near",
+      "side": "right",
+      "obstacle": "none",
+      "target_position_m": [
+        0.85,
+        2.01,
+        0.16
+      ],
+      "ik_status": "moveit_error_-31",
+      "trajectory_validation_status": "not_run",
+      "failure_stage": "ik",
+      "elapsed_sec": 0.5224512749700807,
+      "plan_points": 0,
+      "collision_free": false,
+      "budget_exhausted": false
+    },
+    {
+      "index": 4,
+      "height": "low",
+      "depth": "near",
+      "side": "right",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        0.85,
+        2.01,
+        0.16
+      ],
+      "ik_status": "moveit_error_-31",
+      "trajectory_validation_status": "not_run",
+      "failure_stage": "ik",
+      "elapsed_sec": 0.38567593501647934,
+      "plan_points": 0,
+      "collision_free": false,
+      "budget_exhausted": false
+    },
+    {
+      "index": 5,
+      "height": "low",
+      "depth": "middle",
+      "side": "left",
+      "obstacle": "none",
+      "target_position_m": [
+        1.35,
+        1.78,
+        0.16
+      ],
+      "ik_status": "moveit_error_-31",
+      "trajectory_validation_status": "not_run",
+      "failure_stage": "ik",
+      "elapsed_sec": 0.39013978000730276,
+      "plan_points": 0,
+      "collision_free": false,
+      "budget_exhausted": false
+    },
+    {
+      "index": 6,
+      "height": "low",
+      "depth": "middle",
+      "side": "left",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        1.35,
+        1.78,
+        0.16
+      ],
+      "ik_status": "moveit_error_-31",
+      "trajectory_validation_status": "not_run",
+      "failure_stage": "ik",
+      "elapsed_sec": 0.47104276303434744,
+      "plan_points": 0,
+      "collision_free": false,
+      "budget_exhausted": false
+    },
+    {
+      "index": 7,
+      "height": "low",
+      "depth": "middle",
+      "side": "right",
+      "obstacle": "none",
+      "target_position_m": [
+        0.85,
+        1.78,
+        0.16
+      ],
+      "ik_status": "moveit_error_-31",
+      "trajectory_validation_status": "not_run",
+      "failure_stage": "ik",
+      "elapsed_sec": 0.4495861059986055,
+      "plan_points": 0,
+      "collision_free": false,
+      "budget_exhausted": false
+    },
+    {
+      "index": 8,
+      "height": "low",
+      "depth": "middle",
+      "side": "right",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        0.85,
+        1.78,
+        0.16
+      ],
+      "ik_status": "moveit_error_-31",
+      "trajectory_validation_status": "not_run",
+      "failure_stage": "ik",
+      "elapsed_sec": 0.35409972100751474,
+      "plan_points": 0,
+      "collision_free": false,
+      "budget_exhausted": false
+    },
+    {
+      "index": 9,
+      "height": "low",
+      "depth": "far",
+      "side": "left",
+      "obstacle": "none",
+      "target_position_m": [
+        1.35,
+        1.55,
+        0.16
+      ],
+      "ik_status": "moveit_error_-31",
+      "trajectory_validation_status": "not_run",
+      "failure_stage": "ik",
+      "elapsed_sec": 0.43429991201264784,
+      "plan_points": 0,
+      "collision_free": false,
+      "budget_exhausted": false
+    },
+    {
+      "index": 10,
+      "height": "low",
+      "depth": "far",
+      "side": "left",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        1.35,
+        1.55,
+        0.16
+      ],
+      "ik_status": "moveit_error_-31",
+      "trajectory_validation_status": "not_run",
+      "failure_stage": "ik",
+      "elapsed_sec": 0.4019966360065155,
+      "plan_points": 0,
+      "collision_free": false,
+      "budget_exhausted": false
+    },
+    {
+      "index": 11,
+      "height": "low",
+      "depth": "far",
+      "side": "right",
+      "obstacle": "none",
+      "target_position_m": [
+        0.85,
+        1.55,
+        0.16
+      ],
+      "ik_status": "moveit_error_-31",
+      "trajectory_validation_status": "not_run",
+      "failure_stage": "ik",
+      "elapsed_sec": 0.46820364700397477,
+      "plan_points": 0,
+      "collision_free": false,
+      "budget_exhausted": false
+    },
+    {
+      "index": 12,
+      "height": "low",
+      "depth": "far",
+      "side": "right",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        0.85,
+        1.55,
+        0.16
+      ],
+      "ik_status": "moveit_error_-31",
+      "trajectory_validation_status": "not_run",
+      "failure_stage": "ik",
+      "elapsed_sec": 0.4376520860241726,
+      "plan_points": 0,
+      "collision_free": false,
+      "budget_exhausted": false
+    },
+    {
+      "index": 13,
+      "height": "middle",
+      "depth": "near",
+      "side": "left",
+      "obstacle": "none",
+      "target_position_m": [
+        1.35,
+        2.01,
+        0.96
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.4526074169552885,
+      "plan_points": 63,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 14,
+      "height": "middle",
+      "depth": "near",
+      "side": "left",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        1.35,
+        2.01,
+        0.96
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.5180067119654268,
+      "plan_points": 30,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 15,
+      "height": "middle",
+      "depth": "near",
+      "side": "right",
+      "obstacle": "none",
+      "target_position_m": [
+        0.85,
+        2.01,
+        0.96
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.4503687600372359,
+      "plan_points": 41,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 16,
+      "height": "middle",
+      "depth": "near",
+      "side": "right",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        0.85,
+        2.01,
+        0.96
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.4856541409972124,
+      "plan_points": 35,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 17,
+      "height": "middle",
+      "depth": "middle",
+      "side": "left",
+      "obstacle": "none",
+      "target_position_m": [
+        1.35,
+        1.78,
+        0.96
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.5619837410049513,
+      "plan_points": 34,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 18,
+      "height": "middle",
+      "depth": "middle",
+      "side": "left",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        1.35,
+        1.78,
+        0.96
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.5034543460351415,
+      "plan_points": 46,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 19,
+      "height": "middle",
+      "depth": "middle",
+      "side": "right",
+      "obstacle": "none",
+      "target_position_m": [
+        0.85,
+        1.78,
+        0.96
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.5029042059904896,
+      "plan_points": 44,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 20,
+      "height": "middle",
+      "depth": "middle",
+      "side": "right",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        0.85,
+        1.78,
+        0.96
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.5344473969889805,
+      "plan_points": 64,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 21,
+      "height": "middle",
+      "depth": "far",
+      "side": "left",
+      "obstacle": "none",
+      "target_position_m": [
+        1.35,
+        1.55,
+        0.96
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.4975391699699685,
+      "plan_points": 62,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 22,
+      "height": "middle",
+      "depth": "far",
+      "side": "left",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        1.35,
+        1.55,
+        0.96
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.4752804890158586,
+      "plan_points": 42,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 23,
+      "height": "middle",
+      "depth": "far",
+      "side": "right",
+      "obstacle": "none",
+      "target_position_m": [
+        0.85,
+        1.55,
+        0.96
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.510730956972111,
+      "plan_points": 38,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 24,
+      "height": "middle",
+      "depth": "far",
+      "side": "right",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        0.85,
+        1.55,
+        0.96
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.47525958000915125,
+      "plan_points": 64,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 25,
+      "height": "high",
+      "depth": "near",
+      "side": "left",
+      "obstacle": "none",
+      "target_position_m": [
+        1.35,
+        2.01,
+        1.76
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.6888272369978949,
+      "plan_points": 37,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 26,
+      "height": "high",
+      "depth": "near",
+      "side": "left",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        1.35,
+        2.01,
+        1.76
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.5332029860001057,
+      "plan_points": 39,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 27,
+      "height": "high",
+      "depth": "near",
+      "side": "right",
+      "obstacle": "none",
+      "target_position_m": [
+        0.85,
+        2.01,
+        1.76
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.502047426009085,
+      "plan_points": 38,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 28,
+      "height": "high",
+      "depth": "near",
+      "side": "right",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        0.85,
+        2.01,
+        1.76
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.5381557260407135,
+      "plan_points": 39,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 29,
+      "height": "high",
+      "depth": "middle",
+      "side": "left",
+      "obstacle": "none",
+      "target_position_m": [
+        1.35,
+        1.78,
+        1.76
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.5374614559696056,
+      "plan_points": 39,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 30,
+      "height": "high",
+      "depth": "middle",
+      "side": "left",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        1.35,
+        1.78,
+        1.76
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.5404473000089638,
+      "plan_points": 39,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 31,
+      "height": "high",
+      "depth": "middle",
+      "side": "right",
+      "obstacle": "none",
+      "target_position_m": [
+        0.85,
+        1.78,
+        1.76
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.552983966015745,
+      "plan_points": 37,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 32,
+      "height": "high",
+      "depth": "middle",
+      "side": "right",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        0.85,
+        1.78,
+        1.76
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.525579032022506,
+      "plan_points": 40,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 33,
+      "height": "high",
+      "depth": "far",
+      "side": "left",
+      "obstacle": "none",
+      "target_position_m": [
+        1.35,
+        1.55,
+        1.76
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.7055367600405589,
+      "plan_points": 37,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 34,
+      "height": "high",
+      "depth": "far",
+      "side": "left",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        1.35,
+        1.55,
+        1.76
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.5360966720036231,
+      "plan_points": 39,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 35,
+      "height": "high",
+      "depth": "far",
+      "side": "right",
+      "obstacle": "none",
+      "target_position_m": [
+        0.85,
+        1.55,
+        1.76
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.5178688410087489,
+      "plan_points": 39,
+      "collision_free": true,
+      "budget_exhausted": false
+    },
+    {
+      "index": 36,
+      "height": "high",
+      "depth": "far",
+      "side": "right",
+      "obstacle": "adjacent",
+      "target_position_m": [
+        0.85,
+        1.55,
+        1.76
+      ],
+      "ik_status": "success",
+      "trajectory_validation_status": "success",
+      "failure_stage": "none",
+      "elapsed_sec": 0.5456515910336748,
+      "plan_points": 39,
+      "collision_free": true,
+      "budget_exhausted": false
+    }
+  ],
+  "counts": {
+    "total": 36,
+    "ik_success": 24,
+    "plan_success": 24,
+    "harness_failure": 0
+  }
+}
