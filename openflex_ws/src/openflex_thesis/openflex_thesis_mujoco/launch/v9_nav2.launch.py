@@ -60,8 +60,8 @@ def generate_launch_description():
     nav2_share = Path(get_package_share_directory("nav2_bringup"))
 
     scene_default = root / "local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9/scene.xml"
-    map_default = root / "local_dependencies/openflex_thesis/mujoco_maps/map_20261126_192955/2d/map.yaml"
-    pcd_default = root / "local_dependencies/openflex_thesis/mujoco_maps/map_20261126_192955/3d/map.pcd"
+    map_default = root / "local_dependencies/openflex_thesis/mujoco_maps/map_20261130_195114/2d/map.yaml"
+    pcd_default = root / "local_dependencies/openflex_thesis/mujoco_maps/map_20261130_195114/3d/map.pcd"
     nav2_params = sim_share / "config/nav2_v9.yaml"
     icp_params = icp_share / "config/icp.yaml"
     icp_v9_params = sim_share / "config/icp_v9_nav2.yaml"

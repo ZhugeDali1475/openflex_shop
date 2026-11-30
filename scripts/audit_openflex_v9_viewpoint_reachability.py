@@ -66,9 +66,9 @@ def audit(profile_path: Path, *, root: Path, footprint: tuple[float, float, floa
             "negate": int(metadata.get("negate", 0)),
         },
         "footprint": {
-            "half_length_m": float(footprint[0]),
-            "half_width_m": float(footprint[1]),
-            "padding_m": float(footprint[2]),
+            "half_length_m": float(coverage["footprint"]["half_length_m"]),
+            "half_width_m": float(coverage["footprint"]["half_width_m"]),
+            "padding_m": float(coverage["footprint"]["padding_m"]),
         },
         "viewpoints": viewpoints,
         "summary": coverage["summary"],
@@ -98,9 +98,12 @@ def main(argv=None) -> int:
                         "known_map_profile.yaml")
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--half-length", type=float, default=0.46)
-    parser.add_argument("--half-width", type=float, default=0.45)
-    parser.add_argument("--padding", type=float, default=0.02)
+    parser.add_argument("--half-length", type=float, default=None,
+                        help="override profile footprint half-length (m)")
+    parser.add_argument("--half-width", type=float, default=None,
+                        help="override profile footprint half-width (m)")
+    parser.add_argument("--padding", type=float, default=None,
+                        help="override profile footprint padding (m)")
     args = parser.parse_args(argv)
     report = audit(args.profile, root=args.root,
                    footprint=(args.half_length, args.half_width, args.padding),

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import math
 import os
 from pathlib import Path
-from typing import Mapping, Optional, Union
+from typing import Mapping, Optional, Tuple, Union
 
 from PIL import Image
 import yaml
@@ -47,6 +47,24 @@ def _path_value(value, name: str) -> str:
     if "$" in expanded:
         raise KnownMapError(f"{name} contains an unresolved environment variable")
     return expanded
+
+
+def _optional_quad(value, name: str) -> Optional[Tuple[float, float, float, float]]:
+    if value is None:
+        return None
+    if not isinstance(value, (list, tuple)) or len(value) != 4:
+        raise KnownMapError(f"{name} must be four finite numbers")
+    numbers = tuple(_finite(item, name) for item in value)
+    return numbers  # type: ignore[return-value]
+
+
+def _optional_pair(value, name: str) -> Optional[Tuple[float, float]]:
+    if value is None:
+        return None
+    if not isinstance(value, (list, tuple)) or len(value) != 2:
+        raise KnownMapError(f"{name} must be two finite numbers")
+    numbers = tuple(_finite(item, name) for item in value)
+    return numbers  # type: ignore[return-value]
 
 
 def _reject_target_priors(document: Mapping[str, object]) -> None:
@@ -94,6 +112,9 @@ class KnownMapProfile:
     viewpoint_lateral_step_m: float
     viewpoint_horizontal_fov_rad: float
     viewpoint_clearance_m: float
+    viewpoint_navigable_bounds_m: Optional[Tuple[float, float, float, float]] = None
+    viewpoint_footprint_half_extent_m: Optional[Tuple[float, float]] = None
+    viewpoint_footprint_padding_m: float = 0.02
 
     def validate(self) -> None:
         _text(self.profile_id, "profile_id")
@@ -122,6 +143,24 @@ class KnownMapProfile:
         if not 0.0 < fov < math.pi:
             raise KnownMapError("viewpoint_horizontal_fov_rad must be within (0, pi)")
         _finite(self.viewpoint_clearance_m, "viewpoint_clearance_m", positive=True)
+        if self.viewpoint_navigable_bounds_m is not None:
+            bounds = tuple(float(value) for value in self.viewpoint_navigable_bounds_m)
+            if len(bounds) != 4 or not all(math.isfinite(value) for value in bounds):
+                raise KnownMapError(
+                    "viewpoint_navigable_bounds_m must be four finite values")
+            if bounds[1] <= bounds[0] or bounds[3] <= bounds[2]:
+                raise KnownMapError(
+                    "viewpoint_navigable_bounds_m must have positive extent")
+        if self.viewpoint_footprint_half_extent_m is not None:
+            extent = tuple(float(value)
+                           for value in self.viewpoint_footprint_half_extent_m)
+            if len(extent) != 2 or not all(
+                    math.isfinite(value) and value > 0.0 for value in extent):
+                raise KnownMapError(
+                    "viewpoint_footprint_half_extent_m must be two positive values")
+        _finite(self.viewpoint_footprint_padding_m, "viewpoint_footprint_padding_m")
+        if self.viewpoint_footprint_padding_m < 0.0:
+            raise KnownMapError("viewpoint_footprint_padding_m must be non-negative")
 
     def resolve_path(self, value: str, *, root: Optional[Union[str, Path]] = None) -> Path:
         """Resolve a profile path without changing the profile's identity."""
@@ -144,9 +183,9 @@ class KnownMapProfile:
             raise KnownMapError("known-map assets are missing: " + ", ".join(missing))
 
     def navigation_coverage(self, *, root: Optional[Union[str, Path]] = None,
-                            half_length_m: float = 0.46,
-                            half_width_m: float = 0.45,
-                            footprint_padding_m: float = 0.02) -> Mapping[str, object]:
+                            half_length_m: Optional[float] = None,
+                            half_width_m: Optional[float] = None,
+                            footprint_padding_m: Optional[float] = None) -> Mapping[str, object]:
         """Classify every generated stand using Nav2 trinary map semantics.
 
         A stand is ``free`` only when every cell touched by the complete padded
@@ -175,6 +214,13 @@ class KnownMapProfile:
         occupied_thresh = float(metadata.get("occupied_thresh", 0.65))
         free_thresh = float(metadata.get("free_thresh", 0.196))
         negate = int(metadata.get("negate", 0))
+        profile_extent = self.viewpoint_footprint_half_extent_m
+        if half_length_m is None:
+            half_length_m = float(profile_extent[0]) if profile_extent is not None else 0.46
+        if half_width_m is None:
+            half_width_m = float(profile_extent[1]) if profile_extent is not None else 0.45
+        if footprint_padding_m is None:
+            footprint_padding_m = float(self.viewpoint_footprint_padding_m)
         half_length = float(half_length_m) + float(footprint_padding_m)
         half_width = float(half_width_m) + float(footprint_padding_m)
         if not all(math.isfinite(value) and value > 0.0
@@ -259,6 +305,11 @@ class KnownMapProfile:
             raise KnownMapError(
                 f"static scene frame {scene.frame_id!r} does not match {self.frame_id!r}")
         groups = scene.obstacle_groups or (("default", scene.obstacles),)
+        footprint = None
+        if self.viewpoint_footprint_half_extent_m is not None:
+            padding = float(self.viewpoint_footprint_padding_m)
+            footprint = (float(self.viewpoint_footprint_half_extent_m[0]) + padding,
+                         float(self.viewpoint_footprint_half_extent_m[1]) + padding)
         viewpoints = []
         for group_id, obstacles in groups:
             prefix = f"shelf_view_{group_id}" if group_id != "default" else "shelf_view"
@@ -269,6 +320,8 @@ class KnownMapProfile:
                 horizontal_fov_rad=self.viewpoint_horizontal_fov_rad,
                 clearance_m=self.viewpoint_clearance_m,
                 id_prefix=prefix,
+                navigable_bounds=self.viewpoint_navigable_bounds_m,
+                footprint_half_extent_m=footprint,
             ))
         return tuple(viewpoints)
 
@@ -307,6 +360,13 @@ class KnownMapProfile:
                 "lateral_step_m": float(self.viewpoint_lateral_step_m),
                 "horizontal_fov_rad": float(self.viewpoint_horizontal_fov_rad),
                 "clearance_m": float(self.viewpoint_clearance_m),
+                "navigable_bounds_m": (None if self.viewpoint_navigable_bounds_m is None
+                                       else [float(value)
+                                             for value in self.viewpoint_navigable_bounds_m]),
+                "footprint_half_extent_m": (
+                    None if self.viewpoint_footprint_half_extent_m is None
+                    else [float(value) for value in self.viewpoint_footprint_half_extent_m]),
+                "footprint_padding_m": float(self.viewpoint_footprint_padding_m),
             },
         }
 
@@ -355,6 +415,12 @@ def load_known_map_profile(path: Union[str, Path], *, root: Optional[Union[str, 
                                              "viewpoint.horizontal_fov_rad", positive=True),
         viewpoint_clearance_m=_finite(viewpoint.get("clearance_m"),
                                       "viewpoint.clearance_m", positive=True),
+        viewpoint_navigable_bounds_m=_optional_quad(
+            viewpoint.get("navigable_bounds_m"), "viewpoint.navigable_bounds_m"),
+        viewpoint_footprint_half_extent_m=_optional_pair(
+            viewpoint.get("footprint_half_extent_m"), "viewpoint.footprint_half_extent_m"),
+        viewpoint_footprint_padding_m=_finite(viewpoint.get("footprint_padding_m", 0.02),
+                                              "viewpoint.footprint_padding_m"),
     )
     profile.validate()
     if require_files:

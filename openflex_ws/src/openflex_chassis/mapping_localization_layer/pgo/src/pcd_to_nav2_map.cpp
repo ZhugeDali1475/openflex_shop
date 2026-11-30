@@ -51,6 +51,12 @@ struct Options
     int min_obstacle_cluster = 8;  // 0 = disabled; remove occupied blobs < N cells
     double crop_to_poses_margin = 0.0;  // 0 = disabled
     double raycast_max_range = 0.0;     // 0 = unlimited
+    // Half extents (x, y) of the traversed base footprint marked free around
+    // every sensor pose. 0 = disabled. The body-cloud self filter removes every
+    // return inside the robot, so raycasting cannot see this corridor; the robot
+    // physically occupied it, so it is known free space.
+    double pose_free_half_x = 0.0;
+    double pose_free_half_y = 0.0;
 };
 
 struct Bounds
@@ -91,6 +97,9 @@ void printUsage()
         << "  --poses <path>             Sensor poses file for raycasting (format: name x y z qw qx qy qz)\n"
         << "  --crop-to-poses-margin <m> Crop to pose AABB plus margin; requires --poses (default: 0=off)\n"
         << "  --raycast-max-range <m>    Ignore ray endpoints farther than this (default: 0=unlimited)\n"
+        << "  --pose-free-half-extents <hl> <hw>  Mark the axis-aligned traversed\n"
+        << "                             footprint (half extents in x, y) free around\n"
+        << "                             every sensor pose (default: 0 0=disabled)\n"
         << "  --help                     Show this help\n";
 }
 
@@ -200,6 +209,12 @@ Options parseOptions(int argc, char **argv)
             options.raycast_max_range = std::stod(requireValue(i, argc, argv, arg));
             continue;
         }
+        if (arg == "--pose-free-half-extents")
+        {
+            options.pose_free_half_x = std::stod(requireValue(i, argc, argv, arg));
+            options.pose_free_half_y = std::stod(requireValue(i, argc, argv, arg));
+            continue;
+        }
         throw std::invalid_argument("Unknown option: " + arg);
     }
 
@@ -234,6 +249,15 @@ Options parseOptions(int argc, char **argv)
     if (options.raycast_max_range < 0.0)
     {
         throw std::invalid_argument("--raycast-max-range must be >= 0");
+    }
+    if (options.pose_free_half_x < 0.0 || options.pose_free_half_y < 0.0)
+    {
+        throw std::invalid_argument("--pose-free-half-extents must be >= 0");
+    }
+    if ((options.pose_free_half_x > 0.0 || options.pose_free_half_y > 0.0) &&
+        options.poses_path.empty())
+    {
+        throw std::invalid_argument("--pose-free-half-extents requires --poses");
     }
     if (options.crop_to_poses_margin > 0.0 && options.poses_path.empty())
     {
@@ -951,6 +975,61 @@ int main(int argc, char **argv)
             {
                 grid[i] = CellState::Free;
             }
+        }
+
+        // Mark the traversed base footprint free around every pose. The robot
+        // physically occupied this axis-aligned rectangle without collision, so
+        // it is known free space. This also fills the self-filter blind spot
+        // that leaves an unknown corridor along the trajectory: the body cloud
+        // filter deletes every return inside the robot, so no ray can reach it.
+        if (!poses.empty() &&
+            (options.pose_free_half_x > 0.0 || options.pose_free_half_y > 0.0))
+        {
+            const int rx = static_cast<int>(
+                std::ceil(options.pose_free_half_x / options.resolution));
+            const int ry = static_cast<int>(
+                std::ceil(options.pose_free_half_y / options.resolution));
+            size_t stamped = 0;
+            for (const auto &pose : poses)
+            {
+                const int px = static_cast<int>(std::floor(
+                    (pose.translation.x() - bounds.min_x) / options.resolution));
+                const int py = static_cast<int>(std::floor(
+                    (pose.translation.y() - bounds.min_y) / options.resolution));
+                for (int gy = py - ry; gy <= py + ry; ++gy)
+                {
+                    for (int gx = px - rx; gx <= px + rx; ++gx)
+                    {
+                        if (gx < 0 || gx >= width || gy < 0 || gy >= height)
+                        {
+                            continue;
+                        }
+                        const double world_x =
+                            bounds.min_x + (static_cast<double>(gx) + 0.5) * options.resolution;
+                        const double world_y =
+                            bounds.min_y + (static_cast<double>(gy) + 0.5) * options.resolution;
+                        if (std::abs(world_x - pose.translation.x()) >
+                                options.pose_free_half_x + 1.0e-9 ||
+                            std::abs(world_y - pose.translation.y()) >
+                                options.pose_free_half_y + 1.0e-9)
+                        {
+                            continue;
+                        }
+                        const size_t idx = flattenIndex(gx, gy, width);
+                        // Everything the robot drove through is free. Only
+                        // confirmed obstacles survive; sub-threshold "sparse
+                        // obstacle" echoes inside the traversed footprint are
+                        // residual self/near-ground returns, not real obstacles.
+                        if (grid[idx] == CellState::Unknown)
+                        {
+                            grid[idx] = CellState::Free;
+                            ++stamped;
+                        }
+                    }
+                }
+            }
+            std::cout << "Pose footprint free stamp: " << stamped << " cells from "
+                      << poses.size() << " poses\n";
         }
 
         // Remove small isolated occupied blobs (noise), then inflate remaining obstacles

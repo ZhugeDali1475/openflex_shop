@@ -222,11 +222,13 @@ v9 场景中包括：
 - 默认场景：`local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9/scene.xml`；
 - 场景拓扑：`shelf_group_1`、`thesis_shelf` 两组货架，以及
   `thesis_delivery_table`、`counter_top_right` 两个交付台；
-- 地图目录：`local_dependencies/openflex_thesis/mujoco_maps/map_20261126_192955/`；
-- 3D 地图：21,252 点、32 个关键帧；
-- 2D 地图：177×110 栅格、0.05 m 分辨率；
+- 地图目录：`local_dependencies/openflex_thesis/mujoco_maps/map_20261130_195114/`；
+- 3D 地图：41,635 点、57 个关键帧；
+- 2D 地图：147×162 栅格、0.05 m 分辨率、origin `[-4.751140, -1.901792, 0.0]`；
 - PGO 回环、地图转换和地图审计均已通过；
-- 建图使用 `mid360_link` frame，并保留 MID-360 姿态需要的地面回波。
+- 建图使用 `mid360_link` frame，并保留 MID-360 姿态需要的地面回波；
+- 2026-11-30 重建原因与差异：修正 body cloud 自滤除区间后，旧测试地图与当前场景存在约 +0.3 m 的 y 向错位；重建版改用两组货架观察列（`x=-2.2525`、`x=-0.0525`，y 下探到 0.5）的完整覆盖路线，并在 `pcd_to_nav2_map` 中新增“机器人实际行进的无障碍矩形区块记作 free”的补洞步骤（`--pose-free-half-extents 0.53 0.52`），用于填补自滤除造成的轨迹走廊 unknown；
+- 重建地图与场景对齐：两组货架占据 `y≈[0.22, 2.12]`（场景真值 `[0.25, 2.11]`），左墙与交付台位置一致。
 
 建图是任务开始前的一次性准备，不是未知环境探索。复现入口：
 
@@ -244,8 +246,10 @@ cd /home/wgb/openflex_shop
 - `map_version=4`；
 - 静态资产 3 项：2D 地图、3D 点云、静态货架场景；
 - 两组货架分别生成 12 个观察位；
+- 观察位边界约束：`navigable_bounds_m=[-2.95, 2.95, 0.30, 3.95]`、`footprint_half_extent_m=[0.46, 0.45]`、`footprint_padding_m=0.02`；边界感知生成器据此把每个观察位的 padded footprint 完整限制在已观测的地面内（房间 `y=0` 边界开口，`y_min=0.30` 同时是保证最低观察位相机仍覆盖货架底部 `y=0.25` 的最大内缩量）；
+- 完整 footprint 启动门已通过：`free=12, unknown=0, occupied=0`；
 - profile 不包含目标位姿、商品槽位或 MuJoCo 身份；
-- profile 审计通过。
+- profile 审计通过（`artifacts/known_map_profile_audit_v9_20261130_fullfree.json`；静态可达性审计 `artifacts/v9_viewpoint_reachability_20261130_fullfree.json`）。
 
 ### 7.3 定位质量门
 
@@ -316,12 +320,11 @@ v9 冻结地图上的静止定位批次已通过：
 
 ## 8. 当前明确未完成项
 
-- 12 个观察位的在线导航验证；当前已完成 `thesis_shelf_01/02` 两个正式 Nav2 成功样本，`shelf_group_1_00` 一个 planner `no valid path` 失败样本。新增静态 OccupancyGrid 语义审计显示只有 `thesis_shelf_00/01` 的完整 footprint 全 free，其余 10 点含 unknown，仍需逐点处理；
+- 12 个观察位的在线导航验证：静态占用底盘 go/no-go 门已在重建的冻结地图上通过（`free=12, unknown=0, occupied=0`），但按观察位逐点在线导航仍需在替换后的地图上重跑。旧地图上已完成 `thesis_shelf_01/02` 两个正式 Nav2 成功样本和 `shelf_group_1_00` 一个 planner `no valid path` 失败样本，这些结论属于旧地图，需重新采集；
 - 静止 MuJoCo 中 FAST-LIO/轮式里程计漂移后的重新定位稳定性；
-- 观察位的地图可达性/规划失败仍需逐点归因；静态审计结果保存在 `artifacts/v9_viewpoint_reachability_20261130.json`：12 点中 `free=2`、`unknown=10`、`occupied=0`。其中 group-1 全部为 unknown，不能把它们计作导航成功；
-- 2026-11-30 mapping→PGO pose 链探针发现：同一短路线目标 `x=-1.0` 时 wheel odom≈`-0.97 m`、raw FAST-LIO odom≈`+1.00 m`；PGO 原先直接用 gravity-aligned LIO pose 当作地图平面关键帧。已将 PGO keyframe odom 改用 `/swerve_drive_controller/odom`，mapping 点云和 keyframe pose 统一为 `base_link`，短路线确认保存的 PGO keyframes 已按负 x 方向移动；
-- 坐标修正后完整安全路线 `7/7` waypoint 通过，PGO 关键帧已覆盖 `x≈-2.3` 的 group-1。候选地图仍未通过完整 footprint 门：当前候选审计含 unknown 与 occupied，所有候选留在 `/tmp`，冻结地图/profile 未替换。机器可读证据见 `artifacts/v9_mapping_pose_consistency_20261130.json`；
-- known-map 启动门已增加完整 footprint coverage 检查：共用 Nav2 trinary 阈值和 PGM 行方向，任何 unknown/outside footprint 都拒绝任务启动。当前 profile 明确拒绝 10 个观察位，防止在线搜索绕过地图覆盖门。
+- 2026-11-30 mapping→PGO pose 链根因已定位并修正：短路线探针显示同一目标 `x=-1.0` 时 wheel odom≈`-0.97 m`、raw FAST-LIO odom≈`+1.00 m`；PGO 原先把 gravity-aligned LIO pose 当作地图平面关键帧。已将 PGO keyframe odom 改用 `/swerve_drive_controller/odom`，mapping 点云与 keyframe pose 统一为 `base_link`（机器可读证据见 `artifacts/v9_mapping_pose_consistency_20261130.json`）；
+- 冻结地图/profile 已在 2026-11-30 成对替换为重建版：新地图通过完整 footprint 门，启动门因此不再拒绝观察位；替换记录见 `artifacts/v9_viewpoint_reachability_20261130_fullfree.json` 与 `artifacts/known_map_profile_audit_v9_20261130_fullfree.json`（均为仿真-only，不计作物理验证）；
+- known-map 启动门保留完整 footprint coverage 检查：共用 Nav2 trinary 阈值和 PGM 行方向，任何 unknown/outside footprint 都拒绝任务启动；人工修改或重采样若破坏覆盖，启动门会再次 fail-closed。
 - 在线红色商品搜索验证；
 - E1 剩余 1296 条正式重复记录；
 - `TargetObservation` 到视觉抓取后端的运行时适配；
@@ -347,7 +350,7 @@ v9 冻结地图上的静止定位批次已通过：
 1. 新增 v9 专用 Nav2 launch；
 2. 启动 v9 MuJoCo，关闭真值 `map→odom`，开启仿真 MID-360 PointCloud2；
 3. 启动 FAST-LIO2、ICP 和定位质量发布；
-4. 启动 `nav2_map_server`，加载冻结的 `map_20261126_192955/2d/map.yaml`；
+4. 启动 `nav2_map_server`，加载冻结的 `map_20261130_195114/2d/map.yaml`；
 5. 启动 `planner_server`、`controller_server`、global/local costmap、BT navigator、行为服务器和 lifecycle manager；
 6. 使用 v9 机器人 footprint 和已知货架地图配置静态层、障碍层和膨胀层；
 7. 将 `/livox/lidar` PointCloud2 接入局部障碍层；如果 PointCloud2 配置无法稳定工作，再增加 LaserScan 转换节点；
@@ -378,7 +381,7 @@ FAST-LIO 导航 body cloud 的外参方向，消除了局部 costmap 的错误 l
 3. 验证 `map→odom→base_link` 连续存在；
 4. 验证全局规划、局部控制、停稳和到达误差；
 5. 验证取消、超时、不可达目标和障碍阻塞时安全停止；
-6. 验证 12 个观察位逐点导航；**进行中，静态审计先判定 2 个 free、10 个 unknown，已保留一个 group-1 `no valid path` 失败样本**；
+6. 验证 12 个观察位逐点导航；**进行中，静态完整 footprint 门已在重建冻结地图上达到 `free=12/unknown=0/occupied=0`；按观察位逐点在线导航仍需在新地图上重跑**；
 7. 保存每个目标的规划结果、到达误差、定位质量、速度和失败原因。
 
 验收：12 个观察位可以由正式 Nav2 逐点访问，且没有比例导航节点参与。当前尚未满足，不能进入阶段 3 的在线多视点搜索结论。
@@ -565,16 +568,17 @@ known-map 搜索启动门继续拒绝未通过覆盖门的 profile。在线视�
 - 同日坐标诊断（历史初判）：将起点移到 `(0.00,0.60,90°)` 后定位质量提升到 `inlier=0.864/RMSE=0.142 m`，但 footprint 仍有 10 个 lethal/283 个 inscribed；临时改用原始 `/livox/lidar` 后分布仍为 11/282。该矛盾已由后续同一时刻 body cloud/PCD 核验定位为导航点云外参方向错误，并在 2026-11-30 修正。
 - 2026-11-30 坐标审计初判曾认为冻结地图与 runtime scene/初态不一致；随后用同一时刻正式 `/fastlio2/body_cloud` 与冻结 PCD/PGM 复核，确认主要根因是 `T_imu_base` 被错误当作 `T_base_imu` 用于导航点云。修正后 PCD 最近邻多数为 1--8 cm，footprint 错误 lethal 命中消失；旧判断保留为排查历史，不再作为当前阻塞结论。
 - 2026-11-30 外参修正后回归：定位 `inlier≈0.918/RMSE≈0.040 m`，局部 footprint `lethal=0`；`thesis_shelf_01/02` 正式 Nav2 目标成功，远端 `group_1_00` 由 planner 明确报告 `no valid path` 并安全切回 HOLD。冻结地图静态审计为 `free=2/unknown=10/occupied=0`。随后 mapping→PGO 坐标修正后候选地图已覆盖 group-1 路线，但审计仍包含 unknown/occupied，未升级冻结资产。详见 `artifacts/v9_nav2_phase2_localization_guard_20261128.md`、`artifacts/v9_viewpoint_reachability_20261130.json` 和 `artifacts/v9_mapping_pose_consistency_20261130.json`。
+- 2026-11-30 同日收尾：定位残余 unknown 的根因是 body cloud 自滤除抹掉了轨迹走廊、而射线 free 只在命中端点方向刻画。`pcd_to_nav2_map` 新增“机器人实际行进的无障碍矩形区块记 free”（`--pose-free-half-extents`），配合两组货架观察列的完整覆盖路线与边界感知观察位（`navigable y_min=0.30`），重建地图达到静态完整 footprint 门 `free=12/unknown=0/occupied=0`。已据此成对升级冻结地图（`map_20261130_195114`）、`known_map_profile.yaml` 和 `v9_nav2.launch.py`，并更新契约/边界测试与审计；全部仍为 MuJoCo 仿真-only。
 - 阶段 A 基线/真值隔离、阶段 B 单视点搜索、阶段 C ROS-free 多视点契约已完成；
 - 四种 E1 求解策略已完成首轮 36 条条件的 plan-only 批次；
 - 归档、引用清理和当前任务计划合并完成。
 
 ### 当前第一优先级
 
-- mapping→PGO 坐标链已修正：PGO poses 使用 wheel odom，body cloud/keyframe 同为 base_link；候选地图 footprint 仍未全 free，需定位残余自体/近地回波和射线清空覆盖；
+- mapping→PGO 坐标链已修正：PGO poses 使用 wheel odom，body cloud/keyframe 同为 base_link；残余 unknown 已通过自滤除走廊的“行进 footprint 记 free”补洞解决，重建冻结地图静态完整 footprint 门达到 `free=12/unknown=0/occupied=0`；
 - 保留已通过的显式先验、wheel-anchored odom TF、`/initialpose` discovery 等定位修正，并确认 `localization_ok=true`；
 - 在定位门通过后验证冻结地图、PointCloud2 障碍层、速度仲裁和单观察位导航；**已完成**；
-- 通过单观察位后扩展到 12 个观察位；**正在进行，需先处理 group-1 可达性失败样本**；
+- 通过单观察位后扩展到 12 个观察位；**进行中，静态门已通过，待在新冻结地图上按观察位逐点重跑在线导航**；
 - 在正式 Nav2 上完成已知地图红色商品搜索在线证据。
 
 ### 后续顺序

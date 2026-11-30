@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
-from typing import Mapping, Sequence, Tuple
+from typing import Mapping, Optional, Sequence, Tuple
 
 from .visual_grasp_planning import Aabb, VisualGraspPlanningError
 
@@ -78,12 +78,24 @@ def generate_shelf_viewpoints(obstacles: Sequence[Aabb], *, standoff_m: float,
                               lateral_step_m: float, horizontal_fov_rad: float,
                               clearance_m: float, yaw_rad: float = 0.0,
                               center_on_shelf: bool = True,
-                              id_prefix: str = "shelf_view") -> Tuple[Viewpoint, ...]:
+                              id_prefix: str = "shelf_view",
+                              navigable_bounds: Optional[Sequence[float]] = None,
+                              footprint_half_extent_m: Optional[Sequence[float]] = None,
+                              footprint_margin_m: float = 0.0) -> Tuple[Viewpoint, ...]:
     """Derive legal observation stands covering the shelf's lateral extent.
 
     The number of stands is the smallest that covers ``[y_min, y_max]`` with the
     requested step capped by the camera's visible span, so coverage never depends
     on where the product happens to be.
+
+    When ``navigable_bounds`` (``x_min, x_max, y_min, y_max``) and
+    ``footprint_half_extent_m`` are supplied the whole stand set is translated as
+    a rigid group along its lateral axis until every stand's padded rectangular
+    footprint lies inside the bounds.  This keeps stands near a scene boundary
+    (for example the open ``y=0`` floor edge of the v9 room) from producing a
+    footprint that overhangs geometry the sensor can never observe.  The rigid
+    translation preserves the lateral spacing and coverage, and the shelf
+    coverage/clearance checks still run afterwards.
     """
 
     step = _positive(lateral_step_m, "lateral_step_m")
@@ -104,6 +116,12 @@ def generate_shelf_viewpoints(obstacles: Sequence[Aabb], *, standoff_m: float,
     stand_x = front_x - _positive(standoff_m, "standoff_m")
     if stand_x > front_x - clearance:
         raise ShelfViewpointError("standoff must clear the shelf front by clearance_m")
+    if navigable_bounds is not None and footprint_half_extent_m is not None:
+        centers = _fit_centers_to_bounds(
+            centers, stand_x=stand_x, yaw_rad=float(yaw_rad),
+            navigable_bounds=navigable_bounds,
+            footprint_half_extent_m=footprint_half_extent_m,
+            footprint_margin_m=footprint_margin_m)
     viewpoints = tuple(
         Viewpoint(viewpoint_id=f"{id_prefix}_{index:02d}", position_xy=(stand_x, float(y)),
                   yaw_rad=float(yaw_rad), standoff_m=float(standoff_m),
@@ -112,6 +130,50 @@ def generate_shelf_viewpoints(obstacles: Sequence[Aabb], *, standoff_m: float,
     _assert_covers(viewpoints, y_min, y_max)
     _assert_clear_of_shelf(viewpoints, tuple(obstacles), clearance)
     return viewpoints
+
+
+def _fit_centers_to_bounds(centers: Sequence[float], *, stand_x: float, yaw_rad: float,
+                           navigable_bounds: Sequence[float],
+                           footprint_half_extent_m: Sequence[float],
+                           footprint_margin_m: float) -> list:
+    """Translate stand lateral centers so every footprint fits the bounds."""
+
+    bounds = tuple(float(value) for value in navigable_bounds)
+    if len(bounds) != 4 or not all(math.isfinite(value) for value in bounds):
+        raise ShelfViewpointError("navigable_bounds must be four finite values")
+    x_min, x_max, y_min_bound, y_max_bound = bounds
+    if x_max <= x_min or y_max_bound <= y_min_bound:
+        raise ShelfViewpointError("navigable_bounds must have positive extent")
+    half = tuple(float(value) for value in footprint_half_extent_m)
+    if len(half) != 2 or not all(math.isfinite(value) and value > 0.0 for value in half):
+        raise ShelfViewpointError("footprint_half_extent_m must be two positive values")
+    margin = float(footprint_margin_m)
+    if not math.isfinite(margin) or margin < 0.0:
+        raise ShelfViewpointError("footprint_margin_m must be finite and non-negative")
+
+    cosine, sine = abs(math.cos(yaw_rad)), abs(math.sin(yaw_rad))
+    half_x = half[0] * cosine + half[1] * sine
+    half_y = half[0] * sine + half[1] * cosine
+    if not (x_min + margin + half_x <= stand_x <= x_max - margin - half_x):
+        raise ShelfViewpointError("stand position is outside the navigable bounds")
+
+    low = y_min_bound + margin + half_y
+    high = y_max_bound - margin - half_y
+    if high < low:
+        raise ShelfViewpointError("navigable bounds are too small for the footprint")
+    center_min = min(centers)
+    center_max = max(centers)
+    delta_low = low - center_min
+    delta_high = high - center_max
+    if delta_low > delta_high + 1.0e-9:
+        raise ShelfViewpointError("viewpoints cannot fit inside the navigable bounds")
+    if delta_low > 0.0:
+        delta = delta_low
+    elif delta_high < 0.0:
+        delta = delta_high
+    else:
+        delta = 0.0
+    return [float(center) + delta for center in centers]
 
 
 def _assert_covers(viewpoints: Sequence[Viewpoint], y_min: float, y_max: float) -> None:

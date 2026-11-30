@@ -46,12 +46,24 @@ def test_known_map_profile_validates_frozen_scene_and_builds_viewpoints():
     assert all(viewpoint.viewpoint_id.startswith("shelf_view_") for viewpoint in viewpoints)
 
 
-def test_known_map_navigation_coverage_rejects_unknown_full_footprints():
+def test_known_map_navigation_coverage_accepts_free_full_footprints():
     profile = load_known_map_profile(PROFILE)
     report = profile.navigation_coverage(root=ROOT)
-    assert report["summary"] == {"free": 2, "unknown": 10, "occupied": 0}
+    assert report["summary"] == {"free": 12, "unknown": 0, "occupied": 0}
+    # Every complete padded footprint is free, so the fail-closed startup gate
+    # must accept the frozen profile instead of rejecting it.
+    assert profile.validate_navigation_coverage(root=ROOT)["summary"] == report["summary"]
+
+
+def test_known_map_navigation_coverage_gate_stays_fail_closed():
+    profile = load_known_map_profile(PROFILE)
+    # An oversized footprint reaches off the observed free corridor, so the
+    # fail-closed startup gate must refuse the mission.
+    huge = {"half_length_m": 1.5, "half_width_m": 1.5, "footprint_padding_m": 0.02}
+    report = profile.navigation_coverage(root=ROOT, **huge)
+    assert report["summary"] != {"free": 12, "unknown": 0, "occupied": 0}
     with pytest.raises(KnownMapError, match="complete viewpoints"):
-        profile.validate_navigation_coverage(root=ROOT)
+        profile.validate_navigation_coverage(root=ROOT, **huge)
 
 
 @pytest.mark.parametrize("field,value", [

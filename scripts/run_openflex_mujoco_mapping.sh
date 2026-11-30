@@ -72,8 +72,12 @@ until ros2 service list 2>/dev/null | grep -qx "/pgo/save_maps"; do
 done
 
 drive_args=(--output "${drive_report}")
-if [[ -n "${OPENFLEX_MUJOCO_MAPPING_WAYPOINTS_JSON:-}" ]]; then
-    drive_args+=(--waypoints-json "${OPENFLEX_MUJOCO_MAPPING_WAYPOINTS_JSON}")
+# Default to the committed route that covers both shelf vantage columns down to
+# y=0.5; this is the route the frozen map was built from. Override with
+# OPENFLEX_MUJOCO_MAPPING_WAYPOINTS_JSON for a different coverage run.
+waypoints_json="${OPENFLEX_MUJOCO_MAPPING_WAYPOINTS_JSON:-${root}/scripts/openflex_v9_both_shelf_low_waypoints.json}"
+if [[ -n "${waypoints_json}" ]]; then
+    drive_args+=(--waypoints-json "${waypoints_json}")
 fi
 python3 "${root}/scripts/drive_openflex_mujoco_mapping.py" "${drive_args[@]}"
 
@@ -94,7 +98,9 @@ ros2 run pgo pcd_to_nav2_map \
     --free-min-hits 3 \
     --min-obstacle-cluster 3 \
     --crop-to-poses-margin 2.5 \
-    --raycast-max-range 4.5
+    --raycast-max-range 4.5 \
+    --pose-free-half-extents "${OPENFLEX_MUJOCO_MAPPING_FREE_HALF_X:-0.53}" \
+                             "${OPENFLEX_MUJOCO_MAPPING_FREE_HALF_Y:-0.52}"
 
 python3 "${root}/scripts/audit_openflex_mujoco_map.py" \
     --map-3d "${map3d}" --map-2d "${map2d}" --run-report "${drive_report}"
