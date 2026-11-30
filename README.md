@@ -1,73 +1,72 @@
-# OpenFlex 商超移动取送毕业设计
+# OpenFlex 商超机器人毕业设计
 
-当前主线：**RoboOS + RoboBrain2.5 + 现有 OpenFlex 执行技能**，在已有 MuJoCo 场景中
-完成自然语言驱动的单商品取送与执行反馈闭环。实机与模型微调后置，不重做机器人或底层算法。
+本项目的最终目标是：在 MuJoCo v9 双组货架、双交付台场景中，使用冻结的静态地图和正式 Nav2 导航，由 RoboBrain2.5 理解任务、RoboOS 调度技能、OpenFlex ROS 技能层执行机器人动作，完成“寻找红色商品 → 视觉抓取 → 携物导航 → 交付台放置 → 独立验证”的闭环。
 
-## 从这里开始
-
-- [任务计划与阶段验收](LLM_HIERARCHICAL_ROBOT_TASK_PLAN_CN.md)
-- [工作空间地图与比赛半区场景入口](WORKSPACE_MAP_CN.md)
-- [当前安全问题与下一步](SAFETY_AND_TODO_CN.md)
-- [多商品商超场景：离线构建与验收边界](OPENFLEX_RETAIL_SCENE_CN.md)
-- [本地 GGUF 模型部署](ROBOBRAIN25_GGUF_LOCAL_CN.md)
-- [RoboOS 模型客户端适配](ROBOOS_GGUF_INTEGRATION_CN.md)
-- [OpenFlex 只读 MCP／ROS 接入](OPENFLEX_ROBOOS_READONLY_CN.md)
-- [隔离仿真运动与单商品闭环验收](OPENFLEX_ROBOOS_MOTION_CN.md)
-- [脚本分类与使用边界](scripts/README_CN.md)
-- [旧路线归档与恢复说明](LEGACY_ARCHIVE_CN.md)
-- [冻结评测、负面矩阵与复现](OPENFLEX_EVALUATION_CN.md)
-- [论文范围、贡献与交付说明](OPENFLEX_THESIS_AND_HANDOFF_CN.md)
-- [当前研究方案、可编辑Word与优化分析](thesis/README_CN.md)
-
-## 系统边界
+当前正式范围是**已知地图任务**。运行前建立并冻结静态地图；任务期间加载地图并定位，不做未知地图 frontier 探索。当前 v9 场景包含：两组货架、两个交付台、一个红色测试商品、OpenFlex 整机、RGB-D 相机、MID-360 等价传感器接口、地面、边界和墙体。场景文件位于：
 
 ```text
-自然语言 + 图像／状态
-        ↓
-RoboBrain2.5 ↔ RoboOS Master／OpenFlex Worker
-        ↓ MCP
-OpenFlex 技能适配层
-        ↓ ROS 2 Action／Service
-观察、导航、TC-WAM、局部对位、MoveIt 抓取、受检放置与落稳
-        ↓
-现有 MuJoCo 机器人、货架与交付台
+local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9/scene.xml
 ```
 
-2026-11-10 已完成一轮真实 Master／Worker／Redis／MCP／ROS／MuJoCo 的自然语言单商品取送，
-包含实际相机图像、逐步模型调用、导航、抓取、持物导航、放置、无接触撤臂与独立最终校验。
-证据为 `local_dependencies/openflex_roboos/runs/roboos_delivery_20261110_201218/result.json`；
-它不是任意场景成功率、可靠视觉身份识别或实机证明。2026-11-11 补齐确定性负面矩阵，
-冻结修正版三轮均通过独立交付验证：同义指令 494.8 s、一次过期观察后重新选技 532.4 s、同技能固定对照 484.9 s；三段 EGL 录像有效。各条件仅一次，不推断统计优越性；原启动检查失败批次仍保留。
-长期资源、不同场景与实机验证仍不在当前结论范围。
+## 三份权威文档
 
-## 保留的工程底座
+项目只保留以下三份作为当前工作入口：
 
-- `openflex_ws/src/openflex_thesis/openflex_roboos_bridge/`：默认只读、显式启用受控运动的 MCP／ROS 适配。
-- `openflex_ws/src/openflex_thesis/openflex_thesis_mujoco/`：场景、相机、状态与仿真执行接口。
-- `openflex_ws/src/openflex_thesis/openflex_tc_wam/`：候选评估与 ready 区域绑定。
-- `openflex_ws/src/openflex_thesis/openflex_thesis_control/`：控制权仲裁、对位、抓取、放置和固定流程。
-- `openflex_ws/src/openflex_thesis/openflex_care_agent/`：现有执行流程依赖的契约、安全与恢复兼容逻辑。
-- `openflex_ws/src/openflex_thesis/openflex_thesis_experiments/`：日志、统计、物理预检和只规划诊断。
-- 机器人描述、MoveIt 配置、模型、驱动、地图和比赛代码保持原位；不属于本次旧研究清理范围。
+1. [README：项目入口和当前边界](README.md)
+2. [总任务计划书：最终目标、系统框架、算法、场景、代码索引、完成状态和执行顺序](OPENFLEX_THESIS_MASTER_TASK_PLAN_CN.md)
+3. [项目整理计划：场景、源码、构建、环境和历史记录的分类、保留、归档与删除方案](OPENFLEX_PROJECT_ORGANIZATION_PLAN_CN.md)
 
-## 启动原则
+旧计划、阶段审计、RoboOS/RoboBrain 教程、建图操作手册和历史评测文件按 `archive/README_CN.md` 分类；冻结地图、实验结果、模型、源码和仍被引用的运行资产继续保留在原路径。
 
-**2026-11-11 16:43运行提醒**：补充提速实验留下UNKNOWN运动请求，虽然只读观测为HOLD，当前仍禁止新任务、场景重置和清锁；先按 `SAFETY_AND_TODO_CN.md` 的S0审计。下面为一般入口说明，不是当前恢复运行许可。完整提速尚未通过，分析见 `thesis/项目优化与提速分析_CN.md`。
+## 系统框架
 
-默认仍按只读接入文档使用 `run_openflex_readonly_bridge.sh` 和 `run_openflex_readonly_sim.sh`。
-完整模型运动入口为 `scripts/run_openflex_roboos_delivery.py --execute-isolated-simulation`，
-需先准备独立运行环境、Redis 与受控技能服务，具体见运动验收文档。已有服务不要重复启动，不接实机域。
+```text
+自然语言任务
+    ↓
+RoboBrain2.5：理解任务、选择技能、处理失败反馈
+    ↓
+RoboOS Master / Worker / Redis：任务调度和状态共享
+    ↓ MCP
+OpenFlex 技能适配层：观察、搜索、导航、抓取、放置、取消
+    ↓ ROS 2
+MuJoCo、FAST-LIO2、ICP、Nav2、TC-WAM、MoveIt、控制仲裁和夹爪验证
+```
 
-已有环境可用 `python3 scripts/openflex_runtime.py status` 检查，
-`start --enable-simulation-motion --gui` 显式启动，`stop` 安全取消并审计停稳；
-`run --execute-isolated-simulation` 启动单次模型任务，不会自动把已交付商品重置回货架。
-无密钥环境示例在 `.env.example`，须按实际路径修改，不放 GitHub Token。
+主要工程代码位于：
 
-`scripts/run_thesis_moveit_mission.sh` 保留为旧固定流程参考，会发送仿真运动目标；
-它不是新版大模型入口，也不是默认启动方式。相关安全检查通过前不得用它开展正式实验，
-不得与 RoboOS Worker 或其他自动编排器并行运行。
-正式小样本使用新版 `--policy fixed`：与模型组共用同一 MCP 技能与独立完成验证器，
-不以旧版执行器与新版模型组混作同技能公平对照，详见评测说明。
+- `openflex_ws/src/openflex_thesis/openflex_roboos_bridge/`：MCP/ROS 技能适配、RGB-D 搜索和已知地图观察位；
+- `openflex_ws/src/openflex_thesis/openflex_thesis_mujoco/`：v9 MuJoCo 场景、传感器、状态和仿真控制；
+- `openflex_ws/src/openflex_thesis/openflex_thesis_control/`：控制权仲裁、底盘速度、抓取和放置控制；
+- `openflex_ws/src/openflex_thesis/openflex_tc_wam/`：站位和操作候选评价；
+- `openflex_ws/src/openflex_thesis/openflex_thesis_experiments/`：地图 profile、E1/E2 协议、冻结 manifest 和实验审计；
+- `openflex_ws/src/openflex_integrated/openarmx_integrated_moveit_config/`：MoveIt 全身求解和碰撞规划；
+- `local_dependencies/RoboOS/`、`local_dependencies/RoboBrain2.5/`：上层协调框架和模型源码；
+- `scripts/`：建图、定位、审计、批次和安全入口。
 
-Oracle 观测、脚本导航、比例式对位和几何附着代理必须按实际来源报告，不能写成真实视觉、
-Nav2、已训练 ACT 或实机证据。软件测试通过不代表轨迹安全或毕业设计实验完成。
+## 当前状态
+
+- v9 静态地图已生成并冻结：3D 点云 21,252 点、32 个关键帧，2D 地图 177×110；
+- known-map profile 已冻结，包含 3 个静态资产和 12 个货架观察位；
+- v9 静止定位质量门已通过；
+- E1 场景、初态、目标、障碍和预算已冻结；
+- 四种全身求解策略首轮 plan-only 批次已完成；
+- v9 专用正式 Nav2 启动链尚未完成；
+- 正式 Nav2 多视点搜索、视觉目标到抓取后端、E1 十次重复、放置闭环和最终统计尚未完成。
+
+建图准备入口：
+
+```bash
+cd /home/wgb/openflex_shop
+./scripts/run_openflex_mujoco_mapping.sh
+```
+
+建图只负责运行前生成静态地图。当前下一项工作是实现 v9 正式 Nav2 栈，加载冻结地图、接入 PointCloud2 障碍层、接入 FAST-LIO2 + ICP 定位门，并完成一个观察位的正式导航验证。
+
+RoboBrain2.5 当前使用已验证的 GGUF 路线；RoboOS 和 OpenFlex 的历史联调证据不能替代当前 v9 “正式 Nav2 + 纯视觉搜索 + 视觉抓取”的主线验收。所有 Oracle、比例导航和历史固定脚本必须按实际来源标注。
+
+## 安全边界
+
+- 不把商品槽位、商品真值位姿或 MuJoCo `object_id` 传入视觉搜索和正式规划；
+- 不同时启动比例导航和 Nav2，`/navigate_to_pose` 只能有一个拥有者；
+- 定位质量异常、RGB-D/TF 过期、抓取/放置未验证时 fail-closed 停止；
+- 不删除或覆盖冻结地图、实验结果、模型和源码；项目整理必须先执行审计、备份和引用检查。

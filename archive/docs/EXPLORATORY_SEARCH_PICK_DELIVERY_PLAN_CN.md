@@ -1,17 +1,17 @@
 # 自主探索、视觉抓取与交付：执行任务计划书
 
-版本：v2.1（2026-11-20）
-目标：机器人只从命令获得目标语义（第一验收批次为“红色商品”），不获得商品坐标或仿真 `object_id`，通过相机观察、主动探索、视觉定位、抓取和交付完成闭环。
+版本：v2.4（2026-11-26）
+目标：机器人只从命令获得目标语义（第一验收批次为“红色商品”），不获得商品坐标或仿真 `object_id`，在预先建立并冻结的商超地图上，通过定位、货架多视点观察、视觉抓取和交付完成闭环。
 
-**范围决议（2026-11-20）：**论文核心聚焦“任务条件化站位选择”和“分层自由度释放的全身求解”；未知地图建图与探索是支撑端到端系统演示的次级能力，不列为第三项核心研究贡献。核心算法先在受控的 L1 条件下完成公平对照与消融；L2 用于展示 SLAM/探索与操作系统的集成，单独报告，不与 L1 合并，也不作为开始或完成核心算法实验的前置门槛。只有在 L2 在线建图、定位和探索确实使用传感器估计而非 MuJoCo 真值后，才可声称完成未知地图闭环。当前不要求引入 VLN 模型。
+**范围决议（2026-11-26）：**本项目收敛为“先建立并冻结商超静态地图，再执行已知地图任务”。论文核心聚焦“任务条件化站位选择”和“分层自由度释放的全身求解”；未知地图建图、frontier 探索、PGO/回环和在线地图扩展移出本毕业设计验收范围，不作为第三项研究贡献，也不作为任何阶段门禁。实机可使用 MID-360/SLAM 建图，MuJoCo 只需提供等价的仿真传感器或冻结地图接口。任务阶段仍不得读取商品槽位坐标、MuJoCo `object_id` 或真值目标位姿。
 
 ## 1. 先冻结范围，防止偏离
 
 ### 1.1 本轮必须交付
 
-- 第一验收层（L1，核心受控实验）：已知货架/交付台地图，商品位置未知；先实现单红商品，再做随机槽位、多视点和失败案例。用于验证站位选择与全身求解，不以探索难度混淆算法效果。
-- 第二验收层（L2，次级系统演示）：地图和货架布局也未知；以仿真传感器建图、定位和基础 frontier 探索支撑完整闭环。它不是论文核心算法贡献，也不要求先于 L1 核心实验完成。没有完成真实估计器驱动的在线 L2 调查，不得宣称“完全未知环境”。
-- 商品识别与抓取授权只使用 RGB-D、CameraInfo、TF 和机器人自身状态；L2 建图定位可使用 MuJoCo 仿真 MID-360/IMU 与 FAST-LIO2 估计结果，但不得用仿真 `object_id` 或真值位姿驱动在线目标选择、建图或导航。
+- (✓) 建图准备阶段：使用 MuJoCo v9 仿真雷达接口生成静态地图；地图包含两组货架、通道、墙体、两个交付台和静态碰撞几何，不包含商品当前位姿。
+- 任务验收层（L1，唯一正式层）：加载冻结地图并完成定位；商品位置未知，先实现单红商品，再做随机槽位、多视点和失败案例。用于验证站位选择与全身求解，不以未知环境探索混淆算法效果。
+- 商品识别与抓取授权只使用 RGB-D、CameraInfo、定位 TF 和机器人自身状态；地图只提供静态环境几何和交付台语义，不提供商品身份或槽位先验。
 - 在线目标身份只能是任务语义和视觉 `perception_track_id`；MuJoCo `object_id` 只允许出现在物理桥/评测器。
 - 失败必须 fail-closed：目标不唯一、深度/TF 无效、抓取或放置未验证时停止并记录失败。
 
@@ -22,14 +22,14 @@
 - 不改造真实硬件、实机标定、力控或生产部署。
 - 不把颜色阈值结果描述成通用识别；第一批次仅证明红色目标。
 - 不在阶段门禁未通过时扩展多商品、开放词汇或 GUI/MCP 大重构。
-- 不把未知地图探索、信息增益优化或 VLN 模型扩成第三项核心研究；L2 先采用可解释、可复现的基础 frontier 策略。
+- 不把未知地图探索、frontier/信息增益、PGO/回环或 VLN 模型扩展为本项目任务；这些代码只能作为独立的历史/调试资产，不得进入正式成绩。
 
 ### 1.3 实验分层
 
 | 层级 | 已知信息 | 本计划中的用途 | 能宣称的结论 |
 |---|---|---|---|
-| L1 | 货架地图、合法观察位、交付台语义已知；商品槽位未知 | 站位选择与全身求解的主要受控实验及消融 | 已知地图中的自主搜索取放；核心算法收益须由同条件对照支持 |
-| L2 | 货架布局、商品位置、观察路线均未知 | 次级系统集成演示；与 L1 分开统计，不作为核心算法效果的替代证据 | 仅在传感器估计驱动在线建图、定位和探索并通过重复调查后，才可称未知地图闭环 |
+| 已知地图任务 | 静态地图、货架几何、合法观察位、交付台语义已知；商品槽位未知 | 论文核心实验和端到端任务 | 已知地图中的自主搜索取放；核心算法收益须由同条件对照支持 |
+| 建图准备 | 运行前建立静态地图并冻结版本；不携带商品身份 | 地图资产准备和定位初始化 | 地图来源、哈希和定位质量可复现；不等于未知地图探索 |
 | Oracle 对照 | 可读取仿真真值 | 调试或误差/上限对比 | 仅作对照，不计入纯视觉或 SLAM 驱动成绩 |
 
 ## 2. 总体数据流和身份边界
@@ -46,7 +46,7 @@
 
 ### 阶段 A：基线、契约与真值隔离（当前阶段）
 
-- (✓) 重写并冻结本计划书 v2，明确 L1/L2、边界和门禁；场景哈希、ROS domain、启动/停机命令沿用阶段 A 审计基线。
+- (✓) 重写并冻结本计划书 v2.2，明确“先建图、后执行已知地图任务”的边界和门禁；场景哈希、ROS domain、启动/停机命令沿用阶段 A 审计基线。
 - (✓) 新增 ROS-free `TargetObservation` 数据契约与拒绝 Oracle/无效深度/无效 TF 的单元测试；尚未接入在线抓取主链，故身份解耦整体仍未完成。
 - (✓) 移除 `SearchSkill` 的 `expected_slot`/`nominal_pose_xyzyaw` 调用和搜索时目标登记深度/像素先验。
 - (✓) `resolve_search_target` 在无 expected slot 时扫描整帧 RGB-D，输出帧级视觉 token 且不返回仿真 `object_id`；旧槽位模式仅保留作回归对照（当前 token 不是跨帧追踪 ID）。
@@ -77,6 +77,8 @@
 - (✓) 实现观察→质量检查→候选→下一视点的可取消状态机。
 - (✓) 检查停稳、视野覆盖、过期帧和搜索终止条件。
 - (✓) 随机商品槽位重复测试；找不到或歧义时安全失败。
+- (✓) 新增冻结已知地图契约 `known_map_contract.py` 与 `known_map_profile.yaml`：静态地图资产、`map` frame、交付台语义和货架观察位参数固定；配置拒绝商品位姿、槽位和 MuJoCo 身份字段。
+- (✓) `SearchSkill` 可在已知地图 profile 启用时按冻结货架几何逐个导航到观察位，采集同步 RGB-D 并驱动 `ActiveSearch`；每个导航/观察决策写入同一任务日志，视觉抓取仍保持独立 fail-closed 门。
 
 ### 阶段 C1：L1 核心方法实验（论文最高优先级，不依赖 C2）
 
@@ -85,19 +87,13 @@
 - ( ) 对“分层自由度释放全身求解”做同总预算基线与消融，至少报告求解成功率、末端误差、碰撞/约束拒绝、计算时间和底盘/升降/手臂运动代价。
 - ( ) 记录每次失败阶段和拒绝原因，重复不同目标槽位/起始状态；不得只挑成功案例或按测试结果回调参数后重报。
 
-门槛：两项方法均有可复现的基线、消融与失败样本；在 L1 上形成核心结论后即可进入论文主结果整理，不等待 C2/L2 完成。细化实验定义与理论论证以《商超轮臂机器人_研究主线与算法实验方案_CN.md》为准。
+门槛：两项方法均有可复现的基线、消融与失败样本；在已知地图 L1 上形成核心结论后即可进入论文主结果整理。细化实验定义与理论论证以《商超轮臂机器人_研究主线与算法实验方案_CN.md》为准。
 
-### 阶段 C2：未知地图建图与探索（L2 次级系统集成，不是论文核心贡献）
+### 阶段 C2：未知地图建图与 frontier 探索（移出正式范围）
 
-- (✓) 完成 RGB-D/激光建图、地图版本和定位质量契约及单帧只读验证；**多帧融合、运动中建图与估计器驱动的定位仍待完成**。（2026-11-20：隔离域 83 只读在线审计从实时头部深度建立占用栅格并记录 `map_version`/定位质量，占用包围盒与货架几何一致；仍为单帧快照、真值定位，见审计第 24 节。）
-- (✓) 完成基础 frontier/信息增益选点契约与离线验证，不读取预设货架路线；L2 在线实现先采用简单 frontier，信息增益优化不作为必做项或核心贡献。
-- (✓) 处理定位丢失、地图不完整、目标未发现和超时。
-- (✓) 完成 L1/L2 分栏统计契约，禁止合并成功率；真实在线批次仍待完成。（2026-11-20：`trial_statistics.py` 分栏统计 + 合并显式拒绝 + 失败入分母 + 按阶段归因；合成批次审计通过。真实 L1/L2 数字待在线批次，见审计第 25 节。）
-
-范围与门禁：C2 的完成只决定是否能展示 L2 未知地图闭环，不阻塞 L1 下的站位选择/全身求解核心实验。L2 演示的最低可信门槛是：仿真 MID-360/IMU 输入 FAST-LIO2，地图与导航使用估计位姿，定位质量异常能安全停止或恢复，并完成多帧、带运动的重复探索批次。若暂时使用 MuJoCo 真值，只能作为调试或 Oracle 对照，不能计作 L2 成绩。长距离、大转向、回环/`map→odom`、质量信号接入等仍按当前实际状态推进；不为追求 L2 而扩大成新的探索算法研究。
-
-前置核查（2026-11-20，静态，见阶段 A 审计第 22 节）：**数字实验（仿真）栈**无激光/`/map`/点云话题，定位是构造真值（`map→odom` 近似静态、`odom`/头部 TF 均取仿真真值，无估计器/协方差），导航是预设站点基线而非探索（不得复用）。故第 1 条的"定位质量"在定下方案 (a) 接受真值定位并如实标注，或方案 (b) 给里程计加噪并引入定位估计器之前，不具备真实语义；第 2 条需另起 frontier/信息增益实现。
-补充核查（见审计第 26 节）：**同一仓库自带实机 MID-360 LiDAR + 完整 SLAM 栈**（`openflex_chassis/mapping_localization_layer`：fastlio2/pgo/hba/icp_registration，及 `navigation_layer`：Nav2/pointcloud_to_laserscan），并有真实定位质量信号（`RegistrationQuality`/低支撑守卫）。该栈未编译进仿真 `install_v2`、依赖物理 `/livox/lidar`+`/livox/imu`，仿真原本无雷达/IMU 传感器，故不能直接喂入；可选路径为实机运行、给仿真加仿真雷达+IMU 桥接、或回放实机 bag。许可证 CC BY-NC-SA 4.0（非商业），需按第 15 节口径记录。**用户选定仿真桥接路线并明确"全部在 MuJoCo 中、不涉及真机"**；2026-11-20 已在 MuJoCo 桥内落地可选仿真 MID-360 射线雷达 + IMU（只读在线验证 `/livox/lidar`≈10 Hz、`/livox/imu`≈88 Hz、`map→mid360_link` TF；`fastlio2` 有 PointCloud2 仿真入口），详见审计第 27 节。
+- (—) 不作为本毕业设计的任务阶段、实验门禁或论文成绩来源。
+- (—) 现有 `mapping_contract.py`、`exploration_contract.py`、仿真 MID-360/IMU 桥和 FAST-LIO2 冒烟保留为独立调试资产；其中的临时地图、真值定位和 frontier 审计不得写入正式已知地图任务成绩。
+- (—) 若未来重新启用，必须另立范围、地图来源、定位估计器和重复批次协议，不得把未知地图结果并入当前 L1 统计。
 
 ### 阶段 D：视觉抓取候选与执行
 
@@ -115,11 +111,11 @@
 
 ### 阶段 F：正式批次和论文证据
 
-- ( ) 核心批次覆盖随机槽位、观察顺序、遮挡、空位、错类、歧义、无效深度和不可达抓取；另以受限 L2 批次检查端到端集成，不把 L2 与 L1 混作核心方法效果证据。
+- ( ) 核心批次覆盖冻结已知地图下的随机槽位、观察顺序、遮挡、空位、错类、歧义、无效深度和不可达抓取。
 - ( ) 对站位选择与分层全身求解分别完成同条件基线、消融、成功率与计算/执行代价比较；失败场景和适用边界一并报告。
 - ( ) 统计发现率、定位误差、抓取率、放置率、端到端成功率、耗时和安全失败率。
 - ( ) 失败计入分母，按感知/定位/抓取/导航/放置归因。
-- ( ) 分开报告 L1/L2、纯视觉/SLAM 估计与 Oracle 对照，不合并统计；L2 结果用于系统能力说明，不代替核心算法对照。
+- ( ) 分开报告已知地图任务、建图准备证据、纯视觉/定位估计与 Oracle 对照，不合并统计；建图准备不代替任务阶段结果。
 
 ## 4. 每阶段的停止条件
 
@@ -127,24 +123,120 @@
 
 ## 5. 交付物
 
-- ( ) 本计划及范围变更记录。
+- (✓) 本计划及 2026-11-26 范围变更记录。
 - ( ) 真值隔离审计、数据流图和身份契约。
-- ( ) 可复现仿真启动/重置/停机/批测脚本。
+- (✓) 可复现 MuJoCo v9 建图启动、低速采集、停机、地图保存、Nav2 转换和审计脚本；v9 冻结地图在线定位质量门禁已通过。
 - ( ) RGB-D 搜索与 `TargetObservation` 模块。
 - ( ) AnyGrasp/替代后端适配器及 Oracle 对照说明。
 - ( ) 视觉授权的 `search_and_pick → deliver` 证据和正式统计。
-- ( ) 站位选择与分层全身求解的基线、消融、失败归因和核心结论；L2 未知地图演示作为单独的系统集成证据。
+- ( ) 站位选择与分层全身求解的基线、消融、失败归因和核心结论；建图准备和已知地图取送作为系统运行证据。
+
+## 7. 建图准备入口（2026-11-26）
+
+MuJoCo 建图准备链已打通，但它只负责“运行前建立并冻结静态地图”，不重新打开未知地图探索范围。入口为：
+
+```bash
+./scripts/run_openflex_mujoco_mapping.sh
+```
+
+启动顺序是 MuJoCo 模拟 MID-360 等价点云/IMU → FAST-LIO2 mapping mode → PGO →
+低速底盘采集。采集脚本按 v9 双货架上半场安全路线发送 5 个 `NavigateToPose` 目标，成功后调用
+`/pgo/save_maps` 保存 3D PCD、关键帧、patch 和 ScanContext，再转换 Nav2 `map.yaml`
+与 `map.pgm`，最后写出不可覆盖的 `map_manifest.json`。建图 profile 将测试商品移出
+扫描区域，地图只表达静态货架、通道和交付台，不读商品位姿、槽位或 MuJoCo 身份。
+
+本轮可复现实测证据位于
+`local_dependencies/openflex_thesis/mujoco_maps/map_20261126_192955/`：v9 双货架/双交付台场景
+5/5 waypoint 完成、PGO 32 个关键帧并完成回环闭合、保留 MID-360 安装姿态所需地面回波的
+3D 地图 21,252 点、2D 栅格 177×110（分辨率 0.05 m），地图审计通过；该版本使用与
+ICP/ScanContext 一致的 `mid360_link` mapping frame。
+证据标记为数字仿真建图准备，不等价于实机 MID-360 标定或实机质量结论。已知地图
+任务仍需在任务开始前加载冻结地图并完成定位，之后直接执行 C/D/E 流程。
+
+## 8. v9 已知地图冻结与 C1 入口（2026-11-26）
+
+已将最终 v9 双货架/双交付台地图登记为 L1 known-map profile：
+`config/known_map_profile.yaml` 当前为 `retail_known_map_l1_v4_v9_mid360_floor`，
+`map_version=4`，引用 v9 生成的 `map.yaml`、`map.pcd` 及仅含两组货架保守碰撞盒的
+`known_map_v9_scene.yaml`。profile 审计通过，静态资产 3 项，按两组货架分别生成
+12 个合法观察位；profile 不包含商品位姿、槽位坐标或 MuJoCo 身份。
+
+从本节开始正式进入 C1 的准备门，执行顺序固定为：
+
+```text
+known-map profile 冻结（已完成）
+        ↓
+在 v9 冻结地图上加载定位并验证 map→odom→base_link 与 localization_quality（已完成）
+        ↓
+审定并冻结 E1 目标/障碍/成功门、确定性初始 RobotState、预算和 seed
+        ↓
+四策略 MoveIt plan-only 同条件批次
+```
+
+本轮已放行 E1 的冻结后只规划验证。定位质量链已在 v9 PCD 上形成 accepted quality；
+E1 规则、初态、目标、预算和碰撞成功门也已写入冻结 manifest。正式论文统计仍需按协议
+完成每种方法 10 次重复，当前结果是首轮 36 条条件的可复现实测批次。
+
+首次失败尝试、地图重建和最终通过批次已记录于阶段 A 审计第 54–57 节。最终批次中
+FAST-LIO2 在 `/fastlio2/lio_odom` 持续输出，ICP 精配准分数为 `0.000914 m`，连续
+质量门连续 4/5 帧通过，发布 `localization_ok=true` 与 `localization_quality: accepted`。
+该批次仅证明冻结地图定位门禁通过，不替代 E1 规则/初态冻结和正式任务成绩。
+
+## 9. E1 v9 冻结与四策略首轮 plan-only（2026-11-26）
+
+E1 已从草案升级为正式冻结 manifest：
+`openflex_ws/src/openflex_thesis/openflex_thesis_experiments/config/l1_e1_scene_target_frozen.yaml`。
+冻结内容为 v9 `thesis_shelf` 几何、36 个
+`height × depth × side × obstacle` 条件、固定单位四元数、相邻障碍前向偏移
+`[0.0, 0.04, 0.0] m`、确定性 MuJoCo reset 初态和统一预算
+`5 s / 1 attempt / 1000 path points`。初态由 `/thesis_sim/reset_nominal` 捕获，包含 29 个
+物理关节，速度容差 `0.005` 内稳定；状态哈希为
+`cf0861163d4530c69d2cde5caee9f526f6bd05721a12213587b62a1adb57fc08`，几何哈希为
+`9d94f556c40546a632705818862da0bf4b430792d8105a62a7289180b27ab170`。
+
+冻结后逐条件 MoveIt 有效性审计为 36/36 `valid=true`、0 接触，证据为
+`artifacts/l1_e1_frozen_initial_state_validity_20261126.json`。四种方法均使用同一冻结初态、
+目标、PlanningScene、预算和 plan-only 门，首轮 36 条条件结果如下：
+
+| 方法 | IK 成功 | 规划成功 | harness failure |
+|---|---:|---:|---:|
+| `direct_full_space` | 0/36 | 0/36 | 0 |
+| `hierarchical_no_route` | 2/36 | 1/36 | 0 |
+| `hierarchical_routed` | 24/36 | 24/36 | 0 |
+| `hierarchical_no_analytic_correction` | 0/36 | 0/36 | 0 |
+
+结果文件位于 `artifacts/l1_e1_*_20261126.json`。本轮证明四策略入口、场景装载、统一
+初态和碰撞检查批处理已贯通；它还不是 E1 的最终重复统计，仍需按
+`l1_core_experiment_protocol.yaml` 为每个方法完成 10 次重复并汇总失败归因。
 
 ## 6. 当前状态
 
-- (✓) 已冻结目标、边界、L1/L2 分层和停止条件。
+- (✓) 已冻结目标、已知地图任务边界、建图准备/任务执行分层和停止条件。
 - (✓) 已完成阶段 A 初审并确认两个阻塞：登记槽位先验、Oracle 抓取候选；并识别到可复用的 RGB-D/GraspNet 组件，但它尚未接入本任务执行链。
 - (✓) 已新增观测契约和预检 Oracle 显式开关；相关离线契约/搜索/tool 回归 90 项通过。
 - (✓) 阶段 B 通过（2026-11-20）：单视点 RGB-D 红色商品搜索在隔离域 83 只读在线审计中 7 用例全部符合预期，授权路径不读槽位坐标；跨帧 tracker、物体朝向与场景级随机槽位属阶段 C 及以后。
-- (✓) 阶段 C 通过（2026-11-20）：多视点主动搜索。观察位仅由货架几何派生（`shelf_viewpoints.py`），`active_search.py` 为可取消、fail-closed 状态机（停稳/过期帧/无效深度/歧义/超时/取消/视点用尽均具名终止，并拒绝有横向盲区的视点计划）；离线回归 16 例、审计脚本 5 例、可复现离线审计 13 场景全部符合预期，全套离线 `426 passed`。细节见阶段 A 审计第 21 节。仍未覆盖：跨帧 tracker、物体朝向、场景级随机化、多货架/遮挡与在线多视点批次，属阶段 C2 及以后。
+- (✓) 阶段 C 通过（2026-11-20）：多视点主动搜索。观察位仅由货架几何派生（`shelf_viewpoints.py`），`active_search.py` 为可取消、fail-closed 状态机（停稳/过期帧/无效深度/歧义/超时/取消/视点用尽均具名终止，并拒绝有横向盲区的视点计划）；离线回归 16 例、审计脚本 5 例、可复现离线审计 13 场景全部符合预期，全套离线 `426 passed`。细节见阶段 A 审计第 21 节。仍未覆盖：跨帧 tracker、物体朝向、场景级随机化、多货架/遮挡与在线多视点批次；这些不再由未知地图 C2 承担。
 - (✓) 阶段 A 通过（2026-11-20）：计划阶段 A 条目全部勾选，门槛证据（在线输入无真值泄漏、纯视觉 profile 可启动、Oracle 不在进程/订阅图中）见审计第 18–19 节。该结论仅限数字仿真与规划层；感知前端、抓取后端、连续路径与执行属阶段 B–E，任何执行仍 fail-closed。
-- ( ) 阶段 C1 核心方法实验尚待完成：站位选择与分层全身求解已有对应机制，但正式同条件基线、消融和重复批次尚未形成；下一优先任务是在 L1 冻结条件并开展这两组实验，不等待 L2/C2 完成。与主线方案中的 E1/E2 实验定义保持一致。
-- ( ) 阶段 C2 进行中（2026-11-20，L2 次级系统集成）：C2 四条条目均已完成契约与离线/只读在线验证——`mapping_contract.py`（占用栅格/地图版本/定位质量）、`exploration_contract.py`（frontier/信息增益选点 + fail-closed 状态机）、`trial_statistics.py`（L1/L2 分栏、禁止合并、失败入分母归因）；合成栅格审计 7 场景、隔离域 83 只读建图选点（零发布/零运动）、L1/L2 合成批次审计均通过。**整阶段仍不判通过**：L2 尚未做带运动、多帧融合的调查批次，L2 结论未成立；定位采方案 (a) 真值定位、无估计器，建图仍为单帧快照。C2 不阻塞 L1 核心算法实验，但完成前不得宣称未知地图闭环。见审计第 22–25 节。
+- ( ) 阶段 C1 核心方法实验尚未完成最终重复统计：E1 场景/初态/预算已冻结，四策略首轮 36 条条件已完成，但协议要求每种方法 10 次重复（E1 共 1440 条）后才能形成论文主结果。下一步是固定同一 manifest 继续完成剩余重复并汇总失败归因。
+- (✓) C1/L1 协议已冻结并已接入真实 MoveIt plan-only 批处理：`l1_core_experiment_protocol.yaml` 展开 E1=1440、E2=128，共 1568 行；结果文件保留完整方法、条件、失败阶段、耗时和路径点数，当前首轮不含 Oracle/仿真身份字段。
+- (✓) L1 批次编排已接入真实后端：`scripts/run_l1_e1_moveit_batch.py` 对每个冻结条件先调用 `/compute_ik`，再调用 `/move_action` 的 `plan_only=true`，固定 5 s/1 attempt/碰撞场景；四策略首轮均为 36/36 条，`harness_failure=0`。正式重复统计仍未完成。
+- (✓) C1/E1 求解策略入口已补齐：`stage_zero_routing_enabled` 支持路由/顺序分层对照，`stage_c_analytic_correction_enabled` 支持关闭 Stage C 的 post-FK XY/lift 解析闭合，`whole_body_solver_strategy=direct_full_space` 新增完整 11-DOF 阻尼最小二乘路径；默认均保持原有层级行为。插件目标编译成功，能力审计与相关测试通过。见审计第 39–41 节。首轮 MoveIt 运行时和统一预算验证已完成，协议要求的 10 次重复仍未完成。
+- (✓) 完成一次隔离域 83 的只读 MoveIt 运行时 smoke：单一 `move_group` 加载左右 `whole_body_solver_strategy=direct_full_space`，参数回读一致；`right_whole_body` `/compute_ik` 成功，11-DOF 组返回 8 个物理变量（planar virtual joint 的 x/y/theta 不在 `RobotState` 序列化结果中），耗时约 39 ms。随后在独立 ROS 域完成四策略各 36 条冻结条件的 plan-only 批次；这些结果已保存，但仍不是 10 次重复后的最终论文统计。
+- (✓) `sim_moveit.launch.py` 现在显式暴露 `stage_zero_routing_enabled` 和 `stage_c_analytic_correction_enabled`，避免只能靠 YAML 静态配置消融；hierarchical 默认 profile 下两个参数 MoveIt 回读均为 `true`，同一 whole-body smoke 成功（约 2.4 ms）。先前完整 colcon 被 `openflex_can` 依赖阻断，后改用既有 CMake build tree 增量 build/install，更新后的 launch 已进入 `install_v2` 并完成参数覆盖复验。
+- (✓) 完成更新 overlay 的四策略运行时入口烟测和首轮比较：`hierarchical_routed`（route=true、analytic=true）、`hierarchical_no_route`（false、true）、`hierarchical_no_analytic_correction`（true、false）和 `direct_full_space` 均正确加载；随后按冻结 PlanningScene/初态/预算完成 4×36 条 plan-only 条件，结果见审计第 59 节。通过直接 CMake build/install 更新 `install_v2`，未安装系统 deb（当前用户无 root 权限）。正式 10 次重复仍待完成。
+- (✓) 2026-11-26 范围收敛：未知地图建图、frontier 探索、PGO/回环和在线地图扩展不再属于本项目正式任务、门禁或论文成绩；下面保留的 C2 条目是历史审计记录，不能作为当前待办或验收条件。当前优先级是冻结已知地图、完成 C1，再接通 D/E。
+- (✓) v9 known-map profile 已冻结：`retail_known_map_l1_v4_v9_mid360_floor`、`map_version=4`，3 个静态资产哈希通过审计，两组货架分别生成 12 个观察位；地图使用与 ICP/ScanContext 一致的 `mid360_link` frame。
+- (✓) v9 冻结地图在线定位质量门禁：正式命名空间下 FAST-LIO2 输出 183 个 `/fastlio2/lio_odom` 样本，ICP 精配准 `0.000914 m`，连续质量 4/5 帧通过，发布 `localization_ok=true` 和 14 条 `localization_quality: accepted`；无底盘运动、Oracle 或抓取执行。
+- (✓) 已补齐并冻结类别到目标笛卡尔位姿、初始完整 RobotState、障碍场景几何/摆放和 IK/路径成功判据；冻结文件为 `config/l1_e1_scene_target_frozen.yaml`，36/36 条初始场景有效且 0 接触。原草案仍保留为可追溯输入，不作为正式执行文件。见审计第 58 节。
+- (✓) 已新增独立 E1 场景/目标补充草案 `config/l1_e1_scene_target_supplement.yaml`，并完成 v9 几何迁移；规则审阅无阻塞发现，随后由 reset 捕获生成正式 frozen manifest。草案继续标记 `draft_not_frozen`，这是历史输入状态，不影响 frozen manifest 的正式执行许可。
+- (✓) 已完成初态来源核查并保留 `digital_nominal_reset_candidate_v1` 的历史审计；随后以 v9 E1 配置调用 `/thesis_sim/reset_nominal` 捕获 29 个物理关节和底盘平面状态，完成确定性舍入、状态哈希和 36 条 PlanningScene 有效性审计，正式状态已升级为 `initial_state.status=frozen`。见审计第 58 节。
+- (✓) 已消除一项 reset 来源分叉：桥接节点 `inactive_arm_park_positions` 的代码回退默认值已与 `mujoco.yaml` 的 `[-2.8,-1.2,0.4,1.2,0,0,0]` 对齐，并新增源一致性回归；补充 manifest 的 bridge 源哈希已更新。该修复完成了历史候选阶段的来源统一，正式完整 RobotState 已在后续 v9 reset 捕获中冻结。见审计第 47、58 节。
+- (✓) 已按 MoveIt/仿真模型关节集合补全历史候选 reset profile 的字段覆盖：8 个轮组关节、双指关节及头部 pitch/yaw 均显式列出，候选状态 hash 为 `b31ec46e67ea2eeefa5ca875d5a8da459ac8a73f49431d541f4996f6baf318b0`；该候选已由 v9 确定性 reset 捕获的 frozen RobotState 替代。见审计第 48、58 节。
+- (✓) 已在 v9 场景对冻结 RobotState 做 36 条 PlanningScene 有效性审计：结果 36/36 `valid=true`、0 接触；证据写入 `artifacts/l1_e1_frozen_initial_state_validity_20261126.json`，并绑定 frozen manifest/几何/状态哈希。
+- (✓) 已完成 E1 目标/障碍/成功门的 v9 静态规则审阅：目标单位四元数、高度偏移、安全边界、源货架几何一致性及 plan-only/碰撞检查门均通过；相邻障碍已使用前向深度偏移并消除背板重叠。审计状态为 `review_pending_manual_approval`、无 findings，冻结 manifest 才是正式执行入口。
+- (✓) 已完成四策略首轮冻结条件 plan-only 批次：每种方法 36 条，均为 `harness_failure=0`；`hierarchical_routed` 24/36 规划成功，`hierarchical_no_route` 1/36，另外两种策略 0/36。结果仍标为首轮观测，待完成协议规定的 10 次重复后再形成正式方法结论。见审计第 59 节。
+- (✓) C1 MoveIt 运行时入口烟测（2026-11-23，审计第 42–43 节）：隔离 MuJoCo 状态源下，更新 overlay 的单 MoveIt 实例对四策略均回读预期参数，并以同一 hand pose 完成 `/compute_ik`；仅验证入口/服务可用，不构成 E1 结果，也未验证统一预算、场景碰撞路径或批处理。
+- (—) 阶段 C2 未知地图建图与 frontier 探索已移出正式范围；历史契约和只读审计仅作调试追溯，不进入 L1 成绩或当前门禁。
 - ( ) 阶段 C2 仿真雷达桥接 + 仿真 LIO（含带运动验证）（2026-11-20）：MuJoCo 桥新增可选仿真 MID-360（`mujoco.mj_multiRay` 射线雷达，ROS-free `lidar_sim.py`）+ IMU，按 `/livox/lidar`+`/livox/imu` 重发布（修复自遮挡分组掩码与 `np` 未导入两缺陷，新增 14 例离线测试，全套离线 `474 passed`）。已在仓库外本地前缀装 Livox-SDK2 并编译 `livox_ros_driver2`+`fastlio2`（独立 overlay `install_lio`，**未改动任何上游文件**），新增仿真配置 `lio_sim_mujoco.yaml`，静止只读批次 `/lio_odom` 10.1 Hz、漂移 mm 级、`RESULT: PASS`。**并已完成带运动验证**：`scripts/run_openflex_lio_motion_sim.sh`+`scripts/audit_openflex_lio_motion.py` 在仿真导航 profile 下经速度仲裁器 NAV2 模式只动底盘（低速、短轨迹），两次运行 `/lio_odom` 对真值 RMSE 0.037/0.046 m、最大 0.049/0.061 m、偏航 ≤0.06 rad，均 PASS、无 `MUJOCO_SAFETY_STOP`、无残留进程。**仍未做**：长距离/大转向压力测试、PGO/`map→odom`（需 GTSAM）、把 `RegistrationQuality` 接入 `LocalizationQuality`、逐点时间去畸变。故 C2 整阶段继续不判通过。见审计第 27–29 节。
 - ( ) 阶段 C2 `icp_registration` 编译与真实质量发布（2026-11-20）：在临时隔离前缀成功编译，5 组 GTest 全过；`/localization_quality` 已发布 `DiagnosticArray`，隔离域 83 静态只读仿真读到 `accepted=true`、`inlier_ratio=1.000`、`inlier_rmse≈0.00013m`、`p50≈0.000005m`、`p90≈0.000006m`。仿真节点需 `use_sim_time:=true`。ROS-free 适配器已将拒绝或未健康样本转为 `converged=false`，新增 3 例测试（该文件共 10 例通过）。**尚未完成**：C2 建图节点未订阅质量话题，地图快照仍用真值 TF；当前同帧静态配准不是动态 SLAM 验证。详见审计第 31–32 节。
 - ( ) L2 未知地图次级演示仍未完成；优先级低于 L1 站位选择/全身求解核心实验。下一步让 C2 建图链订阅 LIO 估计与 ICP 质量并由估计位姿构图，随后做多帧、带运动在线批次；并继续长距离/转向压力测试、PGO/`map→odom` 与逐点去畸变。当前检查点不改变前述未完成状态。
@@ -152,6 +244,8 @@
 - ( ) 阶段 C2 估计 TF 实测通过（静止单帧、只读，2026-11-21；见审计第 35 节）：在 `publish_ground_truth_tf:=false` profile 中首次让估计链驱动建图并跑通审计。组合：`ros2 launch openflex_thesis_mujoco mujoco_core.launch.py publish_ground_truth_tf:=false publish_lidar:=true enable_viewer:=false start_lio_odom_tf_bridge:=true` + `lio_node`（`-r __ns:=/fastlio2`，话题 `/fastlio2/lio_odom`、`/fastlio2/body_cloud`）+ `icp_registration`（`use_sim_time:=true`、`pointcloud_topic:=/fastlio2/body_cloud`、`wheel_odom_topic:=/swerve_drive_controller/odom`、临时 `pcd_path`）+ 一次 `/initialpose` 种子。实测 `map→odom`、`odom→base_link`、`map→head optical` 成立，`/localization_quality` 为 `accepted=true`、`localization_healthy=true`、`inlier_ratio=1.000`、`inlier_rmse≈1.3e-4 m`；`scripts/audit_openflex_exploration_live.py --estimator` 返回 `outcome=next_position`、`occupied_cells=272`、`goal_xy≈[0.599, 0]`、退出码 0。本轮修掉三个真缺陷 + 两个审计脚本缺陷：① 真值 `map→mid360_link` 泄漏（删广播 + 回归测试，`base_link→mid360_link` 恢复为 `[0.300, 0, 0.120]`）；② `ros2 launch` 的 `-r __node:=` 是全局重映射，致辅助节点 `ControlModeReceiver` 与桥同名 → 参数/`get_parameters` 服务二义 → 审计门 fail-closed（改 `use_global_arguments=False`，`ros2 param get ... publish_ground_truth_tf` 现返回 `False`）；③ ICP 轮式话题 `/odom` 与桥发布的 `/swerve_drive_controller/odom` 不一致 → recovery wheel gate 恒 `valid=0 pos_delta=inf` → 定位永不 HEALTHY（对齐话题后达到 `Localization HEALTHY`）；④ 审计脚本时效性竞态（固定深度时间戳 vs 持续推进的里程计）；⑤ 审计内部探索门限 `0.05m` 与估计预算 `0.25m` 不一致。**仍未完成（下次优先）**：地图为 `/tmp` 临时自扫描 PCD 且批次为静止单帧、无带运动多帧融合与长距离/转向压力批次、无 PGO/回环与逐点去畸变、"节点重名"缺回归测试且编排未固化为 `scripts/run_openflex_estimator_mapping_sim.sh`、既有 `scripts/run_openflex_lio_sim.sh`/`run_openflex_lio_motion_sim.sh` 用无命名空间 `/lio_odom` 与本次 `/fastlio2/lio_odom` 不一致待统一。全部改动仍处未提交工作区（清单见审计第 35.4 节）。C2 整阶段继续不判通过。
 
 ### 6.1 阶段 A 最新审计补充（2026-11-19）
+
+- C2 补充进展（2026-11-23，审计第 36 节）：FAST-LIO 只读/运动入口与探针统一为 `/fastlio2/*`，全局 `__node` 重映射回归已加入；MuJoCo 包测试 7/7 通过。只读 LIO 冒烟收到 50 组 odometry/cloud、约 10 Hz、`RESULT: PASS`，关停无残留。未运行带运动审计、未固化 ICP 地图编排，C2 仍未通过。
 
 - 当前 HEAD：`acc7d26`（感知证据与评测真值分离）；本轮提交之前已无本任务未提交代码改动，工作区只存在既有 `openflex_ws/` 删除项。
 - 已静态复核 `GenerateGrasps → AnyGrasp gateway/Oracle → ComputeTcWam → MoveIt grasp executor`：现有链路从 `ObjectMemory` 取得目标 pose/身份，并用 `object_id + map_version` 做请求、候选和执行关联；MoveIt 执行器也订阅 `/thesis/object_memory` 做新鲜度/身份验证和仿真附着管理。因此 ROS-free `TargetObservation/VisualGraspPointCloudInput` 还没有可直接调用的 ROS 规划入口。

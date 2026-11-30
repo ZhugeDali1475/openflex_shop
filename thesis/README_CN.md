@@ -54,5 +54,5 @@ python3 thesis/build_research_review.py --profile retail --audit local_dependenc
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -q thesis scripts/tests/test_openflex_research_assets.py
 ```
 
-导出与测试不访问模型、不调用ROS、不执行运动。当前UNKNOWN终态与停止未确认问题仍按
-`SAFETY_AND_TODO_CN.md`处理；删除文档不解除互斥、不改变现场，也不授权新动态任务。
+导出与测试不访问模型、不调用ROS、不执行运动。当前UNKNOWN终态与停止未确认问题仍按根目录
+`README.md` 的安全边界和 `OPENFLEX_THESIS_MASTER_TASK_PLAN_CN.md` 处理；删除文档不解除互斥、不改变现场，也不授权新动态任务。

@@ -759,3 +759,321 @@ MuJoCo bridge 静态发布 `/thesis_sim/head/{color/image_raw,aligned_depth_to_c
   - `scripts/audit_openflex_exploration_live.py`：`--estimator` 门控、时效性竞态修复、探索门限常量对齐。
 - 第 33–34 节遗留、同样未提交：`config/mujoco.yaml`（新增 `publish_ground_truth_tf`）、`launch/mujoco_core.launch.py` 与 `launch/thesis_mujoco.launch.py`（透传参数、条件启动 TF 桥）、`setup.py`、`openflex_thesis_mujoco/lio_odom_tf_bridge.py`（新文件，未跟踪）、`scripts/lio_odom_tf_bridge.py`（新文件，未跟踪）、`test/test_head_camera.py`（真值 TF 关闭回归测试）、`openarmx_integrated_description/urdf/openarmx_integrated_robot.urdf.xacro`（头部光学帧）、`scripts/run_openflex_readonly_sim.sh`、`OPENFLEX_PUBLISH_GROUND_TRUTH_TF` 开关、`mapping_contract.py`（定位质量字段）、`icp_registration`（`/localization_quality` 发布：`.hpp`/`.cpp`/`package.xml`）、`scripts/tests/test_openflex_localization_quality.py`。
 - 说明：`openflex_ws/` 下若干 `.md`/`QUICK_REFERENCE.txt`/`frames_2026-08-12_*` 的删除、以及仓库根 `frames_2026-11-21_*.gv/pdf`（`view_frames` 调试转储）为既有杂项，非本任务产物。
+
+## 36. C2 FAST-LIO 话题命名统一与可复现只读冒烟（2026-11-23）
+
+接第 35 节。本轮只做隔离域 83 的只读雷达/LIO 冒烟，没有启动 ICP、发布初始位姿、启动导航或发出运动命令。
+
+- 将 `run_openflex_lio_sim.sh` 与 `run_openflex_lio_motion_sim.sh` 的 `lio_node` 统一放入 `/fastlio2` namespace；同步更新只读探针 `probe_openflex_lio_sim.py` 和运动审计 `audit_openflex_lio_motion.py`，分别订阅 `/fastlio2/lio_odom`、`/fastlio2/world_cloud`。这与 FAST-LIO 节点配置、`audit_openflex_exploration_live.py --estimator` 及第 35 节实际估计 TF 链一致，消除了原有入口的 `/lio_odom` 命名分叉。
+- 为第 35 节发现的全局 `__node` 重映射缺陷新增 `test_control_mode_receiver_is_not_renamed_by_global_remap`：在 `rclpy.init` 注入 `__node:=launch_alias` 后，辅助节点仍须保持唯一名 `mujoco_control_mode_receiver`。
+- 验证：`test_head_camera.py` **7 passed**；相关 Python `py_compile` 与 `git diff --check` 通过。`LIO_SIM_SECONDS=5 LIO_SIM_WARMUP_SECONDS=3 bash scripts/run_openflex_lio_sim.sh` 实际收到 50 个 odometry 与 50 个 world-cloud 样本，约 10 Hz，cloud width=647，估计协方差转换为 position/yaw RMSE=0.1；`RESULT: PASS`。停机后未发现 MuJoCo/LIO/ICP/启动器残留进程。
+- 本轮**没有**运行带运动审计；运动入口的 namespace 修复尚无新批次证据。也没有固化 ICP 初始地图生成/加载编排；C2 仍缺估计 TF 下的可复现多帧建图、带运动/压力批次、PGO/回环与逐点去畸变，故整阶段继续不判通过。阶段 C1 核心方法实验依然是计划中的优先项。
+
+## 37. C1/L1 实验协议与结果契约推进（2026-11-23）
+
+本轮继续 C1/L1，不启动 ROS、MoveIt、MuJoCo，也不产生机器人运动或求解结果。
+
+- 静态核查确认 `openflex_kinematics_plugin` 已有“固定升降的 7-DOF KDL → 含升降的 8-DOF KDL”分层 IK 实现，`generate_pose_dataset` 可基于 FK 与 PlanningScene 生成无自碰撞目标；但仓库没有将 E1/E2 冻结 manifest 接入真实后端、统一预算执行、碰撞/路径验证并记录每行结果的批处理 runner。现有数据生成器仅生成 FK 目标，不等同于 E1 求解实验。
+- 新增 `scripts/openflex_l1_results.py`：可从冻结 manifest 初始化 JSONL，但仅写 `status=not_run`、空 observation/provenance；文件以独占创建模式拒绝覆盖。结果校验要求行身份与 manifest 完全一致；真实 `observed` 行须具备 E1/E2 全指标及 backend、代码修订、场景哈希、初态哈希、随机种子来源；拒绝仿真商品 ID/Oracle 字段，不接受未运行行夹带观测值。
+- 明确 common-random-numbers 配对：manifest 为每个不含 method 的场景条件生成稳定 `scenario_id`；每个重复号的 seed = 冻结 base seed + repetition − 1，因此不同方法对同一场景使用同一 seed。manifest 仍为 E1 1440 + E2 128 = 1568 行；新 SHA-256 为 `28de42722629159c4eab74331fec3eca444acaba7c7597ec2a13bcb1102b6cb5`。
+- 验证：L1 protocol/result ROS-free 测试 `7 passed`；结果初始化命令产出 1568 行，报告明确为 `NOT_RUN_INITIALIZATION_NOT_RESULTS`（observed=0）；Python 编译与 `git diff --check` 通过。
+
+边界：这只是冻结 manifest 的运行记录契约，不是实验 runner，也没有任何真实 E1/E2 结果。下一步必须提供隔离、只规划的 MoveIt 后端适配，并逐项实现相同场景/初态/seed/碰撞回调/计算预算；在该入口完成和校验前，不得运行或汇报方法性能。阶段 C1 未通过；阶段 C2 状态不变，仍未通过。
+
+## 38. C1/L1 只规划后端编排契约（2026-11-23）
+
+在不启动 ROS 的前提下，新增 `scripts/openflex_l1_runner.py`，把冻结 manifest 与未来 MoveIt 适配器之间的边界固定下来：
+
+- `L1Budget` 固定每行墙钟预算、规划尝试次数和返回轨迹点上限；后端不能自行改变同批预算。
+- 后端只能返回 `observation` 与 `provenance`。结果行会再次校验试次身份、`scenario_id`、seed、E1/E2 必需字段、场景/初态哈希和禁止身份字段。
+- 后端抛异常、返回非 mapping、缺指标或 provenance 不完整时，runner 保留一行 `status=harness_failure`、`failure_stage=harness`，并写入错误文本；不会生成 `ik_status=success`、碰撞通过或其他补全值。
+- 批次按 manifest 顺序执行并拒绝重复 `trial_id`；输出文件采用独占创建，避免覆盖已有证据。
+
+新增 4 个测试，和协议/结果契约合计 `11 passed`。当前 runner 是 ROS-free 编排层，尚未实现 `MoveItPlanOnlyBackend`、场景目标生成、真实 `/compute_ik`/`/plan_kinematic_path`/`/check_state_validity` 调用；因此仍没有任何 E1/E2 性能结果，阶段 C1 不判通过。
+
+## 39. C1/E1 路由消融开关与方法能力审计（2026-11-23）
+
+- `OpenflexKinematicsPlugin` 新增 `stage_zero_routing_enabled` 参数，左右全身组配置默认 `true` 以保持现有运行语义。关闭时入口直接设为 `SEQUENTIAL`，仍按 Stage A → B → C 尝试；开启时保持 Stage 0 路由及失败回退。该改动仅提供“分层路由 vs 不路由”这一项可控比较，不改变算法默认值。
+- 新增静态能力审计 `scripts/audit_openflex_l1_solver_capabilities.py`，严格按协议方法名逐个检查，不把名称不同的算法映射成实验条件。当前判定：`hierarchical_routed` 与 `hierarchical_no_route` 可选；`direct_full_space`（缺少直接 11-DOF 数值 IK 策略）和 `hierarchical_no_analytic_correction`（Stage C XY/升降解析补偿无独立关闭开关）仍不支持。故 E1 四方法方案暂不能执行，不能以两方法部分结果替代预注册完整对照。
+- 验证：新增能力审计测试后，L1 protocol/result/runner/capability 相关离线测试 `13 passed`，能力报告明确 `all_protocol_methods_supported=false`；`py_compile` 与 `git diff --check` 通过。尝试用 `install_v2` overlay 构建 `openarmx_integrated_moveit_config`，但该 overlay 缺少 10 个既有依赖包的 `package.sh`（如 `openarmx_gravity_comp`、`swerve_controller`、`lift_slide_driver`），colcon 在编译前停止。因此新 C++ 参数尚未获得编译验证。
+
+下一步不应启动 E1 批次：仍需提供可审计的 direct 11-DOF 求解基线，并用行为测试验证四个策略；然后才接入只规划 MoveIt 适配器。阶段 C1 继续未通过，C2 不变。
+
+## 40. C1/E1 解析补偿消融开关（2026-11-23）
+
+- `OpenflexKinematicsPlugin` 新增 `stage_c_analytic_correction_enabled`，左右配置默认 `true`。关闭时只跳过 Stage C PickIK 后基于 FK 残差对 base XY/lift 的解析闭合；不改 Stage 0 路由、候选种子、Stage A/B、接受门限或碰撞回调。未闭合候选仍进入相同 `acceptCandidate()` 的正运动学误差、边界、一致性及 callback 检查，因此不会把近似/无效解记作成功。
+- 能力审计随之确认 `hierarchical_no_analytic_correction` 可通过显式参数选择；目前 E1 仅 `direct_full_space` 仍不支持。全身组默认配置保持解析补偿开启，不改变既有行为。
+- 验证：L1 四组 ROS-free 测试 `13 passed`，Python 编译及 `git diff --check` 通过。利用现有 CMake build tree 对 `openflex_kinematics` 目标编译成功（此前 colcon 仍因 `install_v2` 缺失依赖 package.sh 未能配置）；这只证明 C++ 编译，不是 MoveIt 运行时或消融行为验证。
+- 仍不得运行正式 E1：缺少协议定义的直接 11-DOF 数值 IK 基线；也尚未有运行时确认两项消融参数被 MoveIt 加载并按预算产生结果。后续先实现/验证 direct strategy，随后补参数加载行为测试及只规划后端。C1 不判通过，未生成实验结果。
+
+## 41. C1/E1 直接全身数值 IK 实现（2026-11-23）
+
+- `OpenflexKinematicsPlugin` 新增 `whole_body_solver_strategy`。设置为 `direct_full_space` 时，完整 11-DOF 组直接使用 RobotState Jacobian 的阻尼最小二乘迭代；该路径不调用 Stage 0/A/B/C 子求解器，也不使用 Stage C 解析补偿。默认 `hierarchical` 保持原有行为。
+- 直接路径使用与分层路径相同的目标 FK 误差容差、关节边界、一致性限制、前向工作空间和 MoveIt callback 接受门；超时/不收敛返回失败，不合成结果。配置文件保留 `hierarchical` 默认值，E1 direct profile 需显式设为 `direct_full_space`。
+- 验证：`openflex_kinematics` CMake 目标成功编译，能力审计现在识别四种协议方法均有显式策略入口，相关测试通过；这仍只是静态/编译验证，尚未完成 MoveIt 运行时求解行为、超时公平性和只规划批处理验证。
+- 因此本项实现任务完成（✓），但 C1/E1 仍不判通过；下一步必须在完整 MoveIt 依赖 overlay 中启动只规划服务，用固定目标/初态做四策略行为烟测，再接冻结 manifest。
+- 已尝试使用现有 `install_v2` 启动 `sim_moveit.launch.py`（关闭 RViz、命令桥、导航桥和任务执行器）。MoveIt 入口本身可加载，但 `wait_for_robot_state.py` 因当前没有运行 MuJoCo `/joint_states` 与 `odom→base_link` 而持续等待，25 秒超时后退出；这不是 direct IK 通过证据。下一步需先启动隔离 MuJoCo 状态源，再在 `plan_only` 配置下做四策略服务烟测。
+
+## 42. direct_full_space MoveIt 运行时 smoke（2026-11-23）
+
+- (✓) 清理并确认只保留一个隔离域 83 的 MuJoCo 状态源；以 `whole_body_solver_strategy:=direct_full_space` 启动单一只规划 `move_group`，回读 `left_whole_body` 与 `right_whole_body` 参数均为 `direct_full_space`。
+- (✓) 新增 `scripts/test_moveit_whole_body_ik.py`，从实时 `/joint_states` 与 `base_link→openarmx_right_hand` TF 构造当前姿态目标，调用 `/compute_ik`（`right_whole_body`，不执行运动）。结果 `success=True`、MoveIt 错误码 1、约 39 ms；组模型为 11 DOF，服务返回的 `RobotState` 含 8 个物理变量，3 个 planar virtual joint 变量不序列化，故不将 8 误报为缺失。
+- 该项仅证明 direct 策略已被 MoveIt 加载并能完成一次只读求解，不是 E1 结果；四策略相同目标/初态、超时预算、碰撞与规划后端仍未完成，C1 继续不判通过。
+- `sim_moveit.launch.py` 增加左右 whole-body 组的 `stage_zero_routing_enabled` 与 `stage_c_analytic_correction_enabled` launch 覆盖入口，默认 `true`。hierarchical 默认配置运行时回读两项均为 `true`，同一 whole-body IK smoke 成功（约 2.4 ms）。尝试 colcon 重建完整配置包时，`install_v2` 缺少既有依赖 `openflex_can` 而中止；该次 smoke 使用旧 overlay，因此新增 launch 参数还需完整依赖构建后做参数覆盖验证。禁止将两次不同运行/策略的单次耗时作性能比较。
+
+## 43. 四策略更新 overlay 运行时入口烟测（2026-11-23）
+
+- (✓) `install_v2` 通过既有 CMake build tree 对 `openflex_kinematics` 目标增量 build/install，且安装后的 `sim_moveit.launch.py` 含两个消融 launch 参数。未执行系统 deb 安装，因为当前用户无 root 权限；不影响本次只规划验证。
+- (✓) 在隔离域 83、单一 MuJoCo 状态源、单一 MoveIt 实例下依次验证四个协议入口：`hierarchical_routed`（route=true、analytic=true）、`hierarchical_no_route`（false、true）、`hierarchical_no_analytic_correction`（true、false）、`direct_full_space`（strategy=direct_full_space）。每次均回读到预期参数，并以相同当前 hand pose 调用 `right_whole_body` `/compute_ik`，均 `success=True`；返回 8 个物理关节变量（planar virtual joint 的 x/y/theta 不序列化）。
+- 这只是入口/服务 smoke，不是 E1 批次：没有冻结 manifest 逐行目标、没有统一超时预算统计、没有碰撞/路径指标、没有结果 JSONL 写入，也没有性能或成功率比较。C1 仍不判通过；下一步才是实现只规划批处理后端并做四策略同条件小批量试跑。
+
+## 44. E1 批处理后端前置数据缺口（2026-11-23）
+
+- 静态复核冻结协议与 MoveIt 服务接口：manifest 仅携带 `target_height/target_depth/target_side/local_obstacle/method` 标签、重复号和 seed，没有每行目标笛卡尔位姿/四元数、完整初始 RobotState、场景障碍几何与放置参数，也没有把类别映射到这些数值的冻结文件。
+- 因此当前不能诚实实现可运行的 E1 `MoveItPlanOnlyBackend`：若从 MuJoCo 商品 body、Oracle 观测或临时经验坐标生成目标，会违反 L1 输入边界或改变预注册条件；若假造目标则结果不具实验意义。现有 `/compute_ik` smoke 只使用实时 hand 当前姿态，不是 E1 目标。
+- (✓) 已将该缺口回写计划书并保持 C1 未通过。下一项必须先新增经审计的、与场景哈希绑定的目标/初态/障碍 manifest（不含仿真 object ID 或 Oracle 字段），再实现只规划后端与小批量试跑；在此之前不得写入 observed E1 结果。
+
+## 45. E1 数值场景/目标补充草案及 fail-closed 校验（2026-11-23）
+
+本轮仅补充协议缺失的数字场景目标映射草案并验证结构；未启动 ROS、MoveIt 或 MuJoCo，未读取商品 body/仿真 ID/Oracle，未执行 IK、路径规划或机器人运动，未写入任何 `observed` 结果。
+
+- 新增 `openflex_ws/src/openflex_thesis/openflex_thesis_experiments/config/l1_e1_scene_target_supplement.yaml`，明确标为 `draft_not_frozen` 且 `formal_execution_allowed=false`。36 个唯一基础几何条件（3 高度 × 3 深度 × 2 侧向 × 2 障碍）分别给出 `map` 中合成手端目标点；固定单位四元数、位置/朝向容差、货架/交付台数字几何、相邻局部盒障碍、四方法统一预算，以及“IK + FK 容差 + 碰撞检查只规划路径”的成功门。目标由类别映射规则生成，不是商品位姿或抓取姿态。
+- 货架/交付台几何摘要 SHA-256 为 `42f47cfb84177d6dc50aaba379bfcae112faf6fd390bc199eb8ae34d400e0321`；补充文件规范化 SHA-256 为 `385c5c0940e29320462a9742f3f3ca948e4b7206c94d35238630f683338f78f2`。新增 `scripts/audit_openflex_l1_scene_target_supplement.py`，校验草案门禁、稳定几何哈希、36 条条件唯一且齐全、目标有限并处安全边界内、四方法齐备、禁用身份字段不存在，并要求初始状态仍显式 unresolved；脚本输出是草案审计，不会冻结或供正式 runner 自动消费。
+- 初态缺口没有被伪造填充：`initial_state.status=unresolved`，来源/完整 RobotState/hash 均为空，并要求未来明确批准的确定性 reset profile 提供完整 MoveIt RobotState（含 planar virtual joint 和物理关节）后才可计算哈希。目标坐标插值、邻障碍偏置、成功容差及障碍尺寸也尚未获得方法学审阅，因此仍需人工审定后才能冻结。
+- 验证：场景补充校验通过（36 条；`formal_execution_allowed=false`）；该校验器与 L1 protocol/results/runner/capability 回归合计 `15 passed`；`py_compile` 和 `git diff --check` 通过。
+
+状态结论：本项“创建可审计的数值场景/目标草案”完成（✓），但 E1 场景协议尚未冻结，C1/E1 不判通过。接下来须审定坐标/障碍/容差规则，定义并冻结完整初始 RobotState 与 hash，将补充条件绑定到每个 method/repetition/seed，并确认正式 runner 只能读取已批准的冻结版本；之后再实现/验证 MoveIt 只规划后端。当前严禁启动 E1 正式批次或将 smoke 记为实验结果。
+
+## 46. E1 候选 reset profile 来源审计（2026-11-23）
+
+接第 45 节。本轮只读配置/源码，没有启动 ROS/MuJoCo、调用 reset 或规划服务，也没有读取实时状态或执行运动。
+
+- `mujoco.yaml` 声明 `initial_base_pose=[0,0,0]`、左臂停放角 `[-2.8,-1.2,0.4,1.2,0,0,0]`、非活动夹爪开度 `0.04`；MoveIt `initial_positions.yaml` 将升降、左右臂及夹爪默认值设为 0。基于这些明示值构造了候选 `digital_nominal_reset_candidate_v1`：底盘 planar `[x,y,yaw]=[0,0,0]`，左臂用 launch 配置停放角，升降/右臂置零，双夹爪 0.04，头部 pitch/yaw 暂按零候选，速度暂按零候选；不含场景实体/商品/TF/Oracle 数据。规范化候选状态 SHA-256：`641e1d4a658390cc70d2d1f2a74bbd9fb20a12ef75d2afd36f424179a30f7dd8`。
+- 发现来源未形成单一完整契约：`bridge_node.py` 的声明默认左臂 park 值为 `[-0.7,-1.2,0.4,1.2,0,0,0]`，但 `mujoco.yaml` launch 参数覆盖为 `[-2.8,-1.2,0.4,1.2,0,0,0]`；若启动入口/参数层次变化，初态会不同。MoveIt `initial_positions.yaml` 未列出头部 pitch/yaw，且没有声明 base planar virtual joint；头部零值、全零速度和物理模拟 reset 到 qpos0 尚未被统一 ROS `RobotState` 捕获证明。故这些值仅为带注释的候选，不得当作实测/已验证状态。
+- 补充 manifest 记录相关源文件 SHA-256，并由场景校验器逐个核对源文件与规范化候选状态哈希，阻止配置变化后继续把旧候选误认为当前值。总草案 SHA-256 更新为 `56a3f35eb43c5925218db48e7144bd39ae53804aaff7fdc8c29dd3a758d2b037`。审计仍明确报告 `initial_state_resolved=false`。
+- 验证：草案校验通过（含来源哈希、36 条条件和候选状态 hash）；L1 相关离线回归 `15 passed`；`py_compile` 与 `git diff --check` 通过。
+
+结论与下一步：来源核查子任务完成（✓），但无法仅靠现有静态文件安全地冻结初态。正式冻结前要解决 park 参数唯一性、补全并核验头部/base/物理关节，生成确定性 reset 下的完整 MoveIt `RobotState`，再在货架及障碍 PlanningScene 上用 `/check_state_validity` 验证。目标/障碍规则也需方法学审阅；在此之前 E1 门禁保持关闭。
+
+## 47. reset park 回退值统一与来源回归（2026-11-23）
+
+- 将 `openflex_thesis_mujoco/bridge_node.py` 的 `inactive_arm_park_positions` 代码回退值从旧的 `[-0.7,-1.2,0.4,1.2,0,0,0]` 改为与当前 `config/mujoco.yaml` 一致的 `[-2.8,-1.2,0.4,1.2,0,0,0]`。这样即使 launch 参数缺失，也不会静默恢复已记录会接触货架的旧姿态；正式实验仍须显式加载 profile。
+- 新增 `scripts/tests/test_openflex_l1_reset_sources.py`，静态检查桥接回退值、YAML 参数值和补充 manifest 中的 bridge SHA-256 一致。补充 manifest 总 SHA-256 更新为 `ebd9a45cc62f03a1076a4faa91f71adeefda0a02fe8eab9fe63bbde78ab9202a`；候选状态 hash 不变（`641e1d4a658390cc70d2d1f2a74bbd9fb20a12ef75d2afd36f424179a30f7dd8`）。
+- 验证：L1 相关离线回归（含新增来源回归）`17 passed`，`py_compile` 和 `git diff --check` 通过；场景补充审计仍报告 `initial_state_resolved=false`、`formal_execution_allowed=false`。
+
+结论：park 回退配置统一子任务完成（✓），但它只消除了一个来源分叉，并未完成完整初态冻结。下一步仍需用明确 reset profile 捕获/覆盖所有 MoveIt 需要的关节和 planar virtual joint，在完整货架+局部障碍 PlanningScene 上做只读状态有效性检查；在此之前不得启动 E1 正式批次。
+
+## 48. 候选 reset profile 的可动关节字段覆盖（2026-11-23）
+
+- 隔离域 83 的只读模型话题显示 MoveIt/仿真状态还包含 8 个轮组关节、双指第二关节和头部 pitch/yaw；本轮只使用这些**字段名称**核对模型覆盖，没有把运行时位置/速度写入 manifest，也没有调用 reset、规划或运动接口。
+- `candidate_reset_profile` 现在显式覆盖 29 个可动关节字段：8 个轮组、升降、左右各 7 个臂关节、左右各 2 个手指关节、头部 pitch/yaw；轮组和头部为候选零位，夹爪为候选开位 `0.04`，左右臂/升降保持前述配置值，底盘 planar 候选为 `[0,0,0]`。规范化候选状态 SHA-256 更新为 `b31ec46e67ea2eeefa5ca875d5a8da459ac8a73f49431d541f4996f6baf318b0`。
+- `audit_openflex_l1_scene_target_supplement.py` 新增“关节集合完全相等且值有限”检查；源文件哈希和候选 hash 均通过。补充文件规范化 SHA-256 更新为 `eaf3c928f5638f8d5d39e8e85efaf23238c648a929e2ba01807b8a1ea34f34d5`。
+- 验证：L1 相关回归（含 reset 来源一致性）`17 passed`，`py_compile`、`git diff --check` 通过；审计仍报告 `initial_state_resolved=false` 和 `formal_execution_allowed=false`。
+
+结论：候选字段覆盖子任务完成（✓），但零位/开位仍是未验证候选，不是冻结 RobotState。下一步必须以确定性 reset profile 生成完整 `moveit_msgs/RobotState`（含 planar virtual joint transform），调用 `/check_state_validity` 覆盖无障碍及两类局部障碍后，才能审定初态；任何失败都保留为门禁证据，不得写 E1 observed 结果。
+
+## 49. 候选 reset 状态的完整 PlanningScene 有效性审计（2026-11-23）
+
+接第 48 节。本轮在隔离 ROS domain 83 启动只读 MuJoCo 状态源和不启执行器的单一 MoveIt `move_group`；没有发 reset、规划、控制器目标或运动命令。状态校验请求提交 manifest 中的 29 个物理关节候选值、全零速度及 `base_planar_joint` 变换，`group_name` 留空以请求 MoveIt 检查完整 RobotState；对 36 个条件逐个应用数字货架和对应局部障碍，再调用 `/check_state_validity`。
+
+- 新增 `artifacts/l1_e1_candidate_initial_state_validity_20261123.json`，逐条件保存目标类别/数值、有效性和接触数，并记录 UTC 时间、ROS domain、manifest 原始文件 SHA-256、规范化补充 SHA-256、数字场景几何 SHA-256、候选状态 SHA-256。写入采用独占创建，拒绝覆盖既有审计文件。
+- 实测 36/36 `valid=true`、总接触数 0；审计文件 SHA-256：`75d82cbdd67dd1b24c0359cfc6990706e62b2bc7518103d5e4284efabf752a0a`。结果只证明当前 MoveIt 模型对**手工构造的候选状态**在声明的合成货架/障碍 PlanningScene 中有效；它不是确定性 reset 后捕获的状态，也不证明场景几何经过标定、目标规则已审阅或任何 E1 求解成功。因此 `initial_state.status=unresolved`、`formal_execution_allowed=false` 保持不变。
+- 验证脚本 `scripts/validate_l1_initial_state_moveit.py` 已支持审计文件写出；Python 编译、`git diff --check` 通过。结束时已发送 SIGINT 清理本轮 MoveIt 和 MuJoCo；MoveIt 在插件卸载阶段打印 class-loader 警告并以 SIGSEGV 退出，但查询已完成、ROS 进程检查无残留。该停机异常不影响已完成的有效性响应，但后续应单独调查干净停机问题。
+
+结论：候选状态对所列 36 场景的有效性检查完成（✓），不能据此冻结初态。正式冻结前仍需审阅目标/障碍/容差规则，并通过获批的确定性 reset 实际捕获、哈希完整 RobotState；之后复核上述校验结果，再实现 E1 后端和正式批次。
+
+## 50. E1 目标/障碍/成功门规则静态审阅（2026-11-23）
+
+接第 49 节。本轮不启动 ROS/MuJoCo、不运行 IK/路径规划、不修改补充 manifest，新增 `scripts/audit_openflex_l1_rule_review.py` 对目标、货架源几何、相邻障碍和成功门做 fail-closed 算术核查。
+
+- 通过项：目标四元数为单位四元数；low/middle/high 目标高度分别比对应数字货架板顶高 0.10 m；36 条目标均处于前后/侧向安全边界；补充文件中的 6 个货架碰撞体与 `sim_shelf_scene.yaml` 尺寸/位置完全一致；成功门明确要求碰撞检查的只规划路径并禁止 execution。
+- 阻塞项：`far + adjacent` 的 6 条条件（3 个高度 × 2 个侧向）中，相邻盒中心 x=1.40、尺寸 x=0.08，范围为 `[1.36, 1.44]`；货架背板范围为 `[1.435, 1.485]`，因此存在 0.005 m x 向重叠。当前 `/check_state_validity` 的候选初态结果不能证明这个规则合理，因为它只检查初态而不检查障碍物之间的 PlanningScene 几何关系。
+- 审计输出写入 `artifacts/l1_e1_rule_review_20261123.json`（SHA-256：`41fe8bd91a22b789f84d3394c4b5231438301286d56e9d541b771b3d84b90f06`），状态为 `blocked_pending_methodological_review`、`can_freeze=false`、`formal_execution_allowed=false`。新增规则审阅测试 2 例；与场景/来源相关回归共 **6 passed**，Python 编译及 `git diff --check` 通过。
+
+结论：静态规则一致性核查子任务完成（✓），但发现的背板重叠必须由实验设计决定“允许障碍与货架相交”还是修改相邻障碍偏置/尺寸；本轮不擅自选择。E1 场景仍未冻结，初态仍为 unresolved，正式批次继续禁止。
+
+## 51. 范围变更：收敛为已知地图任务（2026-11-26）
+
+依据用户对毕业设计范围的最新决定，本项目不再验收未知地图建图、frontier 探索、PGO/回环或在线地图扩展。正式任务流程固定为：
+
+```text
+运行前建立并冻结静态商超地图
+        ↓
+加载地图并完成定位
+        ↓
+由货架静态几何生成合法观察位
+        ↓
+逐观察位导航 + RGB-D 搜索
+        ↓
+TargetObservation → 视觉抓取 → 已知交付台取送
+```
+
+本次范围变更不把 MuJoCo 的场景真值暴露给任务层。地图只允许包含货架、通道、墙体、交付台和静态碰撞几何，不得包含商品当前位姿、槽位坐标或 MuJoCo `object_id`。商品识别仍只来自 RGB-D、CameraInfo、定位 TF 和机器人自身状态。
+
+已新增 `openflex_roboos_bridge/known_map_contract.py` 与
+`openflex_thesis_experiments/config/known_map_profile.yaml`：
+
+- profile 必须声明冻结的 `map` frame、地图版本、静态导航/点云/货架场景来源和交付台语义；
+- profile 明确拒绝 `target_pose`、`nominal_pose`、`slot_coordinates`、`mujoco_object_id` 等先验字段；
+- `SearchSkill` 在 `OPENFLEX_KNOWN_MAP_PROFILE` 启用时按冻结货架几何生成观察位，逐点调用已审计导航入口，再采集 RGB-D 并驱动 `ActiveSearch`；导航、观察和终止决策写入同一操作证据；
+- 视觉候选找到后仍需通过独立视觉抓取后端，当前未接通的后端继续 fail-closed，不会因为已知地图模式而发出抓取运动。
+
+相关 ROS-free 契约、搜索、工具面和运行时回归最终为 `112 passed`；另已通过 Python 语法编译和 `git diff --check`。本次没有启动 ROS、MuJoCo 或发送运动命令。历史 C2 未知地图审计记录保留用于追溯，但不再是当前任务的完成条件或实验分母。
+
+## 52. MuJoCo 静态地图准备链实测通过（2026-11-26）
+
+接第 51 节。本轮实现并实测了“先建图、后执行已知地图任务”的 MuJoCo 准备入口，
+没有启动 frontier 探索。新增 `mujoco_mapping.launch.py`、mapping 专用 LIO 配置、
+`drive_openflex_mujoco_mapping.py`、`run_openflex_mujoco_mapping.sh` 和
+`audit_openflex_mujoco_map.py`；mapping launch 关闭 MuJoCo `map→odom` 真值 TF，只
+保留模拟轮式里程计边，`map→odom` 由 FAST-LIO2 mapping mode/PGO 负责。默认场景明确
+固定为 `retail_fixture_single_red_runtime_20261116_left_v9/scene.xml`，其静态拓扑是
+两组货架（`shelf_group_1`、`thesis_shelf`）和两个交付台（`thesis_delivery_table`、
+`counter_top_right`）；没有使用四交付台的 full fixture。
+
+实测命令为 `./scripts/run_openflex_mujoco_mapping.sh`（ROS domain 83）。采集 profile
+把测试商品移到扫描区域外，避免把商品当前位姿写进静态地图；底盘按 v9 上半场安全路线完成
+5/5 个 waypoint，MuJoCo 环境接触审计全程无违规，PGO 收到 32 个关键帧并完成回环闭合。
+`/pgo/save_maps` 返回成功，输出 `map.pcd`、`poses.txt`、patch、ScanContext 数据，
+`pgo pcd_to_nav2_map` 生成 0.05 m 分辨率的 `map.yaml/map.pgm`，最终地图审计通过：
+3D 点数 8,913，关键帧 32，2D 栅格为 176×109（0.05 m），manifest 中 `target_pose_used=false`、
+`sim_object_identity_used=false`、`oracle_used=false`、`physical_verification=false`。
+
+证据目录为
+`local_dependencies/openflex_thesis/mujoco_maps/map_20261126_164006/`，其中
+`3d/map_manifest.json` 记录各地图文件 SHA-256。该结论只证明数字仿真传感器链和
+静态地图文件生成可复现；轮式里程计在 MuJoCo 中无噪声，不能替代实机 MID-360/SLAM
+标定与实机定位质量报告。后续已知地图任务应加载冻结地图并做定位质量门禁，不再做
+未知地图探索或在线地图扩展。
+
+## 53. v9 known-map profile 冻结，C1 准备门开启（2026-11-26）
+
+本轮将 v9 双货架/双交付台地图正式接入
+`openflex_thesis_experiments/config/known_map_profile.yaml`：profile_id 为
+`retail_known_map_l1_v2_v9`，map_version 为 2，引用 `map_20261126_164006` 的
+`2d/map.yaml`、`3d/map.pcd` 和新的 `known_map_v9_scene.yaml`。静态场景按
+`shelf_group_1` 与 `thesis_shelf` 分组，known-map contract 分别生成观察位，避免
+把两组货架合并成一个观察面。
+
+profile 审计结果：3 个静态资产均存在并已记录 SHA-256，生成 12 个观察位；target
+pose、MuJoCo object identity 和 Oracle 均为 false。相关 known-map/active-search
+回归 25 passed，Python 编译与 `git diff --check` 通过。
+
+这标志着 C1 准备门开启，不代表正式 E1 批次已经开始。下一门禁是在 v9 冻结地图上
+启动真实定位链，验证 `map→odom→base_link`、新鲜定位质量和 fail-closed 运动条件。
+当前 `icp_registration` 尚未安装到 `install_v2`，所以不能把 profile 审计或 mapping
+过程当作在线定位质量证据。之后仍需审定 E1 的 `far + adjacent` 障碍重叠，并把
+`initial_state.status=unresolved` 的候选初态替换为确定性 reset 捕获的完整 RobotState；
+在这些事项完成前不得写入正式 E1 observed 结果。
+
+## 55. v9 mid360_link 地图重建，修正定位坐标系前置条件（2026-11-26）
+
+接第 54 节。本轮确认旧 v9 地图使用 `body_frame=base_link` 的临时 mapping 配置，而
+ICP/ScanContext 的正式地图约定是 `body_frame=mid360_link`；两者会使实时 MID-360 点云
+与 PCD 地图坐标不一致，导致网格 ICP 不收敛。现已将 MuJoCo mapping 配置改为
+`body_frame=mid360_link`，关闭 mapping 阶段的 base-link self-filter，并重新完成 v9
+双货架/双交付台采集。
+
+新地图证据目录为 `local_dependencies/openflex_thesis/mujoco_maps/map_20261126_185401/`：
+5/5 waypoint、32 个 PGO 关键帧、回环闭合、3D 点数 8,902、2D 栅格 177×110、0.05 m
+分辨率；地图审计通过且没有残留运行进程。已将 known-map profile 升级为
+`retail_known_map_l1_v3_v9_mid360`、`map_version=3` 并指向该目录。
+
+下一步重新运行定位质量门禁；只有 `/localization_quality` accepted/healthy 且
+`map→odom→base_link` 由估计链成立后，才可继续 E1 初态/规则冻结和正式 C1 批次。
+
+## 56. v9 mid360_link 定位复验仍未通过（2026-11-26）
+
+接第 55 节。本轮使用新生成的 `map_20261126_185401`、PointCloud2 LIO 定位配置、
+`laser_frame_id=mid360_link` 和 ICP 独立 overlay 进行静止定位复验；同时尝试了
+地图首帧约 `-30°` 及等价的 `150°` 显式初始航向先验。
+
+结果仍未通过：ICP 的 ScanContext 最优候选与独立候选距离间隔不足，进入 guarded grid
+ICP 后 `best_rough` 未进入接受门，未发布 accepted `localization_quality` 或
+`localization_ok`。LIO 节点已确认使用 PointCloud2，但短静止批次仍未形成稳定有效
+odometry。全程没有底盘运动、Oracle 或抓取执行。
+
+结论：地图 frame 修正已经完成，定位门禁仍保持 fail-closed。下一步必须做实时点云
+与 PGO PCD 的外参/高度/裁剪一致性诊断，必要时重新生成与 localization/ICP 完全同源
+的地图；不得通过放宽 ICP 阈值或跳过质量门伪造定位通过。C1 正式 E1 批次继续禁止。
+
+## 54. v9 定位质量门禁首次实测未通过（2026-11-26）
+
+接第 53 节。本轮将 `icp_registration` 在独立 `install_icp_v9` overlay 中成功编译，
+加载 v9 `map.pcd`、32 个关键帧和 ScanContext 数据；MuJoCo bridge 关闭真值
+`map→odom`，只保留模拟轮式里程计边，ICP 使用 `mid360_link` 点云和
+`/swerve_drive_controller/odom`。
+
+静止 v9 定位批次未通过质量门：FAST-LIO2 已切换到 PointCloud2 输入，但该短静止批次
+没有形成可用的 `/fastlio2/lio_odom` 质量链；ICP 反复报告 ScanContext 最优候选与
+空间独立候选的距离间隔不足，进入 guarded global grid ICP 后仍未收敛，没有发布
+`localization_quality` accepted/healthy，也没有放行 `localization_ok`。全程未发送底盘
+运动命令，未启动 Oracle，未执行抓取。
+
+该结果说明“v9 profile 静态资产冻结”已经完成，但“加载地图并完成定位质量验证”仍是
+C1 正式批次前的阻塞项。下一步需要固定地图坐标与初始位姿对齐、确认 LIO 在静止/运动
+条件下持续输出有效 odometry，并让 ICP 的初始位姿、点云 frame 和 v9 PCD 坐标一致；
+在定位质量门通过前不得启动 E1 正式批次或写入 observed 结果。
+
+## 57. v9 冻结地图定位质量门禁通过（2026-11-26）
+
+接第 56 节。本轮先诊断实时点云与 PGO PCD：实时首帧与保存的首个 patch 逐点一致，
+但旧 `map.pcd` 在保存时用 `map_z_min=0.05` 裁掉了 MID-360 固定俯仰姿态产生的地面
+回波。恢复该回波并保留 `mid360_link` frame 后，重新生成冻结资产
+`local_dependencies/openflex_thesis/mujoco_maps/map_20261126_192955/`：3D 点数
+21,252、32 个关键帧、2D 栅格 177×110、地图审计通过。PGO 配置已固定为
+`map_z_min=-0.5`，后续重新建图不会重复该裁剪错误。
+
+同时修复 `icp_registration` 连续质量门的坐标变换：ICP 输出是 `map→mid360_link`，
+稳定性和安全门此前误当作 `map→base_link`，在静止时制造约 0.3 m/90° 的伪差异；
+现在通过固定 TF 显式乘以 `mid360_link→base_link` 后再计算 base pose，`map→odom` 仍由
+传感器结果发布。FAST-LIO2 正式使用 `/fastlio2` namespace 和 PointCloud2 定位配置。
+
+最终静止质量批次使用 v9 场景、关闭 MuJoCo 真值 `map→odom`、无底盘运动、无 Oracle、无
+抓取：FAST-LIO2 收到并输出 183 个 `/fastlio2/lio_odom` 样本；ICP 首次精配准分数为
+`0.000914 m`，连续质量为 `inlier_ratio=1.000`、`p50=0.016 m`，连续验证 4/5 样本
+通过，日志出现 `Localization HEALTHY: continuous_icp_staged_candidate_committed`；
+探针收到 14 条 `localization_quality` 的 `accepted`，`localization_ok=true` 已放行。
+
+结论：v9 known-map profile 已升级为
+`retail_known_map_l1_v4_v9_mid360_floor`、`map_version=4`，地图加载和定位质量门禁完成。
+这只完成 C1 的定位前置门，不等于 E1 场景/初态/预算已经冻结，也不产生正式任务成绩；
+下一步按计划书冻结 E1 规则和确定性 RobotState，再运行四种全身求解对照实验。
+
+## 58. E1 v9 场景、初态和预算冻结完成（2026-11-26）
+
+接第 57 节。本轮将先前仍使用旧单货架坐标的 E1 草案迁移到最终 v9
+`thesis_shelf` 几何，并把相邻障碍改为目标深度方向前向偏移 `[0.0, 0.04, 0.0] m`。
+规则审计重新运行后，36 条条件全部满足目标方向、高度偏移、货架安全边界、源几何一致性和
+plan-only/碰撞检查成功门；原先 `far + adjacent` 条件与背板的 0.005 m 重叠不再存在。
+
+随后在 `mujoco_l1_e1.yaml` 确定性 profile 中调用 `/thesis_sim/reset_nominal`，等待关节速度
+连续稳定在 `0.005` 容差内，捕获 29 个物理关节、底盘平面位姿和零速度状态。两次 reset 的
+原始浮点差异小于 `4.64e-5`，按冻结精度舍入后状态一致；状态哈希为
+`cf0861163d4530c69d2cde5caee9f526f6bd05721a12213587b62a1adb57fc08`。
+
+正式文件为
+`openflex_ws/src/openflex_thesis/openflex_thesis_experiments/config/l1_e1_scene_target_frozen.yaml`，
+其中 `status=frozen`、`formal_execution_allowed=true`，预算固定为 5 s、1 次规划尝试、最多
+1000 个路径点，且执行门明确为 `forbidden`。冻结 manifest 审计通过；随后对 36 条条件逐项
+装载 v9 PlanningScene 做初始状态检查，结果 `36/36 valid=true`、0 接触，证据为
+`artifacts/l1_e1_frozen_initial_state_validity_20261126.json`。这一步完成了 C1 的 E1 冻结门，
+但尚未完成协议要求的重复统计。
+
+## 59. E1 四策略首轮 plan-only 批次（2026-11-26）
+
+四种策略均在独立 ROS 域启动同一 v9 MuJoCo 场景和 MoveIt，显式绑定冻结 manifest 的
+目标、初态、货架/局部障碍 PlanningScene、5 s/1 attempt 预算，并设置
+`plan_only=true`，未启动控制器、底盘桥、抓取执行器或 Oracle。每个方法完成 36 条条件，
+批处理没有 harness failure：
+
+| 方法 | IK 成功 | 规划成功 | 结果文件 |
+|---|---:|---:|---|
+| `direct_full_space` | 0/36 | 0/36 | `artifacts/l1_e1_direct_full_space_20261126.json` |
+| `hierarchical_no_route` | 2/36 | 1/36 | `artifacts/l1_e1_hierarchical_no_route_20261126.json` |
+| `hierarchical_routed` | 24/36 | 24/36 | `artifacts/l1_e1_hierarchical_routed_20261126.json` |
+| `hierarchical_no_analytic_correction` | 0/36 | 0/36 | `artifacts/l1_e1_hierarchical_no_analytic_correction_20261126.json` |
+
+这些是冻结条件下的首轮实测观测，不是把失败改写成成功，也不是最终论文统计。按照
+`l1_core_experiment_protocol.yaml`，E1 仍需每种方法完成 10 次重复（共 1440 条）并保留
+逐条件失败阶段、耗时、路径点数和方法/场景/初态哈希后，才能判定 C1 核心实验完成。

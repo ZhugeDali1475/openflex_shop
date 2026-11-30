@@ -3,8 +3,8 @@
 该包是当前方案复用的执行底座，包含控制权仲裁、局部对位、MoveIt 抓取、固定放置
 和恢复兼容接口，不包含比赛语义。ACT 命名不代表已经完成策略训练。
 `mission_orchestrator` 保留为固定流程对照，不是 RoboOS/RoboBrain2.5 调度器；
-新版任务入口不得与其并行调度。当前边界和安全待办见仓库根目录
-`SAFETY_AND_TODO_CN.md`。
+新版任务入口不得与其并行调度。当前边界和安全约束见仓库根目录
+`README.md` 和 `OPENFLEX_THESIS_MASTER_TASK_PLAN_CN.md`。
 
 ## 底盘命令所有权
 

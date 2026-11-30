@@ -2,7 +2,7 @@
 
 这是当前分层调度方案复用的 MuJoCo 执行底座，独立于比赛启动链，复用
 `src/openflex_mujoco` 的整机 MJCF 和网格。当前只读接入见仓库根目录
-`OPENFLEX_ROBOOS_READONLY_CN.md`；下列流程是保留的固定取送基线，不代表大模型闭环已完成：
+`README.md` 和 `scripts/README_CN.md`；下列流程是保留的固定取送基线，不代表大模型闭环已完成：
 
 ```text
 仿真导航/真实Nav2 -> COARSE AnyGrasp -> TC-WAM(b,h,g,ready region)
@@ -37,6 +37,52 @@ colcon --log-base log_v2 build --build-base build_v2 --install-base install_v2 \
   --symlink-install --packages-up-to openflex_thesis_mujoco
 source install_v2/setup.bash
 ```
+
+## MuJoCo 建图准备
+
+完整的逐终端命令、键盘控制、地图保存、Nav2 转换和故障排查见根目录
+[MUJOCO_MAPPING_FIRST_STEP_GUIDE_CN.md](../../../../MUJOCO_MAPPING_FIRST_STEP_GUIDE_CN.md)。
+
+建图是任务开始前的一次性准备，不属于未知地图探索。下面的入口启动 MuJoCo
+仿真 MID-360 等价点云、IMU、FAST-LIO2 mapping mode 和 PGO；底盘沿安全矩形路线
+采集传感器数据，随后保存 3D PCD/关键帧并转换为 Nav2 `map.yaml`。默认场景固定为
+`retail_fixture_single_red_runtime_20261116_left_v9`，包含两组货架和两个交付台；建图
+profile 会把测试商品移出扫描区域，因此地图只表达静态环境。
+
+```bash
+cd /home/wgb/openflex_shop
+./scripts/run_openflex_mujoco_mapping.sh
+```
+
+脚本默认使用 ROS domain 83，输出到
+`local_dependencies/openflex_thesis/mujoco_maps/map_<UTC时间>/`，包括：
+
+- `3d/map.pcd`、`3d/poses.txt`、`3d/patches/` 和 `3d/sc_data/`；
+- `2d/map.yaml` 与 `2d/map.pgm`，可作为 Nav2 静态地图；
+- `3d/map_manifest.json`，记录点数、关键帧、文件哈希及真值/Oracle 禁止项。
+
+这条链路使用模拟轮式里程计作为运动输入，但建图位姿由 FAST-LIO2/PGO 估计；它是
+数字仿真链路验证，不替代 MID-360 实机标定和实机建图质量报告。已冻结的已知地图
+任务随后加载地图并定位，不再执行 frontier 探索。
+
+首次使用前需要在本机 GTSAM 前缀上构建 `interface` 和 `pgo` overlay：
+
+```bash
+cd /home/wgb/openflex_shop
+mkdir -p "$HOME/.local/openflex_gtsam"
+dpkg-deb -x openflex_drivers/GTSAM-4.3.0-Linux.deb "$HOME/.local/openflex_gtsam"
+set +u
+source /opt/ros/humble/setup.bash
+set -u
+colcon build \
+  --base-paths openflex_ws/src/openflex_chassis/base_model_interface_layer/interface \
+               openflex_ws/src/openflex_chassis/mapping_localization_layer/pgo \
+  --build-base build_mapping --install-base install_mapping --merge-install \
+  --packages-select interface pgo \
+  --cmake-args -DCMAKE_PREFIX_PATH="$HOME/.local/openflex_gtsam/usr"
+```
+
+建图脚本会自动 source `install_mapping`；该 overlay 不需要安装到系统 ROS。
 
 只检查派生模型：
 
@@ -93,7 +139,28 @@ ACT 进程订阅 `/thesis/act/policy_control`，只向 `/thesis/act_cmd_vel` 发
 ros2 launch openflex_thesis_mujoco thesis_mujoco.launch.py start_sim_navigation:=false
 ```
 
-然后启动真正的 Nav2。当前桥尚未提供 LaserScan，因此真实 Nav2 闭环需要下一阶段加入 MuJoCo ray-cast 激光或外部仿真激光节点。不能把现有比例导航基线写成 Nav2 实验。
+正式的 v9 已知地图 Nav2 链路使用 FAST-LIO2、ICP、静态地图和 PointCloud2 局部代价地图，入口为：
+
+```bash
+cd /home/wgb/openflex_shop
+./scripts/run_openflex_v9_nav2.sh
+```
+
+启动脚本默认使用 ROS domain 83、v9 场景和冻结地图。它先启动 MuJoCo、FAST-LIO2、ICP、地图服务、点云 QoS 中继、安全门和速度仲裁器；速度仲裁器默认保持 `HOLD`，不会自动发送导航目标。只有 `/localization_ok` 连续稳定并通过就绪门后，才会拉起 Nav2。定位连续稳定校验尚未通过前，Nav2 不会被启动，这是故障闭锁行为。
+
+可用环境变量覆盖已知地图、场景和初始定位先验：
+
+```bash
+OPENFLEX_KNOWN_MAP_YAML=/path/to/map.yaml \
+OPENFLEX_KNOWN_MAP_PCD=/path/to/map.pcd \
+OPENFLEX_V9_INITIAL_POSE_X=0.0 \
+OPENFLEX_V9_INITIAL_POSE_Y=0.0 \
+OPENFLEX_V9_INITIAL_POSE_YAW=0.0 \
+./scripts/run_openflex_v9_nav2.sh
+```
+
+当前链路的启动冒烟记录见根目录
+[`artifacts/v9_nav2_launch_smoke_20261127.md`](../../../../artifacts/v9_nav2_launch_smoke_20261127.md)。
 
 ## 场景控制
 

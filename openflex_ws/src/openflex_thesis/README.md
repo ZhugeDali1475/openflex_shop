@@ -1,7 +1,7 @@
 # OpenFlex 执行底座与 RoboOS 接入
 
 当前毕业设计是 **RoboOS + RoboBrain2.5 分层任务规划与技能调度**，总入口见仓库根目录
-`README.md` 和 `LLM_HIERARCHICAL_ROBOT_TASK_PLAN_CN.md`。本目录不是待删除的整套旧工程：
+`README.md` 和 `OPENFLEX_THESIS_MASTER_TASK_PLAN_CN.md`。本目录不是待删除的整套旧工程：
 新版仍需要这里的仿真、消息、候选评估、抓取、放置和安全控制。
 
 ## 包的职责
@@ -21,7 +21,7 @@
 
 模型推理、RoboOS 模型客户端和 `get_robot_state`／`observe_scene` 已有验证。
 完整 Master／Worker、导航／抓取／放置 MCP 技能和自然语言取送尚未完成。
-先按根目录 `OPENFLEX_ROBOOS_READONLY_CN.md` 使用只读入口，不启动旧 mission 编排器。
+先按根目录 `README.md` 和 `scripts/README_CN.md` 使用只读入口，不启动旧 mission 编排器。
 
 `mission_orchestrator` 和 `thesis_mujoco.launch.py` 保留为执行参考与固定流程对照。
 只设置 `run_mission:=false` 不会移除旧编排器；新版完整系统仍须单独设计启动入口，
@@ -35,5 +35,5 @@
 - `openflex_thesis_bringup/docs/INTERFACE_CONTRACTS.md` 保留为现有接口参考，不是新版验收清单。
 - 物理预检与失败关闭门控保留；配置中旧实验／硬件要求不作为当前仿真方案的前置工作。
 
-旧研究入口和材料已移出项目，清单见根目录 `LEGACY_ARCHIVE_CN.md`。
-历史碰撞与停车路径问题见根目录 `SAFETY_AND_TODO_CN.md`；必须继续处理，不能随旧文档删除。
+旧研究入口和材料已移出当前入口，清单见根目录 `archive/README_CN.md`。
+历史碰撞与停车路径问题按总任务计划书和当前实验 README 处理，不能随旧文档删除。

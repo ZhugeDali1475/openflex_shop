@@ -3,7 +3,7 @@
 该包保留抓姿条件化的 TC-WAM 候选评估与 ready 区域绑定，供当前分层调度复用。
 它不直接控制硬件，也不依赖比赛消息或执行器；不再把 TC-WAM/ACT 训练设为当前论文主线。
 下文 AnyGrasp 命名为兼容接口，MuJoCo 中的 Oracle 后端不代表真实感知已接入。
-项目方案以仓库根目录 `LLM_HIERARCHICAL_ROBOT_TASK_PLAN_CN.md` 为准。
+项目方案以仓库根目录 `OPENFLEX_THESIS_MASTER_TASK_PLAN_CN.md` 为准。
 
 ## 最终输入与输出
 

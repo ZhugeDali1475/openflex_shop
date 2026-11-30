@@ -1,7 +1,7 @@
 # 当前项目脚本
 
-毕业设计主线见根目录 `README.md` 和 `LLM_HIERARCHICAL_ROBOT_TASK_PLAN_CN.md`。
-旧学习恢复、G6/G8 批量实验与重复入口已归档，见 `LEGACY_ARCHIVE_CN.md`。
+毕业设计主线见根目录 `README.md` 和 `OPENFLEX_THESIS_MASTER_TASK_PLAN_CN.md`。
+旧学习恢复、G6/G8 批量实验与重复入口见 `archive/README_CN.md`。
 以下分类区分只读验证、底座开发和会执行运动的固定流程，不把它们混作大模型闭环。
 
 ## 当前主线：模型与只读接入
@@ -33,14 +33,25 @@
 | `run_openflex_live_viewer.sh` | 桌面 MuJoCo 只读实时镜像，不另起物理循环或控制任务 |
 | `openflex_runtime.py` | 统一 status／start／run／stop；显式隔离仿真启用，先停稳再关服务，不自动重置商品 |
 | `run_openflex_recording.sh` | EGL 录制同时间戳 ROS 实测状态，独立于桌面开关；逐帧日志和可解码／非黑帧验证 |
+| `run_openflex_mujoco_mapping.sh` | MuJoCo 模拟 MID-360/IMU + FAST-LIO2/PGO 建图准备，保存 3D/2D 冻结地图；会驱动仿真底盘 |
 | `view_openflex_model_result.py` | 桌面显示一次真实视觉描述及指定任务模型选技／后端反馈；只读，视觉文字不等于身份验证 |
 | `openflex_delivery_protocol.json` | 三条件、固定分母、无自动重试的小规模评测协议 |
 | `evaluate_openflex_delivery.py` | 先冻结源码／权重／协议，再采集同义指令、一次过期观察、同技能固定对照及录像 |
 
-部署、端口、服务复用和验收记录分别见 `ROBOBRAIN25_GGUF_LOCAL_CN.md`、
-`ROBOOS_GGUF_INTEGRATION_CN.md`、`OPENFLEX_ROBOOS_READONLY_CN.md`。
-隔离运动、抓取预检及尚未完成的系统验收见 `OPENFLEX_ROBOOS_MOTION_CN.md`。
+部署、端口、服务复用和验收边界见 `README.md` 与
+`OPENFLEX_THESIS_MASTER_TASK_PLAN_CN.md`；历史教程和运行记录见 `archive/README_CN.md`。
 已有服务运行时不要重复启动；这些接口通过不代表自然语言取送已完成。
+
+MuJoCo 建图准备的可复现入口是：
+
+```bash
+./scripts/run_openflex_mujoco_mapping.sh
+```
+
+它会在 domain 83 启动仿真激光/IMU、FAST-LIO2 mapping、PGO 和低速采集驱动，
+沿安全矩形路线运动，调用 `/pgo/save_maps`，再运行 `pgo pcd_to_nav2_map` 和
+`audit_openflex_mujoco_map.py`。每次输出使用新的时间戳目录，拒绝覆盖已有
+`map_manifest.json`；地图证据不能混入已知地图任务成绩。
 
 `setup_robobrain25_gguf.py`、下载与原精度验证等辅助脚本保留供模型环境维护，
 当前已验证路线仍是 GGUF，不因脚本存在便声称其他部署路线可用。
@@ -50,6 +61,9 @@
 `audit_openflex_scene_inventory.py` 只读盘点本地 retail fixture 的货架/交付台 body、manifest 商品数和 scene 哈希；
 不启动 ROS、不推进 MuJoCo。输出目录须为新目录。它把 v7 标记为已验收单红运行回归基线，把 v3 标记为单红静态场景源，
 其他同拓扑版本只列为匹配资产，不自动等同于已验收运行环境。
+
+`audit_openflex_known_map_profile.py` 审计已知地图任务的冻结静态资产，校验地图/货架文件存在性、哈希、
+`map` frame 和由货架几何生成的观察位；它不启动 ROS、不读取商品位姿、不写入 MuJoCo 身份，也不执行机器人运动。
 
 ```bash
 python3 scripts/audit_openflex_scene_inventory.py \
@@ -119,8 +133,8 @@ ROS 脚本默认复用 `/home/wgb/openflex_shop/openflex_ws/install_v2`。
 | `audit_moveit_path` | 审计保存的路径失败日志或离散状态，不执行动作 |
 | `probe_plan_path` | 只请求规划／有效性服务，必须隔离仿真且不替代连续路径安全证明 |
 
-只规划工具的构建、参数与限制见 experiments 包 README。当前碰撞与接入待办见
-`SAFETY_AND_TODO_CN.md`，不要为演示关闭碰撞或绕过夹持验证。
+只规划工具的构建、参数与限制见 experiments 包 README。当前碰撞与接入边界见
+`README.md` 和总任务计划书，不要为演示关闭碰撞或绕过夹持验证。
 
 ## 固定流程与对照边界
 
@@ -131,7 +145,7 @@ ROS 脚本默认复用 `/home/wgb/openflex_shop/openflex_ws/install_v2`。
 它是旧执行流程参考，不是当前默认启动方式，成功也不能证明大模型自主技能调度。
 新版冻结实验的 `--policy fixed` 在同一 MCP 调用与验证入口内采用固定技能顺序，
 与模型组共用安全门控和完成判定；不是运行旧脚本后将两个不同底层系统混作公平对照。
-具体协议、故障注入边界和原始批次见根目录 `OPENFLEX_EVALUATION_CN.md`。
+具体协议、故障注入边界和原始批次见 `OPENFLEX_THESIS_MASTER_TASK_PLAN_CN.md` 第 10 节及 `artifacts/`。
 
 ## 回归与清理
 
