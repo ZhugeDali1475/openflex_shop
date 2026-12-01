@@ -1,0 +1,171 @@
+{
+  "scope": "v9_known_map_viewpoint_navigation_MuJoCo_NOT_PHYSICAL",
+  "physical_verification": false,
+  "object_detection_or_grasp": false,
+  "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+  "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+  "viewpoint_count": 6,
+  "ready": true,
+  "mode_nav2": {
+    "accepted": true,
+    "current_mode": 1,
+    "epoch": 1,
+    "message": "accepted"
+  },
+  "mode_hold": {
+    "accepted": true,
+    "current_mode": 0,
+    "epoch": 2,
+    "message": "accepted"
+  },
+  "results": [
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_00",
+      "goal_map": [
+        -0.05249999999999999,
+        0.77,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.0023934973645119858,
+        3.606486240303837,
+        -1.5701612582895417
+      ],
+      "status": "ABORTED",
+      "goal_status": 6,
+      "arrival_error_m": 115.9456,
+      "arrival_yaw_error_rad": 2.5209,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 0.2367,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.2367,
+      "duration_sec": 10.797,
+      "message": "",
+      "map_pose_after": [
+        0.7424192584894508,
+        -115.1728451960024,
+        2.520881824285233
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_01",
+      "goal_map": [
+        -0.05249999999999999,
+        1.07,
+        0.0
+      ],
+      "map_pose_start": [
+        1.595132442157912,
+        -228.02167584789058,
+        2.1138934904961117
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_02",
+      "goal_map": [
+        -0.05249999999999999,
+        1.3699999999999999,
+        0.0
+      ],
+      "map_pose_start": [
+        1.595132442157912,
+        -228.02167584789058,
+        2.1138934904961117
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_03",
+      "goal_map": [
+        -0.05249999999999999,
+        1.67,
+        0.0
+      ],
+      "map_pose_start": [
+        1.595132442157912,
+        -228.02167584789058,
+        2.1138934904961117
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_04",
+      "goal_map": [
+        -0.05249999999999999,
+        1.97,
+        0.0
+      ],
+      "map_pose_start": [
+        1.595132442157912,
+        -228.02167584789058,
+        2.1138934904961117
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_05",
+      "goal_map": [
+        -0.05249999999999999,
+        2.27,
+        0.0
+      ],
+      "map_pose_start": [
+        1.595132442157912,
+        -228.02167584789058,
+        2.1138934904961117
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    }
+  ],
+  "success_count": 0,
+  "attempt_count": 6,
+  "stopped_on_failure": false,
+  "hardening_pass": "degeneracy detection (principalAxis) + longitudinal wheel fusion, WITHOUT the correction-reference fix",
+  "finding": "The degeneracy-fusion pass also revealed a second-order bug: the translation-correction safety check (continuous_icp_translation_correction_exceeded) measured the wheel-seeded ICP pose against an LIO-based prediction (previous_map_to_odom * odom_to_laser). In the aliasing aisle the reference itself was ~0.47 m wrong, so a correctly wheel-seeded pose was flagged 'excessive' and motion held. Also note the degeneracy fusion produced no 'Degenerate aisle' log because ICP wanted > manual_pose_xy_search_radius (0.10 m) so the manual-prior guard retained the wheel seed before the fusion saw a moved pose. Fixed by making the reference the trusted wheel-propagated prediction on the healthy path (patch 3)."
+}

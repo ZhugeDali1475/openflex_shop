@@ -1,0 +1,194 @@
+{
+  "scope": "v9_known_map_viewpoint_navigation_MuJoCo_NOT_PHYSICAL",
+  "physical_verification": false,
+  "object_detection_or_grasp": false,
+  "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+  "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+  "viewpoint_count": 6,
+  "ready": true,
+  "mode_nav2": {
+    "accepted": true,
+    "current_mode": 1,
+    "epoch": 1,
+    "message": "accepted"
+  },
+  "mode_hold": {
+    "accepted": true,
+    "current_mode": 0,
+    "epoch": 2,
+    "message": "accepted"
+  },
+  "results": [
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_00",
+      "goal_map": [
+        -0.05249999999999999,
+        0.77,
+        0.0
+      ],
+      "map_pose_start": [
+        1.5322213065284938e-06,
+        3.5985675267623654,
+        -1.5701098203547073
+      ],
+      "status": "SUCCEEDED",
+      "goal_status": 4,
+      "arrival_error_m": 0.0712,
+      "arrival_yaw_error_rad": 0.0594,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 0.4,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": 19.521,
+      "message": "",
+      "map_pose_after": [
+        -0.12234285807231354,
+        0.7564204558803054,
+        -0.059411581496026045
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_01",
+      "goal_map": [
+        -0.05249999999999999,
+        1.07,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.13648160157512307,
+        0.6228545841801298,
+        0.06301800823587984
+      ],
+      "status": "SUCCEEDED",
+      "goal_status": 4,
+      "arrival_error_m": 0.0555,
+      "arrival_yaw_error_rad": 0.0516,
+      "max_nav_linear_mps": 0.0864,
+      "max_nav_angular_rps": 0.4,
+      "max_selected_linear_mps": 0.0864,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": 7.99,
+      "message": "",
+      "map_pose_after": [
+        -0.09947402856131887,
+        1.0405329092370934,
+        0.05158065583419101
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_02",
+      "goal_map": [
+        -0.05249999999999999,
+        1.3699999999999999,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.09870277258919824,
+        1.0515810279258404,
+        -0.10289837416724996
+      ],
+      "status": "SUCCEEDED",
+      "goal_status": 4,
+      "arrival_error_m": 0.0688,
+      "arrival_yaw_error_rad": 0.0514,
+      "max_nav_linear_mps": 0.0455,
+      "max_nav_angular_rps": 0.4,
+      "max_selected_linear_mps": 0.0455,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": 5.87,
+      "message": "",
+      "map_pose_after": [
+        -0.12096078095110796,
+        1.3765583382226643,
+        0.05142024784890948
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_03",
+      "goal_map": [
+        -0.05249999999999999,
+        1.67,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.1309295164228944,
+        1.3758990628875618,
+        -0.06304444045636481
+      ],
+      "status": "SUCCEEDED",
+      "goal_status": 4,
+      "arrival_error_m": 0.0522,
+      "arrival_yaw_error_rad": 0.0533,
+      "max_nav_linear_mps": 0.0864,
+      "max_nav_angular_rps": 0.4,
+      "max_selected_linear_mps": 0.0864,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": 3.4,
+      "message": "",
+      "map_pose_after": [
+        -0.1021244982619337,
+        1.653946100520237,
+        0.05331580846530115
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_04",
+      "goal_map": [
+        -0.05249999999999999,
+        1.97,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.11148350652135197,
+        1.6298012554909893,
+        -0.08801019024042873
+      ],
+      "status": "SUCCEEDED",
+      "goal_status": 4,
+      "arrival_error_m": 0.066,
+      "arrival_yaw_error_rad": 0.0657,
+      "max_nav_linear_mps": 0.0685,
+      "max_nav_angular_rps": 0.4,
+      "max_selected_linear_mps": 0.0685,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": 5.54,
+      "message": "",
+      "map_pose_after": [
+        -0.11779065938625966,
+        1.9600509605002272,
+        -0.0656999444603682
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_05",
+      "goal_map": [
+        -0.05249999999999999,
+        2.27,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.12256269321004254,
+        1.9234700871658932,
+        0.05769237505401759
+      ],
+      "status": "SUCCEEDED",
+      "goal_status": 4,
+      "arrival_error_m": 0.0366,
+      "arrival_yaw_error_rad": 0.0465,
+      "max_nav_linear_mps": 0.0455,
+      "max_nav_angular_rps": 0.4,
+      "max_selected_linear_mps": 0.0455,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": 6.59,
+      "message": "",
+      "map_pose_after": [
+        -0.050116079864759744,
+        2.233473969500071,
+        0.046502548060013096
+      ]
+    }
+  ],
+  "success_count": 6,
+  "attempt_count": 6,
+  "stopped_on_failure": false
+}

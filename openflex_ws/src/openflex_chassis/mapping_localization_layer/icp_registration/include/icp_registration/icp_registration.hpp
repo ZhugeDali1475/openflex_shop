@@ -243,6 +243,29 @@ private:
   double translation_jump_margin_ = 0.15;
   double recovery_wheel_position_gate_ = 0.20;
   double recovery_wheel_yaw_gate_ = 0.30;
+  // Healthy-path wheel translation innovation gate.  Wheel odometry may not
+  // move map->odom, but a gross continuous-ICP translation that follows a
+  // FAST-LIO forward jump (e.g. inside a self-similar shelf aisle) is vetoed
+  // here so the chassis holds and the trusted wheel-anchored LOCAL_RECOVERY
+  // re-derives the pose, instead of publishing a pose hundreds of millimetres
+  // away from the static map.
+  double continuous_wheel_position_gate_ = 0.20;
+  // A long shelf face parallel to the direction of travel makes point-to-point
+  // 2D ICP translation along that face (the longitudinal/aisle direction)
+  // almost unconstrained: the scan slides along the self-similar edge without
+  // raising the residual, so ICP (and FAST-LIO) alias by 0.2-0.9 m.  When the
+  // aligned scan cloud is elongated by at least this anisotropy ratio, the
+  // longitudinal component of the ICP translation is replaced by the wheel-
+  // propagated prediction while the well-constrained perpendicular and yaw
+  // components are kept from ICP.
+  double continuous_degeneracy_min_anisotropy_ = 2.0;
+  // Least-squares localizability gate: when the point-to-plane normal-equation
+  // Hessian of the planar pose is this ill-conditioned (lam_max/lam_min), the
+  // weakest eigenvector is treated as the unobservable direction and the wheel
+  // prediction supplies that component (translation and, if yaw-weighted, yaw).
+  // Unlike the point-spread anisotropy this detects two parallel shelf faces
+  // bounding the short axis while the along-aisle direction stays free.
+  double continuous_degeneracy_min_condition_ = 6.0;
   double trusted_recovery_anchor_timeout_sec_ = 30.0;
   double local_recovery_timeout_sec_ = 12.0;
   bool local_recovery_active_ = false;
@@ -352,8 +375,35 @@ private:
   double pure_rotation_anchor_lio_wheel_divergence_ = 0.0;
   bool pure_rotation_anchor_lio_wheel_divergence_valid_ = false;
   bool pure_rotation_weak_quality_hold_active_ = false;
+  // When true, the pure-rotation window holds the full map->odom pose (translation
+  // AND yaw) at the wheel-propagated prediction instead of keeping the ICP yaw.
+  // The self-similar shelf aisle leaves the coupled (yaw, along-aisle) mode
+  // weakly observable, so the ICP yaw can lag the turn by several degrees per
+  // in-place rotation and latch a growing map->base heading offset.
+  bool pure_rotation_freeze_full_pose_ = true;
   rclcpp::Time pure_rotation_weak_quality_hold_start_time_{
       0, 0, RCL_ROS_TIME};
+
+  // Absolute wheel dead-reckoning anchor for the self-similar aisle.  A
+  // corridor bounded by two parallel, near-identical shelf faces leaves the
+  // along-aisle translation almost unobservable, so continuous ICP (and the
+  // odom seed it refines) can slide 0.2-0.9 m while the wheels track the true
+  // motion.  The healthy-path wheel innovation gate is *relative* to the
+  // previous accepted pose, so it cannot see that the slide has accumulated
+  // frame by frame.  Keep an absolute anchor that is refreshed only on
+  // well-conditioned frames; while degenerate, replace the ICP translation
+  // along the wheel-travel axis with the anchor's wheel dead-reckoned
+  // prediction, removing the cumulative along-aisle bias.
+  bool wheel_dr_anchor_valid_ = false;
+  double wheel_dr_anchor_map_x_ = 0.0;
+  double wheel_dr_anchor_map_y_ = 0.0;
+  double wheel_dr_anchor_map_yaw_ = 0.0;
+  double wheel_dr_anchor_wheel_x_ = 0.0;
+  double wheel_dr_anchor_wheel_y_ = 0.0;
+  double wheel_dr_anchor_wheel_yaw_ = 0.0;
+  bool wheel_dr_travel_dir_valid_ = false;
+  double wheel_dr_travel_dir_x_ = 0.0;
+  double wheel_dr_travel_dir_y_ = 0.0;
 
   // Unmapped structure dilutes inlier_ratio while residuals stay tight.  This
   // channel accepts such frames and does not require rotation, so it also
@@ -400,6 +450,17 @@ private:
   static constexpr int kMaxConsecutiveRejects = 1;
 
   // LIO yaw jump detection parameters
+  //
+  // ``lio_yaw_jump_detection_enabled_`` gates the raw-LIO-yaw-vs-wheel-yaw
+  // jump trigger.  It is required when ``odom->base_link`` is owned by the
+  // estimator (a raw LIO yaw flip would then corrupt the published pose).  When
+  // the launch chain makes the chassis wheel odometry authoritative for
+  // ``odom->base_link`` (odom_source=wheel) and the body cloud is robot
+  // relative, the estimator's world yaw is irrelevant to map->base, so this
+  // trigger is disabled to stop a harmless LIO yaw glitch from parking
+  // localization in the mirrored dual-ICP recovery path.  The rejection-driven
+  // recovery below still sets the same flag, so map-level recovery is retained.
+  bool lio_yaw_jump_detection_enabled_ = true;
   double lio_jump_divergence_thresh_ = 0.5;  // rad (~29°), divergence change threshold
   double lio_jump_icp_score_factor_ = 0.1;   // score < thresh * factor
   double lio_jump_detection_timeout_ = 10.0;  // seconds

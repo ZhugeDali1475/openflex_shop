@@ -1,0 +1,547 @@
+{
+  "scope": "v9_known_map_viewpoint_navigation_MuJoCo_NOT_PHYSICAL",
+  "physical_verification": false,
+  "object_detection_or_grasp": false,
+  "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+  "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+  "viewpoint_count": 12,
+  "ready": true,
+  "mode_nav2": {
+    "accepted": true,
+    "current_mode": 1,
+    "epoch": 1,
+    "message": "accepted"
+  },
+  "mode_hold": {
+    "accepted": true,
+    "current_mode": 0,
+    "epoch": 2,
+    "message": "accepted"
+  },
+  "results": [
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_00",
+      "goal_map": [
+        -2.2525000000000004,
+        0.77,
+        0.0
+      ],
+      "map_pose_start": [
+        0.00015455476408661852,
+        3.5992495183519697,
+        -1.5701836432489509
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 1.9417,
+      "arrival_yaw_error_rad": 2.2187,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -1.5588826645555078,
+        2.583613119899591,
+        -2.218720120453364
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_01",
+      "goal_map": [
+        -2.2525000000000004,
+        1.07,
+        0.0
+      ],
+      "map_pose_start": [
+        -1.5564020704285866,
+        2.599768505614219,
+        -2.215800125976299
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 1.6688,
+      "arrival_yaw_error_rad": 2.2188,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -1.549975339095086,
+        2.583695709741034,
+        -2.2188015096162395
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_02",
+      "goal_map": [
+        -2.2525000000000004,
+        1.3699999999999999,
+        0.0
+      ],
+      "map_pose_start": [
+        -1.538814435414691,
+        2.5831952471680673,
+        -2.224477408572728
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 1.4254,
+      "arrival_yaw_error_rad": 2.22,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 0.4,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -1.5512770375721616,
+        2.61096538735486,
+        -2.2200054129427897
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_03",
+      "goal_map": [
+        -2.2525000000000004,
+        1.67,
+        0.0
+      ],
+      "map_pose_start": [
+        -1.5601145706464201,
+        2.5559440216191276,
+        -2.2084994963488644
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 1.1776,
+      "arrival_yaw_error_rad": 2.2329,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -1.517769907112566,
+        2.5903198448292457,
+        -2.2328798528872555
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_04",
+      "goal_map": [
+        -2.2525000000000004,
+        1.97,
+        0.0
+      ],
+      "map_pose_start": [
+        -1.5467756855258337,
+        2.5986087793831025,
+        -2.229798410722077
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 0.9439,
+      "arrival_yaw_error_rad": 2.2247,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -1.5497612433133099,
+        2.600117966472886,
+        -2.224656306837067
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_05",
+      "goal_map": [
+        -2.2525000000000004,
+        2.27,
+        0.0
+      ],
+      "map_pose_start": [
+        -1.5570750414167867,
+        2.5881600262906006,
+        -2.2212825902260307
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 0.7717,
+      "arrival_yaw_error_rad": 2.2178,
+      "max_nav_linear_mps": 0.2091,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.2091,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -1.5500896995632918,
+        2.5896491331375278,
+        -2.2178181134659556
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_00",
+      "goal_map": [
+        -0.05249999999999999,
+        0.77,
+        0.0
+      ],
+      "map_pose_start": [
+        -1.5467754599375378,
+        2.588537459646675,
+        -2.223216996916684
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 2.3605,
+      "arrival_yaw_error_rad": 2.2152,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -1.5548450936520972,
+        2.5907106848345034,
+        -2.2152356651993546
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_01",
+      "goal_map": [
+        -0.05249999999999999,
+        1.07,
+        0.0
+      ],
+      "map_pose_start": [
+        -1.5514474471735402,
+        2.5881536133175356,
+        -2.2207659289831194
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 2.1371,
+      "arrival_yaw_error_rad": 2.2182,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -1.5485906157079077,
+        2.596086163889035,
+        -2.2182040293323255
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_02",
+      "goal_map": [
+        -0.05249999999999999,
+        1.3699999999999999,
+        0.0
+      ],
+      "map_pose_start": [
+        -1.5506481703222188,
+        2.576773184267875,
+        -2.2154613414280644
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 1.9247,
+      "arrival_yaw_error_rad": 2.2189,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -1.5469673039900185,
+        2.5828247367266557,
+        -2.218892995410052
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_03",
+      "goal_map": [
+        -0.05249999999999999,
+        1.67,
+        0.0
+      ],
+      "map_pose_start": [
+        -1.5497908949295631,
+        2.5890286744270585,
+        -2.2221903662270517
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 1.745,
+      "arrival_yaw_error_rad": 2.232,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -1.5402505032771274,
+        2.581957373400966,
+        -2.232024283538546
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_04",
+      "goal_map": [
+        -0.05249999999999999,
+        1.97,
+        0.0
+      ],
+      "map_pose_start": [
+        -1.558902226229501,
+        2.598089458127829,
+        -2.220300002127674
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 1.6217,
+      "arrival_yaw_error_rad": 2.2202,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -1.547375332299105,
+        2.598627802592468,
+        -2.2202064226644582
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_05",
+      "goal_map": [
+        -0.05249999999999999,
+        2.27,
+        0.0
+      ],
+      "map_pose_start": [
+        -1.5448713175334916,
+        2.575175064638382,
+        -2.2162937263782267
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 1.5351,
+      "arrival_yaw_error_rad": 2.2215,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -1.552970873994791,
+        2.5942698967230573,
+        -2.2214761286988405
+      ]
+    }
+  ],
+  "success_count": 0,
+  "attempt_count": 12,
+  "stopped_on_failure": false,
+  "topology_annex": {
+    "note": "'centre_lane_connected_to_start' means a centre-point path exists on the 0.45 m inscribed-inflated mask; it is NOT a claim that the robot can execute it.",
+    "inscribed_radius_m": 0.45,
+    "inflation_radius_m": 0.5,
+    "start_map_xy": [
+      0,
+      3.6
+    ],
+    "start_centre_lane_region": 1,
+    "region_count": 12,
+    "pinch_over_shelf_group_1": {
+      "shelf_top_y_m": 2.12,
+      "delivery_table_bottom_y_m": 3.22,
+      "free_gap_m": 1.1,
+      "robot_body_half_y_m": 0.45,
+      "min_body_clearance_each_side_m": 0.1,
+      "centre_lane_y_m": [
+        2.57,
+        2.77
+      ],
+      "centre_lane_width_m": 0.2,
+      "robot_diagonal_m": 1.287,
+      "turn_in_place_feasible": false,
+      "comment": "Path exists through the pinch as a 0.20 m centre lane, but the 0.92x0.90 m robot has only ~0.10 m body clearance per side and no room to rotate; entering the left pocket heading -x it must end facing +x (180 deg), which the pocket cannot host."
+    },
+    "stands": [
+      {
+        "viewpoint_id": "shelf_view_shelf_group_1_00",
+        "goal_map": [
+          -2.2525000000000004,
+          0.77,
+          0.0
+        ],
+        "centre_lane_connected_to_start": true,
+        "run_status": "TIMEOUT",
+        "goal_status": 0,
+        "max_selected_linear_mps": 0.25,
+        "arrival_error_m": 1.9417
+      },
+      {
+        "viewpoint_id": "shelf_view_shelf_group_1_01",
+        "goal_map": [
+          -2.2525000000000004,
+          1.07,
+          0.0
+        ],
+        "centre_lane_connected_to_start": true,
+        "run_status": "TIMEOUT",
+        "goal_status": 0,
+        "max_selected_linear_mps": 0.25,
+        "arrival_error_m": 1.6688
+      },
+      {
+        "viewpoint_id": "shelf_view_shelf_group_1_02",
+        "goal_map": [
+          -2.2525000000000004,
+          1.3699999999999999,
+          0.0
+        ],
+        "centre_lane_connected_to_start": true,
+        "run_status": "TIMEOUT",
+        "goal_status": 0,
+        "max_selected_linear_mps": 0.25,
+        "arrival_error_m": 1.4254
+      },
+      {
+        "viewpoint_id": "shelf_view_shelf_group_1_03",
+        "goal_map": [
+          -2.2525000000000004,
+          1.67,
+          0.0
+        ],
+        "centre_lane_connected_to_start": true,
+        "run_status": "TIMEOUT",
+        "goal_status": 0,
+        "max_selected_linear_mps": 0.25,
+        "arrival_error_m": 1.1776
+      },
+      {
+        "viewpoint_id": "shelf_view_shelf_group_1_04",
+        "goal_map": [
+          -2.2525000000000004,
+          1.97,
+          0.0
+        ],
+        "centre_lane_connected_to_start": true,
+        "run_status": "TIMEOUT",
+        "goal_status": 0,
+        "max_selected_linear_mps": 0.25,
+        "arrival_error_m": 0.9439
+      },
+      {
+        "viewpoint_id": "shelf_view_shelf_group_1_05",
+        "goal_map": [
+          -2.2525000000000004,
+          2.27,
+          0.0
+        ],
+        "centre_lane_connected_to_start": true,
+        "run_status": "TIMEOUT",
+        "goal_status": 0,
+        "max_selected_linear_mps": 0.2091,
+        "arrival_error_m": 0.7717
+      },
+      {
+        "viewpoint_id": "shelf_view_thesis_shelf_00",
+        "goal_map": [
+          -0.05249999999999999,
+          0.77,
+          0.0
+        ],
+        "centre_lane_connected_to_start": true,
+        "run_status": "TIMEOUT",
+        "goal_status": 0,
+        "max_selected_linear_mps": 0.0,
+        "arrival_error_m": 2.3605
+      },
+      {
+        "viewpoint_id": "shelf_view_thesis_shelf_01",
+        "goal_map": [
+          -0.05249999999999999,
+          1.07,
+          0.0
+        ],
+        "centre_lane_connected_to_start": true,
+        "run_status": "TIMEOUT",
+        "goal_status": 0,
+        "max_selected_linear_mps": 0.0,
+        "arrival_error_m": 2.1371
+      },
+      {
+        "viewpoint_id": "shelf_view_thesis_shelf_02",
+        "goal_map": [
+          -0.05249999999999999,
+          1.3699999999999999,
+          0.0
+        ],
+        "centre_lane_connected_to_start": true,
+        "run_status": "TIMEOUT",
+        "goal_status": 0,
+        "max_selected_linear_mps": 0.0,
+        "arrival_error_m": 1.9247
+      },
+      {
+        "viewpoint_id": "shelf_view_thesis_shelf_03",
+        "goal_map": [
+          -0.05249999999999999,
+          1.67,
+          0.0
+        ],
+        "centre_lane_connected_to_start": true,
+        "run_status": "TIMEOUT",
+        "goal_status": 0,
+        "max_selected_linear_mps": 0.0,
+        "arrival_error_m": 1.745
+      },
+      {
+        "viewpoint_id": "shelf_view_thesis_shelf_04",
+        "goal_map": [
+          -0.05249999999999999,
+          1.97,
+          0.0
+        ],
+        "centre_lane_connected_to_start": true,
+        "run_status": "TIMEOUT",
+        "goal_status": 0,
+        "max_selected_linear_mps": 0.0,
+        "arrival_error_m": 1.6217
+      },
+      {
+        "viewpoint_id": "shelf_view_thesis_shelf_05",
+        "goal_map": [
+          -0.05249999999999999,
+          2.27,
+          0.0
+        ],
+        "centre_lane_connected_to_start": true,
+        "run_status": "TIMEOUT",
+        "goal_status": 0,
+        "max_selected_linear_mps": 0.0,
+        "arrival_error_m": 1.5351
+      }
+    ]
+  },
+  "conclusion": "All 12 stands pass the static footprint gate and all 12 are centre-lane connected on the frozen map, so the planner produced paths. Execution still failed: after a transient 'Starting point in lethal space' at first plan (self-healed by a costmap clear), the robot drove to (-1.56, 2.60) and every goal timed out with 'Failed to make progress'. That point is the pinch over shelf_group_1: the only access to the shelf_group_1 left pocket is a ~1.10 m vertical gap between the shelf top (y=2.12) and the delivery table (y=3.22), i.e. a ~0.20 m centre lane with ~0.10 m body clearance per side and no room to rotate 180 deg. The 6 thesis_shelf stands sit in the wide central aisle and are straightforwardly executable. This is a scene/route-execution limit of the fixed v9 fixture with the 0.92x0.90 m robot, not a map defect, and must not be 'fixed' by lowering inflation."
+}

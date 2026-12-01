@@ -1,0 +1,196 @@
+{
+  "scope": "v9_known_map_viewpoint_navigation_MuJoCo_NOT_PHYSICAL",
+  "physical_verification": false,
+  "object_detection_or_grasp": false,
+  "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+  "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+  "viewpoint_count": 6,
+  "ready": true,
+  "mode_nav2": {
+    "accepted": true,
+    "current_mode": 1,
+    "epoch": 1,
+    "message": "accepted"
+  },
+  "mode_hold": {
+    "accepted": true,
+    "current_mode": 0,
+    "epoch": 2,
+    "message": "accepted"
+  },
+  "results": [
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_00",
+      "goal_map": [
+        -0.05249999999999999,
+        0.77,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.0020423688042611092,
+        3.601381025895084,
+        -1.5688950745737678
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 0.0439,
+      "arrival_yaw_error_rad": 0.7692,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -0.04571039703827262,
+        0.7266214730911038,
+        0.7691893295567811
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_01",
+      "goal_map": [
+        -0.05249999999999999,
+        1.07,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.03356647516519712,
+        0.7579158526825056,
+        0.6244707885254144
+      ],
+      "status": "SUCCEEDED",
+      "goal_status": 4,
+      "arrival_error_m": 0.0089,
+      "arrival_yaw_error_rad": 0.0678,
+      "max_nav_linear_mps": 0.1273,
+      "max_nav_angular_rps": 0.4,
+      "max_selected_linear_mps": 0.1273,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": 8.2,
+      "message": "",
+      "map_pose_after": [
+        -0.05815616392446077,
+        1.0631133895616127,
+        0.06779623397026081
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_02",
+      "goal_map": [
+        -0.05249999999999999,
+        1.3699999999999999,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.05427113600162581,
+        1.0624890847091444,
+        0.058747236909795615
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 0.0687,
+      "arrival_yaw_error_rad": 0.0915,
+      "max_nav_linear_mps": 0.0226,
+      "max_nav_angular_rps": 0.3333,
+      "max_selected_linear_mps": 0.0226,
+      "max_selected_angular_rps": 0.3333,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -0.06303694705797963,
+        1.302147280857449,
+        0.09151182224212878
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_03",
+      "goal_map": [
+        -0.05249999999999999,
+        1.67,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.07211353819809324,
+        1.254533743689652,
+        0.09456205816603666
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 0.4036,
+      "arrival_yaw_error_rad": 0.0862,
+      "max_nav_linear_mps": 0.0864,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.0864,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -0.07699700185173752,
+        1.267136441826767,
+        0.08622723899535116
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_04",
+      "goal_map": [
+        -0.05249999999999999,
+        1.97,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.06434038104756079,
+        1.2765097246866781,
+        0.08723598532283336
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 0.7107,
+      "arrival_yaw_error_rad": 0.0833,
+      "max_nav_linear_mps": 0.0864,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.0864,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -0.07337435751920868,
+        1.2596157430008352,
+        0.08331126510986442
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_05",
+      "goal_map": [
+        -0.05249999999999999,
+        2.27,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.07488600404018414,
+        1.2573805238161948,
+        0.08306668057533753
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 1.0009,
+      "arrival_yaw_error_rad": 0.0882,
+      "max_nav_linear_mps": 0.0864,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.0864,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -0.06935278565982117,
+        1.2692409083089902,
+        0.0882472550939251
+      ]
+    }
+  ],
+  "success_count": 1,
+  "attempt_count": 6,
+  "stopped_on_failure": false,
+  "hardening_pass": "degeneracy fusion (principalAxis) + healthy-path correction reference = trusted wheel prediction + skip dual-ICP when already seeded from trusted wheel pose",
+  "result_summary": "1/6 SUCCEEDED (goal 01); localization stable (no divergence, 0 continuous_icp_translation_correction_exceeded, 0 dual_icp_wheel_gate_reject, no LOST); 'Degenerate aisle' fired 18x but its principal axis was x and along~0 (near-inert in this scene); residual failure is the Nav2 DWB controller stalling in the inflated corridor ('Failed to make progress')."
+}

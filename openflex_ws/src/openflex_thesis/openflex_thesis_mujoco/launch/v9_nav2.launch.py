@@ -89,6 +89,10 @@ def generate_launch_description():
             "publish_ground_truth_odom_tf": "false",
             "start_lio_odom_tf_bridge": "true",
             "align_lio_odom_to_wheel": "true",
+            # Wheel odometry owns the continuous odom->base_link frame; ICP
+            # owns map->odom.  FAST-LIO's world odometry is kept only as the
+            # robot-relative body cloud source and the yaw-jump diagnostic.
+            "lio_odom_source": "wheel",
         }.items(),
     )
 

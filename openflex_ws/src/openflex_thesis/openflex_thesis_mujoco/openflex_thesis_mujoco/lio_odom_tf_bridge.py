@@ -27,6 +27,15 @@ class LioOdomTfBridge(Node):
         self.odom_frame = str(self.get_parameter("odom_frame").value)
         self.base_frame = str(self.get_parameter("base_frame").value)
         self.align_to_wheel_odom = bool(self.get_parameter("align_to_wheel_odom").value)
+        # Which source owns the continuous odom->base_link frame.  "lio" keeps
+        # the estimator odometry (wheel-anchored).  "wheel" makes the accurate
+        # chassis wheel odometry authoritative for the local frame; FAST-LIO
+        # still supplies /fastlio2/body_cloud (published in base_link, i.e.
+        # robot-relative) and the global correction comes from ICP's map->odom.
+        # This removes the estimator's weakly-observable forward drift from
+        # Nav2's odom frame entirely.
+        self.declare_parameter("odom_source", "lio")
+        self.odom_source = str(self.get_parameter("odom_source").value)
         self.broadcaster = TransformBroadcaster(self)
         self.subscription = self.create_subscription(
             Odometry, str(self.get_parameter("odom_topic").value), self.on_odom, 20)
@@ -56,6 +65,23 @@ class LioOdomTfBridge(Node):
             float(msg.pose.pose.position.y),
             self._yaw(msg.pose.pose.orientation),
         )
+        if self.odom_source == "wheel":
+            self._broadcast(self.latest_wheel_pose, msg.header)
+
+    def _broadcast(self, pose, header):
+        x, y, yaw = pose
+        tf = TransformStamped()
+        tf.header = header
+        tf.header.frame_id = self.odom_frame
+        tf.child_frame_id = self.base_frame
+        tf.transform.translation.x = x
+        tf.transform.translation.y = y
+        # The simulated navigation base is planar. Raw estimator z/roll/pitch
+        # initialization belongs to estimator state, not the Nav2 footprint.
+        tf.transform.translation.z = 0.0
+        tf.transform.rotation.z = math.sin(yaw / 2.0)
+        tf.transform.rotation.w = math.cos(yaw / 2.0)
+        self.broadcaster.sendTransform(tf)
 
     def _aligned_pose(self, msg):
         lio_pose = (
@@ -99,22 +125,15 @@ class LioOdomTfBridge(Node):
             self.get_logger().warning(
                 f"rejecting odometry child {msg.child_frame_id!r}; expected {self.base_frame!r}")
             return
+        if self.odom_source == "wheel":
+            # odom->base_link is owned by the wheel odometry callback; the
+            # estimator only contributes the robot-relative body cloud (and,
+            # optionally, the yaw-jump diagnostic consumed by ICP).
+            return
         pose = self._aligned_pose(msg)
         if pose is None:
             return
-        x, y, yaw = pose
-        tf = TransformStamped()
-        tf.header = msg.header
-        tf.header.frame_id = self.odom_frame
-        tf.child_frame_id = self.base_frame
-        tf.transform.translation.x = x
-        tf.transform.translation.y = y
-        # The simulated navigation base is planar. Raw LIO z/roll/pitch
-        # initialization belongs to estimator state, not the Nav2 footprint.
-        tf.transform.translation.z = 0.0
-        tf.transform.rotation.z = math.sin(yaw / 2.0)
-        tf.transform.rotation.w = math.cos(yaw / 2.0)
-        self.broadcaster.sendTransform(tf)
+        self._broadcast(pose, msg.header)
 
 
 def main():

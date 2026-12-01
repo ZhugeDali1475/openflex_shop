@@ -11,8 +11,10 @@ using icp::recovery_guard::GateResult;
 using icp::recovery_guard::PlanarPose;
 using icp::recovery_guard::StabilityWindow;
 using icp::recovery_guard::acceptCandidateSample;
+using icp::recovery_guard::analyzePoseLocalizability;
 using icp::recovery_guard::evaluateCandidate;
 using icp::recovery_guard::normalizeAngle;
+using icp::recovery_guard::principalAxis;
 using icp::recovery_guard::propagateFromWheel;
 using icp::recovery_guard::recordFailureSample;
 
@@ -164,6 +166,109 @@ TEST(RecoveryGuard, FirstFineFrameMayRefineCoarseCandidate) {
 TEST(RecoveryGuard, FirstFineFrameStillRequiresIndependentSafetyGates) {
   EXPECT_FALSE(acceptCandidateSample(true, 0, false, true, true));
   EXPECT_FALSE(acceptCandidateSample(true, 0, true, true, false));
+}
+
+TEST(RecoveryGuard, RejectsCandidateThatFollowedLioForwardJumpWhileHealthy) {
+  // v9 thesis run 2026-12-01: FAST-LIO jumped ~0.87 m forward while the robot
+  // drove the centre aisle (wheel odom stayed at y=2.118).  The continuous ICP
+  // initial guess followed LIO, so the published pose was y=1.24.  This is the
+  // healthy-path wheel innovation gate that must veto that translate.
+  const PlanarPose trusted_map{-0.01, 2.118, -90.7 * M_PI / 180.0};
+  const PlanarPose trusted_wheel{-0.02, 2.120, -90.7 * M_PI / 180.0};
+  const PlanarPose current_wheel{-0.02, 2.118, -90.7 * M_PI / 180.0};
+  const PlanarPose drifted_candidate{-0.01, 1.245, -89.6 * M_PI / 180.0};
+
+  const GateResult result = evaluateCandidate(
+    trusted_map, trusted_wheel, current_wheel, drifted_candidate, 0.20, 0.30);
+
+  EXPECT_FALSE(result.accepted);
+  EXPECT_GT(result.position_error, 0.80);
+}
+
+TEST(RecoveryGuard, AcceptsWheelConsistentPoseWhileTranslating) {
+  // The same gate must not fire during normal driving: the wheel-propagated
+  // prediction already contains the real motion.
+  const PlanarPose trusted_map{-0.01, 2.36, -M_PI_2};
+  const PlanarPose trusted_wheel{-0.02, 2.36, -M_PI_2};
+  const PlanarPose current_wheel{-0.02, 2.11, -M_PI_2};
+  const PlanarPose icp_candidate{-0.03, 2.12, -M_PI_2 - 0.03};
+
+  const GateResult result = evaluateCandidate(
+    trusted_map, trusted_wheel, current_wheel, icp_candidate, 0.20, 0.30);
+
+  EXPECT_TRUE(result.accepted);
+  EXPECT_LT(result.position_error, 0.05);
+}
+
+TEST(RecoveryGuard, PrincipalAxisFindsLongitudinalDirectionOfLineCloud) {
+  // A shelf face parallel to the aisle: wide spread along x, thin across y.
+  const auto axis = principalAxis(100.0, 0.0, 1.0);
+  EXPECT_NEAR(std::abs(axis.dir_x), 1.0, 1e-6);
+  EXPECT_NEAR(axis.dir_y, 0.0, 1e-6);
+  EXPECT_GT(axis.anisotropy, 50.0);
+}
+
+TEST(RecoveryGuard, PrincipalAxisFollowsDiagonalAisle) {
+  const auto axis = principalAxis(50.5, 49.5, 50.5);
+  EXPECT_NEAR(std::abs(axis.dir_x), std::sqrt(0.5), 1e-6);
+  EXPECT_NEAR(std::abs(axis.dir_y), std::sqrt(0.5), 1e-6);
+  EXPECT_GT(axis.anisotropy, 50.0);
+}
+
+TEST(RecoveryGuard, PrincipalAxisReportsIsotropicCloudAsWellConstrained) {
+  const auto axis = principalAxis(10.0, 0.0, 10.0);
+  EXPECT_NEAR(axis.anisotropy, 1.0, 1e-6);
+  EXPECT_NEAR(std::hypot(axis.dir_x, axis.dir_y), 1.0, 1e-6);
+}
+
+TEST(RecoveryGuard, PrincipalAxisTreatsCollinearCloudAsFullyDegenerate) {
+  const auto axis = principalAxis(0.0, 0.0, 25.0);
+  EXPECT_NEAR(axis.dir_x, 0.0, 1e-6);
+  EXPECT_NEAR(std::abs(axis.dir_y), 1.0, 1e-6);
+  EXPECT_FALSE(std::isfinite(axis.anisotropy));
+}
+
+TEST(RecoveryGuard, LocalizabilitySeesAlongFaceTranslationOfSingleWall) {
+  // A single shelf face with horizontal normal x: every point-to-plane
+  // constraint pins x, none pins y, so along-face translation is unobservable.
+  // H = [[N,0,0],[0,0,0],[0,0,sum(p_y^2)]] from n=(1,0).
+  const auto loc = analyzePoseLocalizability(
+      100.0, 0.0, 0.0, 0.0, 0.0, 100.0);
+  EXPECT_TRUE(loc.valid);
+  EXPECT_NEAR(std::abs(loc.dir_y), 1.0, 1e-6);
+  EXPECT_NEAR(loc.dir_x, 0.0, 1e-6);
+  EXPECT_NEAR(loc.dir_yaw, 0.0, 1e-6);
+  EXPECT_FALSE(std::isfinite(loc.condition));
+}
+
+TEST(RecoveryGuard, LocalizabilityReportsIsotropicCloudAsWellConstrained) {
+  const auto loc = analyzePoseLocalizability(
+      10.0, 0.0, 0.0, 10.0, 0.0, 10.0);
+  EXPECT_TRUE(loc.valid);
+  EXPECT_NEAR(loc.lambda_min, 10.0, 1e-9);
+  EXPECT_NEAR(loc.lambda_max, 10.0, 1e-9);
+  EXPECT_NEAR(loc.condition, 1.0, 1e-9);
+}
+
+TEST(RecoveryGuard, LocalizabilityDetectsYawDegeneracyForShortFace) {
+  // Well-observed translation but an unconstrained rotation.
+  const auto loc = analyzePoseLocalizability(
+      100.0, 0.0, 0.0, 100.0, 0.0, 0.0);
+  EXPECT_TRUE(loc.valid);
+  EXPECT_NEAR(std::abs(loc.dir_yaw), 1.0, 1e-6);
+  EXPECT_FALSE(std::isfinite(loc.condition));
+}
+
+TEST(RecoveryGuard, LocalizabilityMixesCoupledTranslationAndYaw) {
+  // Weak subspace spans (y, yaw) equally: the eigenvector must combine them so
+  // a coupled slide-and-turn degeneracy is corrected along one direction.
+  const auto loc = analyzePoseLocalizability(
+      10.0, 0.0, 0.0, 0.5, 0.5, 0.5);
+  EXPECT_TRUE(loc.valid);
+  EXPECT_NEAR(loc.dir_x, 0.0, 1e-6);
+  EXPECT_NEAR(std::abs(loc.dir_y), std::sqrt(0.5), 1e-6);
+  EXPECT_NEAR(std::abs(loc.dir_yaw), std::sqrt(0.5), 1e-6);
+  EXPECT_GT(loc.condition, 1e6);
 }
 
 }  // namespace

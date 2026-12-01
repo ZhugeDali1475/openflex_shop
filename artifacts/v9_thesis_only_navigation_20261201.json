@@ -1,0 +1,269 @@
+{
+  "scope": "v9_known_map_viewpoint_navigation_MuJoCo_NOT_PHYSICAL",
+  "physical_verification": false,
+  "object_detection_or_grasp": false,
+  "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+  "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+  "viewpoint_count": 6,
+  "ready": true,
+  "mode_nav2": {
+    "accepted": true,
+    "current_mode": 1,
+    "epoch": 1,
+    "message": "accepted"
+  },
+  "mode_hold": {
+    "accepted": true,
+    "current_mode": 0,
+    "epoch": 2,
+    "message": "accepted"
+  },
+  "results": [
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_00",
+      "goal_map": [
+        -0.05249999999999999,
+        0.77,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.0005271151317298825,
+        3.6020100618433237,
+        -1.5698147343194038
+      ],
+      "status": "ABORTED",
+      "goal_status": 6,
+      "arrival_error_m": 99.68,
+      "arrival_yaw_error_rad": 1.5328,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 0.1867,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.1867,
+      "duration_sec": 12.956,
+      "message": "",
+      "map_pose_after": [
+        6.495350888737832,
+        -98.69472446868242,
+        1.532751453233934
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_01",
+      "goal_map": [
+        -0.05249999999999999,
+        1.07,
+        0.0
+      ],
+      "map_pose_start": [
+        15.081314626271496,
+        -192.57085392792297,
+        1.5640234599629204
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_02",
+      "goal_map": [
+        -0.05249999999999999,
+        1.3699999999999999,
+        0.0
+      ],
+      "map_pose_start": [
+        15.081314626271496,
+        -192.57085392792297,
+        1.5640234599629204
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_03",
+      "goal_map": [
+        -0.05249999999999999,
+        1.67,
+        0.0
+      ],
+      "map_pose_start": [
+        15.081314626271496,
+        -192.57085392792297,
+        1.5640234599629204
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_04",
+      "goal_map": [
+        -0.05249999999999999,
+        1.97,
+        0.0
+      ],
+      "map_pose_start": [
+        15.081314626271496,
+        -192.57085392792297,
+        1.5640234599629204
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_05",
+      "goal_map": [
+        -0.05249999999999999,
+        2.27,
+        0.0
+      ],
+      "map_pose_start": [
+        15.081314626271496,
+        -192.57085392792297,
+        1.5640234599629204
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    }
+  ],
+  "success_count": 0,
+  "attempt_count": 6,
+  "stopped_on_failure": false,
+  "divergence_annex": {
+    "summary": "Goal 00 (thesis_shelf_00 at (-0.052,0.77)) failed by LOCALIZATION divergence, not route geometry. ICP tracked cleanly while the robot drove the centre aisle (map y 3.60->2.11), then false-locked 0.87 m ahead to y=1.24 (score 0.0009->0.0520) exactly where the robot reaches the shelf-front band (shelves occupy y in [0.22,2.12]). Wheel odom at that instant read y=2.118, i.e. ~0.87 m behind the accepted ICP pose. LIO yaw-jump detection, dual-ICP and the wheel-yaw gate then all rejected candidates and localization went DEGRADED (TF map->base_link later blew up to (6.5,-98.69)); Nav2 reported 'Robot is out of bounds of the costmap' and 'Starting point in lethal space'. The remaining 5 thesis goals were rejected because the stack was no longer healthy.",
+    "icp_pose_track": [
+      {
+        "t": 1796091571.1866064,
+        "x": -0.0,
+        "y": 3.6,
+        "yaw_deg": -90.0,
+        "score": 0.0004
+      },
+      {
+        "t": 1796091572.1867285,
+        "x": -0.0,
+        "y": 3.6,
+        "yaw_deg": -90.0,
+        "score": 0.0004
+      },
+      {
+        "t": 1796091573.1795783,
+        "x": -0.0,
+        "y": 3.6,
+        "yaw_deg": -90.0,
+        "score": 0.0004
+      },
+      {
+        "t": 1796091574.1814811,
+        "x": -0.0,
+        "y": 3.6,
+        "yaw_deg": -90.0,
+        "score": 0.0004
+      },
+      {
+        "t": 1796091575.1873505,
+        "x": -0.0,
+        "y": 3.6,
+        "yaw_deg": -89.8,
+        "score": 0.0007
+      },
+      {
+        "t": 1796091576.1912577,
+        "x": -0.01,
+        "y": 3.36,
+        "yaw_deg": -88.1,
+        "score": 0.0012
+      },
+      {
+        "t": 1796091577.1922762,
+        "x": 0.03,
+        "y": 3.0,
+        "yaw_deg": -91.4,
+        "score": 0.0009
+      },
+      {
+        "t": 1796091578.1931548,
+        "x": 0.01,
+        "y": 2.59,
+        "yaw_deg": -95.3,
+        "score": 0.001
+      },
+      {
+        "t": 1796091579.1905239,
+        "x": 0.0,
+        "y": 2.11,
+        "yaw_deg": -90.7,
+        "score": 0.0009
+      },
+      {
+        "t": 1796091580.1966608,
+        "x": -0.01,
+        "y": 1.24,
+        "yaw_deg": -89.6,
+        "score": 0.052
+      },
+      {
+        "t": 1796091581.1900046,
+        "x": -0.01,
+        "y": 1.24,
+        "yaw_deg": -87.4,
+        "score": 0.0185
+      }
+    ],
+    "events": [
+      "[1796091554.148745823] [icp_registration]: Localization NOT READY",
+      "[1796091580.195769369] [icp_registration]: Continuous ICP left the explicit manual prior",
+      "[1796091581.189943245] [icp_registration]: Pure-rotation wheel anchor",
+      "[1796091582.163788807] [icp_registration]: LIO yaw jump DETECTED",
+      "[1796091582.206189185] [icp_registration]: Dual-ICP: both candidates violate",
+      "[1796091582.206243102] [icp_registration]: Localization NOT READY",
+      "[1796091583.163809386] [icp_registration]: LIO yaw jump DETECTED",
+      "[1796091583.169202295] [icp_registration]: Dual-ICP: both candidates violate",
+      "[1796091584.171380642] [icp_registration]: Dual-ICP: both candidates violate",
+      "[1796091584.171464331] [icp_registration]: Localization DEGRADED",
+      "[1796091585.170912728] [icp_registration]: Dual-ICP: both candidates violate",
+      "[1796091586.173157869] [icp_registration]: Dual-ICP: both candidates violate",
+      "[1796091587.163894001] [icp_registration]: LIO yaw jump DETECTED",
+      "[1796091587.170991947] [icp_registration]: Dual-ICP: both candidates violate",
+      "[1796091588.168525165] [icp_registration]: Dual-ICP: both candidates violate"
+    ],
+    "note": "Poses below are [t, x, y, yaw_deg, score] from the ICP accept log."
+  }
+}

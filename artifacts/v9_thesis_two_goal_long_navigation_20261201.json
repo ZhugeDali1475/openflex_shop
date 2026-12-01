@@ -1,0 +1,83 @@
+{
+  "scope": "v9_known_map_viewpoint_navigation_MuJoCo_NOT_PHYSICAL",
+  "physical_verification": false,
+  "object_detection_or_grasp": false,
+  "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+  "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+  "viewpoint_count": 2,
+  "ready": true,
+  "mode_nav2": {
+    "accepted": true,
+    "current_mode": 1,
+    "epoch": 1,
+    "message": "accepted"
+  },
+  "mode_hold": {
+    "accepted": true,
+    "current_mode": 0,
+    "epoch": 2,
+    "message": "accepted"
+  },
+  "results": [
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_02",
+      "goal_map": [
+        -0.05249999999999999,
+        1.3699999999999999,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.0023527180763524384,
+        3.598608256605223,
+        -1.5692456850537806
+      ],
+      "status": "SUCCEEDED",
+      "goal_status": 4,
+      "arrival_error_m": 0.0124,
+      "arrival_yaw_error_rad": 0.0864,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 0.4,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": 29.661,
+      "message": "",
+      "map_pose_after": [
+        -0.044050617939268566,
+        1.3790293193662553,
+        -0.08642066465373152
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_03",
+      "goal_map": [
+        -0.05249999999999999,
+        1.67,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.11202977688832538,
+        1.340642681305383,
+        -0.10190985726770375
+      ],
+      "status": "SUCCEEDED",
+      "goal_status": 4,
+      "arrival_error_m": 0.0198,
+      "arrival_yaw_error_rad": 0.0629,
+      "max_nav_linear_mps": 0.0761,
+      "max_nav_angular_rps": 0.3467,
+      "max_selected_linear_mps": 0.0761,
+      "max_selected_angular_rps": 0.3467,
+      "duration_sec": 9.73,
+      "message": "",
+      "map_pose_after": [
+        -0.07124264325537721,
+        1.6765195971448055,
+        0.06291788732163764
+      ]
+    }
+  ],
+  "success_count": 2,
+  "attempt_count": 2,
+  "stopped_on_failure": false,
+  "hardening_note": "200s goal timeout, goals 02 and 03 only: BOTH SUCCEEDED (arr 0.012/0.020 m, yaw 0.086/0.063 rad), 0 controller aborts, 0 collisions. Shows the earlier 90s-timeout stalls were speed/timeout, not a hard block, for these stands."
+}

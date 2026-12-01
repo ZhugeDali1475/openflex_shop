@@ -267,6 +267,12 @@ IcpNode::IcpNode(const rclcpp::NodeOptions &options)
       "recovery_wheel_position_gate", 0.20);
   recovery_wheel_yaw_gate_ = this->declare_parameter(
       "recovery_wheel_yaw_gate", 0.30);
+  continuous_wheel_position_gate_ = this->declare_parameter(
+      "continuous_wheel_position_gate", 0.20);
+  continuous_degeneracy_min_anisotropy_ = this->declare_parameter(
+      "continuous_degeneracy_min_anisotropy", 2.0);
+  continuous_degeneracy_min_condition_ = this->declare_parameter(
+      "continuous_degeneracy_min_condition", 6.0);
   trusted_recovery_anchor_timeout_sec_ = this->declare_parameter(
       "trusted_recovery_anchor_timeout_sec", 30.0);
   local_recovery_timeout_sec_ = this->declare_parameter(
@@ -288,6 +294,12 @@ IcpNode::IcpNode(const rclcpp::NodeOptions &options)
   translation_jump_margin_ = std::max(0.02, translation_jump_margin_);
   recovery_wheel_position_gate_ = std::max(0.05, recovery_wheel_position_gate_);
   recovery_wheel_yaw_gate_ = std::max(0.10, recovery_wheel_yaw_gate_);
+  continuous_wheel_position_gate_ =
+      std::max(0.05, continuous_wheel_position_gate_);
+  continuous_degeneracy_min_anisotropy_ =
+      std::max(1.5, continuous_degeneracy_min_anisotropy_);
+  continuous_degeneracy_min_condition_ =
+      std::max(1.2, continuous_degeneracy_min_condition_);
   trusted_recovery_anchor_timeout_sec_ = std::max(
       1.0, trusted_recovery_anchor_timeout_sec_);
   local_recovery_timeout_sec_ = std::max(1.0, local_recovery_timeout_sec_);
@@ -403,6 +415,8 @@ IcpNode::IcpNode(const rclcpp::NodeOptions &options)
               "/initialpose, or guarded grid fallback");
 
   // LIO yaw jump detection parameters
+  lio_yaw_jump_detection_enabled_ =
+      this->declare_parameter("lio_yaw_jump_detection", true);
   lio_jump_divergence_thresh_ = this->declare_parameter("lio_jump_divergence_thresh", 0.5);
   lio_jump_icp_score_factor_ = this->declare_parameter("lio_jump_icp_score_factor", 0.1);
   lio_jump_detection_timeout_ = this->declare_parameter("lio_jump_detection_timeout", 10.0);
@@ -422,6 +436,8 @@ IcpNode::IcpNode(const rclcpp::NodeOptions &options)
       "pure_rotation_weak_quality_margin_factor", 1.05);
   pure_rotation_weak_quality_max_duration_ = this->declare_parameter(
       "pure_rotation_weak_quality_max_duration", 10.0);
+  pure_rotation_freeze_full_pose_ = this->declare_parameter(
+      "pure_rotation_freeze_full_pose", true);
   post_rotation_weak_quality_max_duration_ = this->declare_parameter(
       "post_rotation_weak_quality_max_duration", 8.0);
   post_rotation_weak_quality_max_travel_ = this->declare_parameter(
@@ -2085,6 +2101,14 @@ void IcpNode::checkLioYawJump(double lio_yaw) {
     return;
   }
 
+  // When the chassis wheel odometry owns odom->base_link the estimator's world
+  // yaw cannot influence map->base, so a raw LIO yaw glitch must not trigger
+  // the mirrored dual-ICP recovery.  Keep the expiry above (it also clears
+  // rejection-driven recovery flags) but skip the divergence trigger.
+  if (!lio_yaw_jump_detection_enabled_) {
+    return;
+  }
+
   // Compute current divergence = lio_yaw - wheel_yaw (normalized to [-pi, pi])
   double divergence = lio_yaw - wheel_yaw;
   if (divergence > M_PI) divergence -= 2.0 * M_PI;
@@ -2194,6 +2218,13 @@ void IcpNode::continuousRealignTimerCallback() {
 
   Eigen::Matrix4d odom_to_base = Eigen::Matrix4d::Identity();
   Eigen::Matrix4d map_to_odom_mat = Eigen::Matrix4d::Identity();
+  // Declared at function scope so the dual-ICP branch (which lives outside the
+  // TF try-block) can tell whether the LIO seed was already replaced by the
+  // trusted wheel pose.  ``trusted_wheel_seed_active`` records that de-aliasing
+  // seed switch so the heavyweight dual-ICP recovery can be skipped when the
+  // initial guess is already trustworthy.
+  Eigen::Matrix4d map_to_base = Eigen::Matrix4d::Identity();
+  bool trusted_wheel_seed_active = false;
 
   try {
     auto tf_odom_base = tf_buffer_->lookupTransform(
@@ -2245,7 +2276,68 @@ void IcpNode::continuousRealignTimerCallback() {
       map_to_odom_mat(2, 3) = map_to_odom_.transform.translation.z;
     }
 
-    Eigen::Matrix4d map_to_base = map_to_odom_mat * odom_to_base;
+    map_to_base = map_to_odom_mat * odom_to_base;
+
+    // Healthy-tracking de-aliasing seed switch.  In a self-similar shelf aisle
+    // FAST-LIO translation can alias by 0.2-0.8 m along the aisle while the
+    // wheels track the real motion.  Seeding continuous ICP from the raw LIO
+    // guess then lets it (and the 0.10 m manual prior) settle on the aliased
+    // pose, so map->base follows LIO and Nav2 drives against the wrong pose.
+    // Compare the LIO seed with the wheel-propagated trusted pose; when they
+    // disagree by more than the wheel innovation gate, seed from the trusted
+    // wheel pose instead.  ICP still refines the seed and every safety gate
+    // remains in force: wheel odometry never moves map->odom by itself, it only
+    // chooses the optimization basin so map->odom absorbs the LIO error.
+    if (localization_healthy_.load() && last_accepted_base_valid_ &&
+        last_accepted_wheel_valid_) {
+      double seed_wheel_x = 0.0;
+      double seed_wheel_y = 0.0;
+      double seed_wheel_yaw = 0.0;
+      bool seed_wheel_recent = false;
+      {
+        std::lock_guard<std::mutex> lock(wheel_odom_mutex_);
+        seed_wheel_x = wheel_odom_x_;
+        seed_wheel_y = wheel_odom_y_;
+        seed_wheel_yaw = wheel_odom_yaw_;
+        seed_wheel_recent = wheel_odom_valid_ &&
+            ((now() - wheel_odom_stamp_).seconds() <= wheel_odom_pose_timeout_);
+      }
+      if (seed_wheel_recent) {
+        const auto wheel_seed = recovery_guard::propagateFromWheel(
+            recovery_guard::PlanarPose{
+                last_accepted_base_x_, last_accepted_base_y_,
+                last_accepted_base_yaw_},
+            recovery_guard::PlanarPose{
+                last_accepted_wheel_x_, last_accepted_wheel_y_,
+                last_accepted_wheel_yaw_},
+            recovery_guard::PlanarPose{
+                seed_wheel_x, seed_wheel_y, seed_wheel_yaw});
+        const double lio_wheel_seed_gap = std::hypot(
+            map_to_base(0, 3) - wheel_seed.x,
+            map_to_base(1, 3) - wheel_seed.y);
+        if (lio_wheel_seed_gap > continuous_wheel_position_gate_) {
+          RCLCPP_WARN(
+              this->get_logger(),
+              "LIO seed diverged from wheel by %.3f m (> %.3f m); seeding "
+              "continuous ICP from the trusted wheel pose "
+              "(LIO=(%.3f,%.3f) wheel=(%.3f,%.3f))",
+              lio_wheel_seed_gap, continuous_wheel_position_gate_,
+              map_to_base(0, 3), map_to_base(1, 3), wheel_seed.x,
+              wheel_seed.y);
+          map_to_base.setIdentity();
+          const double seed_cos = std::cos(wheel_seed.yaw);
+          const double seed_sin = std::sin(wheel_seed.yaw);
+          map_to_base(0, 0) = seed_cos;
+          map_to_base(0, 1) = -seed_sin;
+          map_to_base(1, 0) = seed_sin;
+          map_to_base(1, 1) = seed_cos;
+          map_to_base(0, 3) = wheel_seed.x;
+          map_to_base(1, 3) = wheel_seed.y;
+          trusted_wheel_seed_active = true;
+        }
+      }
+    }
+
     if (!localization_healthy_.load() && local_recovery_active_ &&
         !recovery_candidate_valid_) {
       double current_wheel_x = 0.0;
@@ -2294,6 +2386,7 @@ void IcpNode::continuousRealignTimerCallback() {
       map_to_base(1, 1) = predicted_cos;
       map_to_base(0, 3) = predicted.x;
       map_to_base(1, 3) = predicted.y;
+      trusted_wheel_seed_active = true;
       RCLCPP_INFO(
           this->get_logger(),
           "Trusted LOCAL_RECOVERY seed: map_base=(%.3f,%.3f,%.1fdeg)",
@@ -2339,6 +2432,21 @@ void IcpNode::continuousRealignTimerCallback() {
   // initial_guess and may converge to the wrong (mirrored) solution.
   // Instead, run ICP from TWO initial guesses: normal + 180°-flipped,
   // and pick the one with the best score.
+  //
+  // The healthy-path de-aliasing seed switch above already replaces a diverged
+  // LIO seed with the trusted wheel pose, so when it fired the initial guess is
+  // NOT corrupted and the mirrored-hypothesis recovery is both unnecessary and
+  // harmful: in a self-similar aisle its raw-LIO guess is metres off the map,
+  // neither candidate converges, and the wheel-yaw gate rejects both forever
+  // (observed as repeated ``dual_icp_wheel_gate_reject``).  In that case fall
+  // through to the normal continuous-ICP path, where the degeneracy fusion
+  // refines the trusted wheel seed and every safety gate stays in force.
+  if (lio_yaw_jump_detected_ && trusted_wheel_seed_active) {
+    RCLCPP_WARN(this->get_logger(),
+        "LIO yaw jump active but continuous ICP is already seeded from the "
+        "trusted wheel pose; skipping dual-ICP recovery and refining normally");
+    lio_yaw_jump_detected_ = false;
+  }
   if (lio_yaw_jump_detected_) {
     RCLCPP_WARN(this->get_logger(),
         "Dual-ICP recovery: LIO yaw jump active, running two-guess ICP");
@@ -2678,6 +2786,8 @@ void IcpNode::initialPoseCallback(
     pure_rotation_anchor_valid_ = false;
     pure_rotation_anchor_lio_wheel_divergence_valid_ = false;
     pure_rotation_weak_quality_hold_active_ = false;
+    wheel_dr_anchor_valid_ = false;
+    wheel_dr_travel_dir_valid_ = false;
     localization_stable_count_ = 0;
     continuous_failure_count_ = 0;
 
@@ -2983,6 +3093,252 @@ fallback:
               "(%.3fm/%.3frad); retaining wheel-predicted pose with "
               "verified planar scan support",
               optimized_offset.position_error, optimized_offset.yaw_error);
+        }
+      }
+    }
+
+    // Degeneracy-aware longitudinal fusion (healthy path).  A long shelf face
+    // parallel to the direction of travel makes point-to-point 2D ICP
+    // translation along that face (the aisle/longitudinal direction) almost
+    // unconstrained: the aligned scan can slide along the self-similar edge
+    // without raising the residual, so ICP and FAST-LIO alias by 0.2-0.9 m
+    // while the wheels track the real motion.  When the aligned scan cloud is
+    // strongly elongated, the longitudinal component of the ICP translation is
+    // replaced by the wheel-propagated prediction while the well-constrained
+    // perpendicular and yaw components remain from ICP.  Wheel odometry still
+    // never moves map->odom by itself; it only fixes the direction ICP cannot
+    // observe.  Correcting the ICP result here (rather than rejecting it) keeps
+    // a single, bounded map->odom and avoids the hold/recover thrash.
+    //
+    // ``continuous_degeneracy_min_anisotropy`` is calibrated to the scene: the
+    // v9 aisle scan measures lam_max/lam_min ~ 3.0-4.0 (the two parallel shelf
+    // faces bound the minor axis), so the default 2.0 fires in the corridor
+    // while still requiring a measurably elongated (line-like) cloud.
+    if (localization_healthy_.load() && constrain_to_2d_ &&
+        last_accepted_base_valid_ && last_accepted_wheel_valid_ &&
+        !aligned.empty()) {
+      // Point-spread probe (diagnostics + fallback when the Hessian is
+      // unavailable).  A line-like cloud still identifies a self-similar
+      // (sliding) geometry, but it misses the common aisle case where two
+      // parallel shelf faces bound the short axis.
+      double mean_x = 0.0;
+      double mean_y = 0.0;
+      std::size_t usable = 0;
+      for (const auto &pt : aligned.points) {
+        if (!std::isfinite(pt.x) || !std::isfinite(pt.y)) continue;
+        mean_x += pt.x;
+        mean_y += pt.y;
+        ++usable;
+      }
+      recovery_guard::PrincipalAxis axis;
+      if (usable >= 30) {
+        mean_x /= static_cast<double>(usable);
+        mean_y /= static_cast<double>(usable);
+        double sxx = 0.0;
+        double sxy = 0.0;
+        double syy = 0.0;
+        for (const auto &pt : aligned.points) {
+          if (!std::isfinite(pt.x) || !std::isfinite(pt.y)) continue;
+          const double dx = pt.x - mean_x;
+          const double dy = pt.y - mean_y;
+          sxx += dx * dx;
+          sxy += dx * dy;
+          syy += dy * dy;
+        }
+        axis = recovery_guard::principalAxis(sxx, sxy, syy);
+      }
+
+      const Eigen::Matrix4d pre_fuse_base =
+          continuous_result_transform * base_to_laser.inverse();
+      const double icp_base_x = pre_fuse_base(0, 3);
+      const double icp_base_y = pre_fuse_base(1, 3);
+      const double icp_base_yaw =
+          std::atan2(pre_fuse_base(1, 0), pre_fuse_base(0, 0));
+
+      // Point-to-plane least-squares localizability (x, y, yaw) about the
+      // current base pose.  Each planar face with horizontal normal n
+      // contributes J = [n_x, n_y, n_x * (-p_y) + n_y * p_x] for a body-frame
+      // perturbation (p measured from the base).  Sliding along a shelf face
+      // leaves the residual unchanged, so the along-face direction shows up as
+      // a near-zero eigenvalue of H = sum J^T J even when two parallel faces
+      // bound the short axis.  The least-observable eigenvector supplies the
+      // component the wheel prediction may correct.
+      recovery_guard::PoseLocalizability loc;
+      if (usable >= 30 && local_refine_map && local_refine_map->size() >= 10) {
+        const int kNormals = 8;
+        pcl::KdTreeFLANN<PointType> loc_tree;
+        loc_tree.setInputCloud(local_refine_map);
+        std::vector<int> nbrs(kNormals);
+        std::vector<float> ndist(kNormals);
+        const double max_corr = continuous_icp_max_correspondence_distance_;
+        const std::size_t stride =
+            std::max<std::size_t>(1, aligned.size() / 1500);
+        double hxx = 0.0;
+        double hxy = 0.0;
+        double hxyaw = 0.0;
+        double hyy = 0.0;
+        double hyyaw = 0.0;
+        double hyawyaw = 0.0;
+        std::size_t hpts = 0;
+        for (std::size_t i = 0; i < aligned.size(); i += stride) {
+          const auto &p = aligned.points[i];
+          if (!std::isfinite(p.x) || !std::isfinite(p.y)) continue;
+          if (static_cast<int>(local_refine_map->size()) < kNormals) break;
+          if (loc_tree.nearestKSearch(p, kNormals, nbrs, ndist) < 3) continue;
+          if (static_cast<double>(ndist.back()) > max_corr * max_corr) continue;
+          double mx = 0.0;
+          double my = 0.0;
+          for (int j = 0; j < kNormals; ++j) {
+            const auto &q = local_refine_map->points[nbrs[j]];
+            mx += q.x;
+            my += q.y;
+          }
+          mx /= static_cast<double>(kNormals);
+          my /= static_cast<double>(kNormals);
+          double sxx = 0.0;
+          double sxy = 0.0;
+          double syy = 0.0;
+          for (int j = 0; j < kNormals; ++j) {
+            const auto &q = local_refine_map->points[nbrs[j]];
+            const double dx = q.x - mx;
+            const double dy = q.y - my;
+            sxx += dx * dx;
+            sxy += dx * dy;
+            syy += dy * dy;
+          }
+          const auto local = recovery_guard::principalAxis(sxx, sxy, syy);
+          if (local.anisotropy < 2.0) continue;  // not a clean planar face
+          const double nx = -local.dir_y;        // face normal = minor axis
+          const double ny = local.dir_x;
+          const double prx = p.x - icp_base_x;
+          const double pry = p.y - icp_base_y;
+          const double jyaw = nx * (-pry) + ny * (prx);
+          hxx += nx * nx;
+          hxy += nx * ny;
+          hxyaw += nx * jyaw;
+          hyy += ny * ny;
+          hyyaw += ny * jyaw;
+          hyawyaw += jyaw * jyaw;
+          ++hpts;
+        }
+        if (hpts >= 30) {
+          loc = recovery_guard::analyzePoseLocalizability(
+              hxx, hxy, hxyaw, hyy, hyyaw, hyawyaw);
+        }
+        RCLCPP_INFO_THROTTLE(
+            this->get_logger(), *this->get_clock(), 2000,
+            "Localizability probe: condition=%.1f (thresh=%.1f, pts=%zu) "
+            "weak=(%.2f,%.2f,%.2f) aniso=%.2f usable=%zu",
+            loc.condition, continuous_degeneracy_min_condition_, hpts,
+            loc.dir_x, loc.dir_y, loc.dir_yaw, axis.anisotropy, usable);
+      }
+
+      const bool hessian_degenerate =
+          loc.valid && loc.condition >= continuous_degeneracy_min_condition_;
+      const bool spread_degenerate =
+          axis.anisotropy >= continuous_degeneracy_min_anisotropy_;
+      const bool degenerate = hessian_degenerate || spread_degenerate;
+
+      double wheel_x = 0.0;
+      double wheel_y = 0.0;
+      double wheel_yaw = 0.0;
+      bool wheel_recent = false;
+      {
+        std::lock_guard<std::mutex> lock(wheel_odom_mutex_);
+        wheel_x = wheel_odom_x_;
+        wheel_y = wheel_odom_y_;
+        wheel_yaw = wheel_odom_yaw_;
+        wheel_recent = wheel_odom_valid_ &&
+            ((now() - wheel_odom_stamp_).seconds() <=
+             wheel_odom_pose_timeout_);
+      }
+
+      if (!degenerate && wheel_recent) {
+        // A well-conditioned frame: ICP and the wheels agree here, so this is
+        // an absolute reference.  Refresh the wheel dead-reckoning anchor.
+        wheel_dr_anchor_map_x_ = icp_base_x;
+        wheel_dr_anchor_map_y_ = icp_base_y;
+        wheel_dr_anchor_map_yaw_ = icp_base_yaw;
+        wheel_dr_anchor_wheel_x_ = wheel_x;
+        wheel_dr_anchor_wheel_y_ = wheel_y;
+        wheel_dr_anchor_wheel_yaw_ = wheel_yaw;
+        wheel_dr_anchor_valid_ = true;
+      } else if (degenerate && wheel_recent) {
+        if (!wheel_dr_anchor_valid_ && last_accepted_base_valid_ &&
+            last_accepted_wheel_valid_) {
+          wheel_dr_anchor_map_x_ = last_accepted_base_x_;
+          wheel_dr_anchor_map_y_ = last_accepted_base_y_;
+          wheel_dr_anchor_map_yaw_ = last_accepted_base_yaw_;
+          wheel_dr_anchor_wheel_x_ = last_accepted_wheel_x_;
+          wheel_dr_anchor_wheel_y_ = last_accepted_wheel_y_;
+          wheel_dr_anchor_wheel_yaw_ = last_accepted_wheel_yaw_;
+          wheel_dr_anchor_valid_ = true;
+          wheel_dr_travel_dir_valid_ = false;
+        }
+        if (wheel_dr_anchor_valid_) {
+          const auto wheel_pred = recovery_guard::propagateFromWheel(
+              recovery_guard::PlanarPose{
+                  wheel_dr_anchor_map_x_, wheel_dr_anchor_map_y_,
+                  wheel_dr_anchor_map_yaw_},
+              recovery_guard::PlanarPose{
+                  wheel_dr_anchor_wheel_x_, wheel_dr_anchor_wheel_y_,
+                  wheel_dr_anchor_wheel_yaw_},
+              recovery_guard::PlanarPose{wheel_x, wheel_y, wheel_yaw});
+
+          // Trusted axis = the direction the wheels have actually travelled
+          // since the anchor (the aisle axis).  Hold the last well-defined axis
+          // across pure-rotation frames where the instantaneous displacement
+          // vanishes.  The projection is sign-independent, so reversing back up
+          // the aisle keeps using the same axis.
+          const double tdx = wheel_pred.x - wheel_dr_anchor_map_x_;
+          const double tdy = wheel_pred.y - wheel_dr_anchor_map_y_;
+          const double travel = std::hypot(tdx, tdy);
+          if (travel > 0.05) {
+            wheel_dr_travel_dir_x_ = tdx / travel;
+            wheel_dr_travel_dir_y_ = tdy / travel;
+            wheel_dr_travel_dir_valid_ = true;
+          }
+          double ux = 0.0;
+          double uy = 0.0;
+          if (wheel_dr_travel_dir_valid_) {
+            ux = wheel_dr_travel_dir_x_;
+            uy = wheel_dr_travel_dir_y_;
+          } else {
+            ux = std::cos(icp_base_yaw);
+            uy = std::sin(icp_base_yaw);
+          }
+          // Replace only the along-aisle component of the ICP translation with
+          // the wheel dead-reckoned prediction; the perpendicular component
+          // (bounded by the shelf faces) stays from ICP, as does the yaw.
+          const double ddx = wheel_pred.x - icp_base_x;
+          const double ddy = wheel_pred.y - icp_base_y;
+          const double proj = ux * ddx + uy * ddy;
+          if (std::abs(proj) > 1e-6) {
+            Eigen::Matrix4d new_base = Eigen::Matrix4d::Identity();
+            const double c2 = std::cos(icp_base_yaw);
+            const double s2 = std::sin(icp_base_yaw);
+            new_base(0, 0) = c2;
+            new_base(0, 1) = -s2;
+            new_base(1, 0) = s2;
+            new_base(1, 1) = c2;
+            new_base(0, 3) = icp_base_x + ux * proj;
+            new_base(1, 3) = icp_base_y + uy * proj;
+            new_base(2, 3) = pre_fuse_base(2, 3);
+            continuous_result_transform = new_base * base_to_laser;
+            pcl::transformPointCloud(
+                *refine_source, aligned,
+                continuous_result_transform.cast<float>());
+            RCLCPP_INFO(
+                this->get_logger(),
+                "Degenerate aisle (%s condition=%.1f aniso=%.2f): fusing "
+                "along-aisle direction with absolute wheel dead-reckoning "
+                "(proj=%.3f m axis=(%.2f,%.2f) anchor=(%.2f,%.2f) "
+                "wheel_pred=(%.2f,%.2f) icp=(%.2f,%.2f))",
+                hessian_degenerate ? "hessian" : "spread", loc.condition,
+                axis.anisotropy, proj, ux, uy,
+                wheel_dr_anchor_map_x_, wheel_dr_anchor_map_y_,
+                wheel_pred.x, wheel_pred.y, icp_base_x, icp_base_y);
+          }
         }
       }
     }
@@ -3433,9 +3789,30 @@ fallback:
 
     if (!pure_rotation_anchor_valid_ && rotation_trigger &&
         last_accepted_base_valid_) {
-      pure_rotation_anchor_map_x_ = last_accepted_base_x_;
-      pure_rotation_anchor_map_y_ = last_accepted_base_y_;
-      pure_rotation_anchor_map_yaw_ = last_accepted_base_yaw_;
+      // The anchor must pair a map pose with the wheel pose recorded at the
+      // *same* accepted frame.  Reusing the stale last-accepted map pose against
+      // the current wheel pose silently discards the wheel travel elapsed since
+      // that frame; the frozen reference would then hold map->odom at a biased
+      // offset for the whole rotation.  Propagate the matched pair forward to
+      // the current wheel pose instead (the degenerate-aisle wheel anchor below
+      // already pairs last_accepted_base_* with last_accepted_wheel_*).
+      if (last_accepted_wheel_valid_ && wheel_recent) {
+        const auto anchored_map = recovery_guard::propagateFromWheel(
+            recovery_guard::PlanarPose{
+                last_accepted_base_x_, last_accepted_base_y_,
+                last_accepted_base_yaw_},
+            recovery_guard::PlanarPose{
+                last_accepted_wheel_x_, last_accepted_wheel_y_,
+                last_accepted_wheel_yaw_},
+            recovery_guard::PlanarPose{wheel_x, wheel_y, wheel_yaw});
+        pure_rotation_anchor_map_x_ = anchored_map.x;
+        pure_rotation_anchor_map_y_ = anchored_map.y;
+        pure_rotation_anchor_map_yaw_ = anchored_map.yaw;
+      } else {
+        pure_rotation_anchor_map_x_ = last_accepted_base_x_;
+        pure_rotation_anchor_map_y_ = last_accepted_base_y_;
+        pure_rotation_anchor_map_yaw_ = last_accepted_base_yaw_;
+      }
       pure_rotation_anchor_wheel_x_ = wheel_x;
       pure_rotation_anchor_wheel_y_ = wheel_y;
       pure_rotation_anchor_wheel_yaw_ = wheel_yaw;
@@ -3499,6 +3876,35 @@ fallback:
       predicted_map_to_base(1, 3) = predicted_map_base.y;
       translation_reference_map_to_laser =
           predicted_map_to_base * base_to_laser;
+    } else if (localization_healthy_.load() && wheel_recent &&
+               last_accepted_base_valid_ && last_accepted_wheel_valid_) {
+      // The odom-based reference is built from the muxed FAST-LIO odom, which
+      // aliases along a self-similar shelf aisle.  When that happens, a
+      // correctly wheel-seeded ICP result would look like an "excessive"
+      // correction against the wrong reference.  Measure the correction
+      // against the trusted wheel-propagated prediction instead; wheel still
+      // never moves map->odom, it only defines the prediction the correction
+      // is compared with.  When FAST-LIO is healthy the two predictions agree,
+      // so this is a no-op.
+      const auto predicted_map_base = recovery_guard::propagateFromWheel(
+          recovery_guard::PlanarPose{
+              last_accepted_base_x_, last_accepted_base_y_,
+              last_accepted_base_yaw_},
+          recovery_guard::PlanarPose{
+              last_accepted_wheel_x_, last_accepted_wheel_y_,
+              last_accepted_wheel_yaw_},
+          recovery_guard::PlanarPose{wheel_x, wheel_y, wheel_yaw});
+      Eigen::Matrix4d predicted_map_to_base = Eigen::Matrix4d::Identity();
+      const double predicted_cos = std::cos(predicted_map_base.yaw);
+      const double predicted_sin = std::sin(predicted_map_base.yaw);
+      predicted_map_to_base(0, 0) = predicted_cos;
+      predicted_map_to_base(0, 1) = -predicted_sin;
+      predicted_map_to_base(1, 0) = predicted_sin;
+      predicted_map_to_base(1, 1) = predicted_cos;
+      predicted_map_to_base(0, 3) = predicted_map_base.x;
+      predicted_map_to_base(1, 3) = predicted_map_base.y;
+      translation_reference_map_to_laser =
+          predicted_map_to_base * base_to_laser;
     }
     const double translation_correction = std::hypot(
         raw_base_x - translation_reference_map_to_laser(0, 3),
@@ -3542,15 +3948,28 @@ fallback:
       result(1, 3) += translation_reference_map_to_laser(1, 3) -
           icp_yaw_map_to_laser(1, 3);
       map_to_laser = result * odom_to_laser;
+      if (pure_rotation_freeze_full_pose_) {
+        // In-place rotation in the self-similar aisle leaves the coupled
+        // (yaw, along-aisle) mode weakly observable, so trusting the ICP yaw
+        // alone lets map->base heading lag the turn and latch a growing offset.
+        // Hold the whole map->odom pose at the wheel-propagated prediction for
+        // the short rotation window; the wheel carries the turn and ICP
+        // re-anchors the moment the anchor is released.
+        const Eigen::Matrix4d predicted_map_to_laser =
+            translation_reference_map_to_laser;
+        result = predicted_map_to_laser * odom_to_laser.inverse();
+        map_to_laser = predicted_map_to_laser;
+      }
     }
 
     if (freeze_translation) {
       RCLCPP_INFO(
           this->get_logger(),
-          "Pure-rotation ICP translation frozen: wheel_v=%.3f m/s "
+          "Pure-rotation ICP %s frozen: wheel_v=%.3f m/s "
           "wheel_w=%.3f rad/s rotation_age=%.2fs wheel_travel=%.3fm "
           "correction=%.3fm, "
           "raw_base=(%.3f,%.3f) constrained_base=(%.3f,%.3f)",
+          pure_rotation_freeze_full_pose_ ? "pose" : "translation",
           wheel_linear_speed, wheel_angular_speed, rotation_age,
           anchor_wheel_travel, translation_correction, raw_base_x, raw_base_y,
           map_to_laser(0, 3), map_to_laser(1, 3));
@@ -3662,6 +4081,8 @@ fallback:
           lio_yaw_jump_detected_ = false;
           consecutive_reject_count_ = 0;
           icp_wheel_yaw_offset_valid_ = false;  // recalibrate after recovery
+          wheel_dr_anchor_valid_ = false;
+          wheel_dr_travel_dir_valid_ = false;
           // Update accepted base pose and force-snap TF
           last_accepted_base_x_ = new_base_x;
           last_accepted_base_y_ = new_base_y;
@@ -3760,6 +4181,62 @@ fallback:
             if (icp_wheel_yaw_offset_ > M_PI) icp_wheel_yaw_offset_ -= 2.0 * M_PI;
             if (icp_wheel_yaw_offset_ < -M_PI) icp_wheel_yaw_offset_ += 2.0 * M_PI;
           }
+        }
+      }
+    }
+
+    // Healthy-path wheel translation innovation gate.  The continuous initial
+    // guess is built from map->odom * odom->base, and odom->base is the muxed
+    // FAST-LIO transform.  In a self-similar shelf aisle FAST-LIO can jump
+    // forward (translation degeneracy) while the wheels do not move; the manual
+    // pose anchor then rejects the ICP correction and the drifted odometry
+    // guess is retained and published as "accepted", so Nav2 drives against a
+    // pose hundreds of millimetres from the static map.  Wheel odometry may not
+    // move map->odom, but here it vetoes that gross translation: the chassis
+    // holds and the trusted wheel-anchored LOCAL_RECOVERY re-derives the pose.
+    // This is the same wheel innovation the recovery path already enforces,
+    // applied while localization is still healthy so the wrong pose is never
+    // published in the first place.
+    if (localization_healthy_.load() && last_accepted_base_valid_ &&
+        last_accepted_wheel_valid_) {
+      double wheel_x = 0.0;
+      double wheel_y = 0.0;
+      double wheel_yaw = 0.0;
+      bool wheel_recent = false;
+      {
+        std::lock_guard<std::mutex> lock(wheel_odom_mutex_);
+        wheel_x = wheel_odom_x_;
+        wheel_y = wheel_odom_y_;
+        wheel_yaw = wheel_odom_yaw_;
+        wheel_recent = wheel_odom_valid_ &&
+            ((now() - wheel_odom_stamp_).seconds() <= wheel_odom_pose_timeout_);
+      }
+      if (wheel_recent) {
+        const auto wheel_gate = recovery_guard::evaluateCandidate(
+            recovery_guard::PlanarPose{
+                last_accepted_base_x_, last_accepted_base_y_,
+                last_accepted_base_yaw_},
+            recovery_guard::PlanarPose{
+                last_accepted_wheel_x_, last_accepted_wheel_y_,
+                last_accepted_wheel_yaw_},
+            recovery_guard::PlanarPose{wheel_x, wheel_y, wheel_yaw},
+            recovery_guard::PlanarPose{new_base_x, new_base_y, new_base_yaw},
+            continuous_wheel_position_gate_,
+            recovery_wheel_yaw_gate_);
+        if (!wheel_gate.accepted) {
+          RCLCPP_WARN(this->get_logger(),
+              "Continuous ICP rejected: wheel-odom innovation pos=%.3f m/%.3f m "
+              "yaw=%.1f deg/%.1f deg (icp=(%.3f,%.3f) wheel_pred=(%.3f,%.3f)); "
+              "holding motion for trusted wheel-anchored recovery",
+              wheel_gate.position_error, continuous_wheel_position_gate_,
+              wheel_gate.yaw_error * 180.0 / M_PI,
+              recovery_wheel_yaw_gate_ * 180.0 / M_PI,
+              new_base_x, new_base_y, wheel_gate.predicted.x,
+              wheel_gate.predicted.y);
+          publishLocalizationHold("continuous_icp_wheel_innovation_reject");
+          registerAlignmentFailure(
+              "continuous_icp_wheel_innovation_reject", true);
+          return;
         }
       }
     }

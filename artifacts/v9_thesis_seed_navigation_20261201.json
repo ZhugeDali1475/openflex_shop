@@ -1,0 +1,189 @@
+{
+  "scope": "v9_known_map_viewpoint_navigation_MuJoCo_NOT_PHYSICAL",
+  "physical_verification": false,
+  "object_detection_or_grasp": false,
+  "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+  "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+  "viewpoint_count": 6,
+  "ready": true,
+  "mode_nav2": {
+    "accepted": true,
+    "current_mode": 1,
+    "epoch": 1,
+    "message": "accepted"
+  },
+  "mode_hold": {
+    "accepted": true,
+    "current_mode": 0,
+    "epoch": 2,
+    "message": "accepted"
+  },
+  "results": [
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_00",
+      "goal_map": [
+        -0.05249999999999999,
+        0.77,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.0011998703994478082,
+        3.6011338720716553,
+        -1.5695815629529426
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 0.0881,
+      "arrival_yaw_error_rad": 1.2281,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -0.06978240848785239,
+        0.8563633216071902,
+        -1.2280538012437427
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_01",
+      "goal_map": [
+        -0.05249999999999999,
+        1.07,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.07132863847356996,
+        0.8149791545211436,
+        -1.217397135320877
+      ],
+      "status": "ABORTED",
+      "goal_status": 6,
+      "arrival_error_m": 518.7423,
+      "arrival_yaw_error_rad": 2.3013,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": 62.819,
+      "message": "",
+      "map_pose_after": [
+        351.47719987795233,
+        -380.40135170420115,
+        2.301288388841261
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_02",
+      "goal_map": [
+        -0.05249999999999999,
+        1.3699999999999999,
+        0.0
+      ],
+      "map_pose_start": [
+        489.3136970860746,
+        -498.0155461220738,
+        2.3361037986112203
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_03",
+      "goal_map": [
+        -0.05249999999999999,
+        1.67,
+        0.0
+      ],
+      "map_pose_start": [
+        489.3136970860746,
+        -498.0155461220738,
+        2.3361037986112203
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_04",
+      "goal_map": [
+        -0.05249999999999999,
+        1.97,
+        0.0
+      ],
+      "map_pose_start": [
+        489.3136970860746,
+        -498.0155461220738,
+        2.3361037986112203
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_05",
+      "goal_map": [
+        -0.05249999999999999,
+        2.27,
+        0.0
+      ],
+      "map_pose_start": [
+        489.3136970860746,
+        -498.0155461220738,
+        2.3361037986112203
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    }
+  ],
+  "success_count": 0,
+  "attempt_count": 6,
+  "stopped_on_failure": false,
+  "hardening_pass": "wheel translation acceptance gate (continuous_wheel_position_gate=0.20m) + healthy-path de-aliasing seed switch (seed continuous ICP from the wheel-propagated trusted pose when the LIO seed disagrees by > gate)",
+  "finding": "Seed switch works as intended: the robot no longer publishes a grossly wrong pose and no longer diverges; it traversed the aisle for the first time (goal 00 start y=3.6 -> after y=0.86, positional arrival error 0.088 m). It still cannot finish: the aisle is a long straight shelf edge parallel to the direction of travel, so the LiDAR scan is degenerate/self-similar longitudinally. FAST-LIO jumps 0.25-0.87 m along the aisle every ~7 s (observed repeatedly) while the wheels do not move; ICP, seeded correctly from the wheel, still prefers the aliased local minimum, so 'continuous_icp_translation_correction_exceeded' trips, the node holds and enters wheel-anchored LOCAL_RECOVERY (~3-12 s each), and the robot thrashes: drive a few cm -> hold -> recover -> drive again. Goal 00 timed out with the robot positionally on the goal but 1.23 rad off in yaw; goals 01-05 were rejected once the stack went unhealthy.",
+  "key_evidence": {
+    "lio_vs_wheel_divergence_events": [
+      "3129.4  d=0.293  LIO=(-0.015,2.541) wheel=(-0.044,2.249)",
+      "3136.4  d=0.674  LIO=(-0.018,1.522) wheel=(-0.008,2.196)",
+      "3137.4  d=0.814  LIO=(-0.020,1.382) wheel=(-0.008,2.196)",
+      "3148.4  d=0.265  LIO=( 0.044,1.968) wheel=( 0.019,1.704)",
+      "3156.4  d=0.280  LIO=( 0.013,1.487) wheel=(-0.024,1.209)",
+      "3163.4  d=0.294  LIO=(-0.014,1.258) wheel=(-0.048,0.966)",
+      "3170.4  d=0.281  LIO=(-0.031,1.106) wheel=(-0.063,0.826)"
+    ],
+    "note": "LIO y jumps while the robot is only rotating in place (wheel y ~constant 2.196 across 3136-3140) and the recovery, which is wheel-anchored, repeatedly re-derives the correct (wheel) pose and commits it (y 2.20 -> 2.12 -> 1.68 -> 1.17 -> 0.94), confirming the wheel is the trustworthy source and the aliasing is in the LiDAR/ICP longitudinal direction.",
+    "start_clean": "startup recovery committed exactly (-0.00, 3.60, -90.0 deg) = the known spawn, so the frozen map is consistent at the start; the degeneracy appears only along the aisle."
+  }
+}

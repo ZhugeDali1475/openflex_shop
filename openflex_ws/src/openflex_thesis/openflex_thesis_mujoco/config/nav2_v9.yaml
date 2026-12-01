@@ -76,9 +76,38 @@ controller_server:
       xy_goal_tolerance: 0.06
       yaw_goal_tolerance: 0.07
     FollowPath:
-      plugin: dwb_core::DWBLocalPlanner
+      plugin: nav2_rotation_shim_controller::RotationShimController
+      primary_controller: dwb_core::DWBLocalPlanner
+      # The shim performs a pure in-place rotation to the path heading, and with
+      # rotate_to_goal_heading it does a final pure rotation to the goal
+      # orientation once the goal position is reached.  Without the final pure
+      # rotation DWB translates while it turns at the goal; at the aisle end
+      # (goal y=0.77, only 0.77 m above the y=0 floor divider) that overshoot
+      # drove the front wheel across the divider and tripped the MuJoCo safety
+      # stop.  This changes only the controller, not the map, profile, costmap
+      # inflation, or collision checking.
+      angular_dist_threshold: 0.60
+      angular_disengage_threshold: 0.05
+      forward_sampling_distance: 0.30
+      rotate_to_heading_angular_vel: 0.40
+      max_angular_accel: 1.00
+      simulate_ahead_time: 1.0
+      control_duration: 0.10
+      closed_loop: false
+      rotate_to_goal_heading: true
+      position_checker:
+        plugin: nav2_controller::PositionGoalChecker
+        xy_goal_tolerance: 0.10
       debug_trajectory_details: false
-      min_vel_x: -0.20
+      # The site safety gate (cmd_vel_safety_gate) forbids any reverse component
+      # unless a reverse authorization heartbeat is present, which this mission
+      # never grants.  A planner that keeps proposing reverse vx therefore only
+      # wastes its trajectory set on commands the gate will zero wholesale,
+      # which stalls the base and triggers progress-checker recovery.  Keeping
+      # min_vel_x at 0 makes the planner respect the same forward-only envelope
+      # as the gate.  Lateral motion (min_vel_y) stays symmetric because the
+      # skid/swerves base is holonomic and the gate only forbids reverse x.
+      min_vel_x: 0.0
       min_vel_y: -0.20
       max_vel_x: 0.25
       max_vel_y: 0.20
@@ -239,7 +268,11 @@ velocity_smoother:
     scale_velocities: true
     feedback: OPEN_LOOP
     max_velocity: [0.25, 0.20, 0.40]
-    min_velocity: [-0.20, -0.20, -0.40]
+    # Keep the smoothed linear-x output non-negative for the same reason as
+    # FollowPath.min_vel_x: a transient negative vx from acceleration-limit
+    # smoothing trips the reverse gate, which zeroes the whole twist (including
+    # a legitimate in-place rotation or lateral strafe) and stalls the base.
+    min_velocity: [0.0, -0.20, -0.40]
     max_accel: [0.50, 0.40, 1.00]
     max_decel: [-0.60, -0.50, -1.20]
     odom_topic: /swerve_drive_controller/odom

@@ -18,3 +18,37 @@
     preserve_3d_structure_for_planar_icp: false
     continuous_max_inlier_rmse: 0.24
     continuous_max_median_distance: 0.20
+    # Healthy-path wheel translation innovation veto.  The v9 robot drives a
+    # self-similar shelf aisle where FAST-LIO can jump forward while the wheels
+    # do not move.  Hold motion and let the wheel-anchored recovery re-derive
+    # the pose instead of publishing a pose hundreds of millimetres off.
+    continuous_wheel_position_gate: 0.20
+    # Degeneracy-aware longitudinal fusion.  When the aligned scan is more than
+    # this elongated, the aisle direction is treated as unobservable (the shelf
+    # face is a line parallel to travel) and only that component of the ICP
+    # translation is taken from the wheel prediction; perpendicular and yaw
+    # still come from ICP.
+    continuous_degeneracy_min_anisotropy: 2.0
+    # Point-to-plane least-squares localizability gate.  When the normal-equation
+    # Hessian of the planar pose is this ill-conditioned (lam_max/lam_min), the
+    # least-observable eigenvector is treated as unobservable and the wheel
+    # prediction supplies that component (translation and, when yaw-weighted,
+    # yaw).  Unlike the point-spread anisotropy this catches two parallel shelf
+    # faces bounding the short axis while the along-aisle direction stays free.
+    continuous_degeneracy_min_condition: 2.5
+    # This v9 chain makes the chassis wheel odometry authoritative for the
+    # continuous odom->base_link frame (odom_source=wheel) and the FAST-LIO body
+    # cloud is published in base_link, so the estimator's world yaw cannot move
+    # map->base.  A raw LIO yaw glitch is therefore harmless and must not park
+    # localization in the mirrored dual-ICP recovery path; rejection-driven
+    # recovery inside the ICP remains enabled.
+    lio_yaw_jump_detection: false
+    # In-place rotation in the self-similar shelf aisle leaves the coupled
+    # (yaw, along-aisle) mode weakly observable, so the ICP yaw can lag the turn
+    # and latch a growing map->base heading offset that times out the final
+    # rotate-to-heading.  While the pure-rotation wheel anchor is active, hold
+    # the whole map->odom pose (translation AND yaw) at the wheel-propagated
+    # prediction; the wheel carries the bounded turn and ICP re-anchors as soon
+    # as the anchor is released.  This only affects the localization estimator
+    # (never the collision/inflation/map gates).
+    pure_rotation_freeze_full_pose: true

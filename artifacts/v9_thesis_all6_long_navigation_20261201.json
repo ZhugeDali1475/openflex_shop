@@ -1,0 +1,170 @@
+{
+  "scope": "v9_known_map_viewpoint_navigation_MuJoCo_NOT_PHYSICAL",
+  "physical_verification": false,
+  "object_detection_or_grasp": false,
+  "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+  "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+  "viewpoint_count": 6,
+  "ready": true,
+  "mode_nav2": {
+    "accepted": true,
+    "current_mode": 1,
+    "epoch": 1,
+    "message": "accepted"
+  },
+  "mode_hold": {
+    "accepted": true,
+    "current_mode": 0,
+    "epoch": 2,
+    "message": "accepted"
+  },
+  "results": [
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_00",
+      "goal_map": [
+        -0.05249999999999999,
+        0.77,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.0013061160398946839,
+        3.600446786553926,
+        -1.5698230543219112
+      ],
+      "status": "ABORTED",
+      "goal_status": 6,
+      "arrival_error_m": 20.7827,
+      "arrival_yaw_error_rad": 1.5275,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 0.4,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": 25.829,
+      "message": "",
+      "map_pose_after": [
+        19.618766347918054,
+        7.475389140014869,
+        -1.5275494318961411
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_01",
+      "goal_map": [
+        -0.05249999999999999,
+        1.07,
+        0.0
+      ],
+      "map_pose_start": [
+        24.645338864115274,
+        14.531801812663247,
+        -1.5140761189959322
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_02",
+      "goal_map": [
+        -0.05249999999999999,
+        1.3699999999999999,
+        0.0
+      ],
+      "map_pose_start": [
+        24.645338864115274,
+        14.531801812663247,
+        -1.5140761189959322
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_03",
+      "goal_map": [
+        -0.05249999999999999,
+        1.67,
+        0.0
+      ],
+      "map_pose_start": [
+        24.645338864115274,
+        14.531801812663247,
+        -1.5140761189959322
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_04",
+      "goal_map": [
+        -0.05249999999999999,
+        1.97,
+        0.0
+      ],
+      "map_pose_start": [
+        24.645338864115274,
+        14.531801812663247,
+        -1.5140761189959322
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_05",
+      "goal_map": [
+        -0.05249999999999999,
+        2.27,
+        0.0
+      ],
+      "map_pose_start": [
+        24.645338864115274,
+        14.531801812663247,
+        -1.5140761189959322
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    }
+  ],
+  "success_count": 0,
+  "attempt_count": 6,
+  "stopped_on_failure": false,
+  "hardening_note": "200s goal timeout, all 6 thesis_shelf goals in one batch: goal 00 ABORTED after a REAL collision with divider_black_13 at sim base=(-0.074,0.317); sim froze; Nav2 deactivated; goals 01-05 REJECTED. ICP pose was ~0.27 m + ~19 deg off ground truth near the group-1 corner before the preceding collision."
+}

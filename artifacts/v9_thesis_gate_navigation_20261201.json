@@ -1,0 +1,181 @@
+{
+  "scope": "v9_known_map_viewpoint_navigation_MuJoCo_NOT_PHYSICAL",
+  "physical_verification": false,
+  "object_detection_or_grasp": false,
+  "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+  "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+  "viewpoint_count": 6,
+  "ready": true,
+  "mode_nav2": {
+    "accepted": true,
+    "current_mode": 1,
+    "epoch": 1,
+    "message": "accepted"
+  },
+  "mode_hold": {
+    "accepted": true,
+    "current_mode": 0,
+    "epoch": 2,
+    "message": "accepted"
+  },
+  "results": [
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_00",
+      "goal_map": [
+        -0.05249999999999999,
+        0.77,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.0005952922111140263,
+        3.60100519565628,
+        -1.570186866198948
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 0.2167,
+      "arrival_yaw_error_rad": 0.6918,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -0.03695977692964231,
+        0.9861392380437595,
+        -0.6917685939783612
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_01",
+      "goal_map": [
+        -0.05249999999999999,
+        1.07,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.05036790868438573,
+        0.8018354330382258,
+        -0.694684529980691
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 0.3443,
+      "arrival_yaw_error_rad": 0.3524,
+      "max_nav_linear_mps": 0.0455,
+      "max_nav_angular_rps": 0.4,
+      "max_selected_linear_mps": 0.0455,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        0.022511210175817142,
+        0.7339562301569003,
+        -0.35243523871525184
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_02",
+      "goal_map": [
+        -0.05249999999999999,
+        1.3699999999999999,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.16500893527256066,
+        1.3397491429224662,
+        -0.3464088006276513
+      ],
+      "status": "ABORTED",
+      "goal_status": 6,
+      "arrival_error_m": 142.2552,
+      "arrival_yaw_error_rad": 2.8215,
+      "max_nav_linear_mps": 0.1891,
+      "max_nav_angular_rps": 0.2899,
+      "max_selected_linear_mps": 0.1891,
+      "max_selected_angular_rps": 0.2899,
+      "duration_sec": 37.011,
+      "message": "",
+      "map_pose_after": [
+        130.41234919133848,
+        58.07498659392918,
+        2.821513788868838
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_03",
+      "goal_map": [
+        -0.05249999999999999,
+        1.67,
+        0.0
+      ],
+      "map_pose_start": [
+        221.5096245517287,
+        130.2022760962155,
+        2.9896798007431116
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_04",
+      "goal_map": [
+        -0.05249999999999999,
+        1.97,
+        0.0
+      ],
+      "map_pose_start": [
+        221.5096245517287,
+        130.2022760962155,
+        2.9896798007431116
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    },
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_05",
+      "goal_map": [
+        -0.05249999999999999,
+        2.27,
+        0.0
+      ],
+      "map_pose_start": [
+        221.5096245517287,
+        130.2022760962155,
+        2.9896798007431116
+      ],
+      "status": "REJECTED",
+      "goal_status": 1,
+      "arrival_error_m": null,
+      "arrival_yaw_error_rad": null,
+      "max_nav_linear_mps": 0.0,
+      "max_nav_angular_rps": 0.0,
+      "max_selected_linear_mps": 0.0,
+      "max_selected_angular_rps": 0.0,
+      "duration_sec": null,
+      "message": "goal rejected by server"
+    }
+  ],
+  "success_count": 0,
+  "attempt_count": 6,
+  "stopped_on_failure": false,
+  "hardening_pass": "wheel translation acceptance gate only (continuous_wheel_position_gate=0.20m)",
+  "finding": "The gate correctly intercepted every aliased continuous-ICP translation and the wheel-anchored LOCAL_RECOVERY re-derived the correct pose, but in the self-similar centre aisle the raw LIO-seeded initial guess aliases by 0.2-0.8 m about every 0.2-0.3 m of travel, so the robot thrashes: hold -> recovery (~3-12 s) -> short drive -> hold again. Goals 00/01 each hit the 90 s runner timeout (goal 00 reached within 0.22 m / 40 deg of the goal), then the stack diverged on goal 02. Root cause is the LIO-seeded ICP basin, addressed by the follow-up seed switch."
+}

@@ -38,6 +38,12 @@ def generate_launch_description():
             DeclareLaunchArgument("publish_ground_truth_odom_tf", default_value="false"),
             DeclareLaunchArgument("start_lio_odom_tf_bridge", default_value="false"),
             DeclareLaunchArgument("align_lio_odom_to_wheel", default_value="false"),
+            # "lio" = estimator odometry (wheel-anchored); "wheel" = wheel
+            # odometry owns odom->base_link and FAST-LIO only supplies the
+            # robot-relative body cloud.  The v9 Nav2 chain uses "wheel" so the
+            # weakly-observable forward drift of the estimator can never
+            # corrupt Nav2's continuous odom frame.
+            DeclareLaunchArgument("lio_odom_source", default_value="lio"),
             Node(
                 package="openflex_thesis_mujoco",
                 executable="mujoco_bridge",
@@ -101,6 +107,7 @@ def generate_launch_description():
                 parameters=[{
                     "use_sim_time": True,
                     "align_to_wheel_odom": LaunchConfiguration("align_lio_odom_to_wheel"),
+                    "odom_source": LaunchConfiguration("lio_odom_source"),
                 }],
             ),
         ]

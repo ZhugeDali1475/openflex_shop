@@ -1,0 +1,633 @@
+{
+  "scope": "v9_known_map_thesis6_viewpoint_navigation_MuJoCo_NOT_PHYSICAL",
+  "physical_verification": false,
+  "object_detection_or_grasp": false,
+  "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+  "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+  "viewpoint_set": "thesis_shelf six observe points (x=-0.052, y=0.77/1.07/1.37/1.67/1.97/2.27)",
+  "date": "2026-12-01",
+  "config_change": {
+    "icp_registration.src": "pure-rotation wheel anchor now pairs the map pose with last_accepted_wheel_* from the SAME accepted frame (propagateFromWheel), instead of the stale map pose vs the current wheel pose",
+    "icp_v9_nav2.yaml": "new pure_rotation_freeze_full_pose: true - during the pure-rotation window hold the full map->odom pose (translation AND yaw) at the wheel-propagated prediction",
+    "not_changed": [
+      "frozen map",
+      "known_map_profile",
+      "inflation/collision gates",
+      "MUJOCO safety stop",
+      "continuous_degeneracy_min_condition"
+    ]
+  },
+  "before_fix_baseline": {
+    "config": "wheel-odom + degeneracy fusion, without pure_rotation_freeze_full_pose",
+    "total": "13/18 goals SUCCEEDED",
+    "runs": {
+      "run1": {
+        "success": "3/6",
+        "localization_diagnostic": {
+          "samples": 2658,
+          "max_pos_err_m": 0.272,
+          "final_pos_err_m": 0.232,
+          "max_yaw_err_deg": 18.4,
+          "final_yaw_err_deg": 17.9,
+          "note": "MAPBASE(map->base_link, localization) vs TRUTH(/swerve_drive_controller/odom == MuJoCo simulated base pose). Oracle is diagnostic only, never a reported result."
+        }
+      },
+      "run2": {
+        "success": "4/6",
+        "localization_diagnostic": {
+          "samples": 1835,
+          "max_pos_err_m": 0.248,
+          "final_pos_err_m": 0.24,
+          "max_yaw_err_deg": 13.2,
+          "final_yaw_err_deg": 13.0,
+          "note": "MAPBASE(map->base_link, localization) vs TRUTH(/swerve_drive_controller/odom == MuJoCo simulated base pose). Oracle is diagnostic only, never a reported result."
+        }
+      },
+      "run3": {
+        "success": "6/6",
+        "localization_diagnostic": {
+          "samples": 286,
+          "max_pos_err_m": 0.126,
+          "final_pos_err_m": 0.123,
+          "max_yaw_err_deg": 17.0,
+          "final_yaw_err_deg": 16.9,
+          "note": "MAPBASE(map->base_link, localization) vs TRUTH(/swerve_drive_controller/odom == MuJoCo simulated base pose). Oracle is diagnostic only, never a reported result."
+        }
+      }
+    },
+    "conclusion": "map->base_link yaw error grew in steps at each terminal rotation and latched at 13-18 deg; position error 0.13-0.27 m; goals 03/04/05 TIMEOUT in run1/run2"
+  },
+  "after_fix": {
+    "total": "18/18 goals SUCCEEDED (3 independent single-process 6/6 runs)",
+    "runs": [
+      {
+        "run": 1,
+        "success_count": 6,
+        "attempt_count": 6,
+        "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+        "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+        "results": [
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_00",
+            "goal_map": [
+              -0.05249999999999999,
+              0.77,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.000993882226144876,
+              3.5997475618765598,
+              -1.5699713238393216
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0656,
+            "arrival_yaw_error_rad": 0.0246,
+            "max_nav_linear_mps": 0.25,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.25,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 17.72,
+            "message": "",
+            "map_pose_after": [
+              -0.08351976248597046,
+              0.8278114405898536,
+              -0.024625643402180077
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_01",
+            "goal_map": [
+              -0.05249999999999999,
+              1.07,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.08351976346163831,
+              0.8278114413164174,
+              0.014736122975446552
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.055,
+            "arrival_yaw_error_rad": 0.0341,
+            "max_nav_linear_mps": 0.0334,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.0334,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 3.33,
+            "message": "",
+            "map_pose_after": [
+              -0.0717161594403161,
+              1.0184242535576313,
+              0.03405075287646335
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_02",
+            "goal_map": [
+              -0.05249999999999999,
+              1.3699999999999999,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.07171748060468434,
+              1.0184032195445472,
+              -0.023421323900990856
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0375,
+            "arrival_yaw_error_rad": 0.0277,
+            "max_nav_linear_mps": 0.1818,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.1818,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 9.52,
+            "message": "",
+            "map_pose_after": [
+              -0.05061330388587703,
+              1.3325671576088947,
+              0.027673877103340377
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_03",
+            "goal_map": [
+              -0.05249999999999999,
+              1.67,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.05825543613192764,
+              1.3429495680384325,
+              -0.06340052621139783
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0463,
+            "arrival_yaw_error_rad": 0.0863,
+            "max_nav_linear_mps": 0.2045,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.2045,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 12.93,
+            "message": "",
+            "map_pose_after": [
+              -0.045809108632814705,
+              1.6241374143902556,
+              0.0862731293919099
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_04",
+            "goal_map": [
+              -0.05249999999999999,
+              1.97,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.04222119923132095,
+              1.6242671918413023,
+              -0.03172534937128085
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0491,
+            "arrival_yaw_error_rad": 0.0539,
+            "max_nav_linear_mps": 0.2273,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.2273,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 11.79,
+            "message": "",
+            "map_pose_after": [
+              -0.058041095084065075,
+              1.9212173690104526,
+              0.053940526413372006
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_05",
+            "goal_map": [
+              -0.05249999999999999,
+              2.27,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.05804109508406552,
+              1.921217369010453,
+              -0.03474140645447769
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.046,
+            "arrival_yaw_error_rad": 0.0297,
+            "max_nav_linear_mps": 0.0668,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.0668,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 5.0,
+            "message": "",
+            "map_pose_after": [
+              -0.07092325916404464,
+              2.227805920202364,
+              0.029695458002108495
+            ]
+          }
+        ],
+        "localization_diagnostic": {
+          "samples": 333,
+          "max_pos_err_m": 0.073,
+          "final_pos_err_m": 0.063,
+          "max_yaw_err_deg": 8.4,
+          "final_yaw_err_deg": 6.3,
+          "note": "MAPBASE(map->base_link, localization) vs TRUTH(/swerve_drive_controller/odom == MuJoCo simulated base pose). Oracle is diagnostic only, never a reported result."
+        }
+      },
+      {
+        "run": 2,
+        "success_count": 6,
+        "attempt_count": 6,
+        "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+        "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+        "results": [
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_00",
+            "goal_map": [
+              -0.05249999999999999,
+              0.77,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.0009974178644222278,
+              3.599728883801551,
+              -1.5699707532298057
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0705,
+            "arrival_yaw_error_rad": 0.0389,
+            "max_nav_linear_mps": 0.25,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.25,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 17.12,
+            "message": "",
+            "map_pose_after": [
+              -0.09090510157474686,
+              0.829145460712097,
+              -0.03893953813514177
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_01",
+            "goal_map": [
+              -0.05249999999999999,
+              1.07,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.09090510157474689,
+              0.8291454607120966,
+              0.013142165207396228
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0365,
+            "arrival_yaw_error_rad": 0.024,
+            "max_nav_linear_mps": 0.0455,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.0455,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 4.2,
+            "message": "",
+            "map_pose_after": [
+              -0.08871243888644487,
+              1.0655656787384662,
+              0.02396513150861617
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_02",
+            "goal_map": [
+              -0.05249999999999999,
+              1.3699999999999999,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.0887123477032128,
+              1.0655645386462012,
+              -0.031435664333829355
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0196,
+            "arrival_yaw_error_rad": 0.0251,
+            "max_nav_linear_mps": 0.1364,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.1364,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 9.12,
+            "message": "",
+            "map_pose_after": [
+              -0.054233377287807374,
+              1.3504584767209487,
+              0.025076580987082434
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_03",
+            "goal_map": [
+              -0.05249999999999999,
+              1.67,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.054233377287807465,
+              1.3504584767209493,
+              -0.03368724319528213
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0415,
+            "arrival_yaw_error_rad": 0.0413,
+            "max_nav_linear_mps": 0.2273,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.2273,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 12.93,
+            "message": "",
+            "map_pose_after": [
+              -0.043727385139390035,
+              1.629485512617633,
+              0.04126625772754468
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_04",
+            "goal_map": [
+              -0.05249999999999999,
+              1.97,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.043727385139389854,
+              1.6294855126176337,
+              -0.018416612142537443
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0426,
+            "arrival_yaw_error_rad": 0.0369,
+            "max_nav_linear_mps": 0.2273,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.2273,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 13.72,
+            "message": "",
+            "map_pose_after": [
+              -0.048611868105318895,
+              1.927587819132186,
+              0.03687517180509499
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_05",
+            "goal_map": [
+              -0.05249999999999999,
+              2.27,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.04861186810531917,
+              1.9275878191321858,
+              -0.01516654427087975
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0646,
+            "arrival_yaw_error_rad": 0.0503,
+            "max_nav_linear_mps": 0.0179,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.0179,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 4.27,
+            "message": "",
+            "map_pose_after": [
+              -0.08579706042072456,
+              2.214678377828412,
+              0.050303792980515745
+            ]
+          }
+        ],
+        "localization_diagnostic": {
+          "samples": 342,
+          "max_pos_err_m": 0.142,
+          "final_pos_err_m": 0.142,
+          "max_yaw_err_deg": 10.1,
+          "final_yaw_err_deg": 7.8,
+          "note": "MAPBASE(map->base_link, localization) vs TRUTH(/swerve_drive_controller/odom == MuJoCo simulated base pose). Oracle is diagnostic only, never a reported result."
+        }
+      },
+      {
+        "run": 3,
+        "success_count": 6,
+        "attempt_count": 6,
+        "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+        "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+        "results": [
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_00",
+            "goal_map": [
+              -0.05249999999999999,
+              0.77,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.0009970842988196653,
+              3.5997358782804225,
+              -1.569970807421121
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0654,
+            "arrival_yaw_error_rad": 0.0314,
+            "max_nav_linear_mps": 0.25,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.25,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 17.99,
+            "message": "",
+            "map_pose_after": [
+              -0.07891752033513569,
+              0.8298187201653093,
+              -0.03144791649511856
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_01",
+            "goal_map": [
+              -0.05249999999999999,
+              1.07,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.0789175203351363,
+              0.8298187201653091,
+              0.04427380239152335
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0304,
+            "arrival_yaw_error_rad": 0.0134,
+            "max_nav_linear_mps": 0.0387,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.0387,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 5.06,
+            "message": "",
+            "map_pose_after": [
+              -0.08093173291106966,
+              1.0806759448619407,
+              -0.013444845041816195
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_02",
+            "goal_map": [
+              -0.05249999999999999,
+              1.3699999999999999,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.08093173299279965,
+              1.0806759446825336,
+              -0.07949543700535903
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0548,
+            "arrival_yaw_error_rad": 0.0605,
+            "max_nav_linear_mps": 0.1364,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.1364,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 9.06,
+            "message": "",
+            "map_pose_after": [
+              -0.06440521940238927,
+              1.3165485161679755,
+              0.060516161853570526
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_03",
+            "goal_map": [
+              -0.05249999999999999,
+              1.67,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.06440521940238939,
+              1.3165485161679746,
+              -0.005525976564899271
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0364,
+            "arrival_yaw_error_rad": 0.0488,
+            "max_nav_linear_mps": 0.2279,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.2279,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 13.26,
+            "message": "",
+            "map_pose_after": [
+              -0.018904601954804118,
+              1.683985543203514,
+              0.048829185489417025
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_04",
+            "goal_map": [
+              -0.05249999999999999,
+              1.97,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.006873877201519607,
+              1.6834474591270845,
+              -0.0694839208297883
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0465,
+            "arrival_yaw_error_rad": 0.0192,
+            "max_nav_linear_mps": 0.18,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.18,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 13.12,
+            "message": "",
+            "map_pose_after": [
+              -0.05314896915092396,
+              1.923536017783506,
+              0.019191227980278516
+            ]
+          },
+          {
+            "viewpoint_id": "shelf_view_thesis_shelf_05",
+            "goal_map": [
+              -0.05249999999999999,
+              2.27,
+              0.0
+            ],
+            "map_pose_start": [
+              -0.07608219422484885,
+              1.918693701286417,
+              -0.06932653408761928
+            ],
+            "status": "SUCCEEDED",
+            "goal_status": 4,
+            "arrival_error_m": 0.0664,
+            "arrival_yaw_error_rad": 0.0127,
+            "max_nav_linear_mps": 0.0682,
+            "max_nav_angular_rps": 0.4,
+            "max_selected_linear_mps": 0.0682,
+            "max_selected_angular_rps": 0.4,
+            "duration_sec": 5.06,
+            "message": "",
+            "map_pose_after": [
+              -0.08502608978535836,
+              2.2121660999171295,
+              -0.012656800678686705
+            ]
+          }
+        ],
+        "localization_diagnostic": {
+          "samples": 347,
+          "max_pos_err_m": 0.102,
+          "final_pos_err_m": 0.101,
+          "max_yaw_err_deg": 9.4,
+          "final_yaw_err_deg": 7.6,
+          "note": "MAPBASE(map->base_link, localization) vs TRUTH(/swerve_drive_controller/odom == MuJoCo simulated base pose). Oracle is diagnostic only, never a reported result."
+        }
+      }
+    ]
+  },
+  "acceptance": {
+    "all_six_reachable_online": true,
+    "mu_jo_co_safety_stop": 0,
+    "degraded": 0,
+    "lost": 0,
+    "dual_icp": 0,
+    "reverse_cmd_vel_rejected": 0,
+    "residual_non_blocking": "~8-10 deg transient map->base yaw lag during the large turn-around at the aisle top (rotating-while-translating frames are outside the pure-rotation freeze, plus TF timestamp phase lag); partial recovery after the turn stops; all goals still within arrival tolerance"
+  },
+  "code_hashes": {
+    "icp_registration.cpp": "b2c17fed96483db9",
+    "icp_v9_nav2.yaml": "445278cd86c304f8"
+  }
+}
