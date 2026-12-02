@@ -1,0 +1,86 @@
+{
+  "scope": "stage6_visual_grasp_execution_and_independent_attachment",
+  "mode": "plan_only",
+  "trajectory_execution": false,
+  "robot_motion_executed": false,
+  "grasp_execution_authorized": false,
+  "object_memory_used": false,
+  "physical_verification": false,
+  "color": "red",
+  "obstacle_margin_m": 0.006,
+  "phases": [],
+  "fail_closed": true,
+  "failure_reasons": [
+    "detection:target_absent"
+  ],
+  "detection": {
+    "query": "红色的快递盒",
+    "requested_color": "red",
+    "outcome": "failed",
+    "reason": "target_absent",
+    "selection_reason": "no target-colour candidate and the slot is not occluded",
+    "selected_object_id": null,
+    "selected_candidate_id": null,
+    "selected_perception_track_id": null,
+    "candidates": [],
+    "region": {
+      "expected_px": null,
+      "expected_depth_m": null,
+      "observed_depth_m": null,
+      "state": "unknown",
+      "detail": "no registered slot supplied"
+    },
+    "frame_sha256": "669635b0055145a97004760dc9d4d0b083fb7b07f6f9ca8c4fc5044c9031d1c7",
+    "model_output": {
+      "extractor": "saturated_hue_blob_segmenter_v1",
+      "frame_sha256": "669635b0055145a97004760dc9d4d0b083fb7b07f6f9ca8c4fc5044c9031d1c7",
+      "color_masks": {
+        "red": 0,
+        "blue": 0,
+        "green": 0,
+        "yellow": 0,
+        "magenta": 0
+      },
+      "candidate_count": 0,
+      "max_aspect_ratio": 4.0,
+      "slot_verdict": "unknown",
+      "depth_valid_fraction": 0.951042,
+      "pose_source": "image_depth_backprojection_map_frame",
+      "yaw_source": "unobserved_default_zero_not_object_orientation"
+    },
+    "selection_basis": "image_derived_candidates_not_oracle_object_id",
+    "physical_verification": false
+  },
+  "map_to_odom": {
+    "parent": "map",
+    "child": "odom",
+    "translation_xyz": [
+      0.0,
+      0.0,
+      0.17
+    ],
+    "quaternion_xyzw": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "map_to_base_link": {
+    "parent": "map",
+    "child": "base_link",
+    "translation_xyz": [
+      0.5,
+      0.53,
+      0.17
+    ],
+    "quaternion_xyzw": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "shelf_scene_sha256": "9c6083e952e5f040a637572fc34f353f0fe88f35af56c9590a34e74bb85f495c",
+  "probe_source_sha256": "629ec25b7d7739d7134bb0ea3dbe0a81f06bf48d0cf200dccc4c506555137ce8"
+}

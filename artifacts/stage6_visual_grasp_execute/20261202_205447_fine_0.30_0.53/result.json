@@ -1,0 +1,13 @@
+{
+  "mode": "plan_only",
+  "trajectory_execution": false,
+  "robot_motion_executed": false,
+  "grasp_execution_authorized": false,
+  "object_memory_used": false,
+  "physical_verification": false,
+  "fail_closed": true,
+  "failure_reasons": [
+    "probe_exception:\"base_link\" passed to lookupTransform argument target_frame does not exist. "
+  ],
+  "error": "\"base_link\" passed to lookupTransform argument target_frame does not exist. "
+}

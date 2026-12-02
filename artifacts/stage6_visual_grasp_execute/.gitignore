@@ -1,0 +1,3 @@
+# Raw diagnostic point-cloud dumps (product/scene cloud) are kept in the working
+# tree only; the hashed, human-readable evidence lives in each result.json.
+*.npy

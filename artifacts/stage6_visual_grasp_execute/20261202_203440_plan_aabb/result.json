@@ -1,0 +1,925 @@
+{
+  "scope": "stage6_visual_grasp_execution_and_independent_attachment",
+  "mode": "plan_only",
+  "trajectory_execution": false,
+  "robot_motion_executed": false,
+  "grasp_execution_authorized": false,
+  "object_memory_used": false,
+  "physical_verification": false,
+  "color": "red",
+  "obstacle_margin_m": 0.006,
+  "phases": [],
+  "fail_closed": true,
+  "failure_reasons": [
+    "no_candidate_with_reachable_ik"
+  ],
+  "detection": {
+    "query": "红色的快递盒",
+    "requested_color": "red",
+    "outcome": "authorized",
+    "reason": "target_visible",
+    "selection_reason": "unique visible target-colour candidate in the full frame; depth and pose confirmed from the live frame",
+    "selected_object_id": null,
+    "selected_candidate_id": "color[red]#1",
+    "selected_perception_track_id": "track_7bc01ea2430f_color[red]#1",
+    "candidates": [
+      {
+        "candidate_id": "color[red]#1",
+        "color": "red",
+        "confidence": 0.99,
+        "depth_m": 0.467,
+        "pose_xyzyaw": [
+          0.9202542306977588,
+          0.531362023125534,
+          1.0209445255469958,
+          0.0
+        ],
+        "visible": true,
+        "pixel_count": 586,
+        "bbox_px": [
+          148,
+          214,
+          171,
+          239
+        ]
+      }
+    ],
+    "region": {
+      "expected_px": null,
+      "expected_depth_m": null,
+      "observed_depth_m": null,
+      "state": "unknown",
+      "detail": "no registered slot supplied"
+    },
+    "frame_sha256": "7bc01ea2430fb5445731d9da7573e426f3bf348cfc5e80ed3354470e514ddea7",
+    "model_output": {
+      "extractor": "saturated_hue_blob_segmenter_v1",
+      "frame_sha256": "7bc01ea2430fb5445731d9da7573e426f3bf348cfc5e80ed3354470e514ddea7",
+      "color_masks": {
+        "red": 3588,
+        "blue": 0,
+        "green": 0,
+        "yellow": 0,
+        "magenta": 0
+      },
+      "candidate_count": 1,
+      "max_aspect_ratio": 4.0,
+      "slot_verdict": "unknown",
+      "depth_valid_fraction": 0.751172,
+      "pose_source": "image_depth_backprojection_map_frame",
+      "yaw_source": "unobserved_default_zero_not_object_orientation",
+      "identity_source": "visual_frame_candidate",
+      "mujoco_object_id_used": false,
+      "legacy_slot_binding": false
+    },
+    "selection_basis": "image_derived_candidates_not_oracle_object_id",
+    "physical_verification": false
+  },
+  "map_to_odom": {
+    "parent": "map",
+    "child": "odom",
+    "translation_xyz": [
+      0.0,
+      0.0,
+      0.17
+    ],
+    "quaternion_xyzw": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "map_to_base_link": {
+    "parent": "map",
+    "child": "base_link",
+    "translation_xyz": [
+      0.2,
+      0.53,
+      0.17
+    ],
+    "quaternion_xyzw": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "perception": {
+    "planning_request": true,
+    "perception_track_id": "track_7bc01ea2430f_color[red]#1",
+    "task_target": "红色的快递盒",
+    "planning_frame": "map",
+    "camera_frame": "thesis_head_color_optical_frame",
+    "robot_state": {
+      "joint_names": [
+        "fl_steering_joint",
+        "fl_wheel_joint",
+        "fr_steering_joint",
+        "fr_wheel_joint",
+        "bl_steering_joint",
+        "bl_wheel_joint",
+        "br_steering_joint",
+        "br_wheel_joint",
+        "lift_joint",
+        "openarmx_left_joint1",
+        "openarmx_left_joint2",
+        "openarmx_left_joint3",
+        "openarmx_left_joint4",
+        "openarmx_left_joint5",
+        "openarmx_left_joint6",
+        "openarmx_left_joint7",
+        "openarmx_left_finger_joint1",
+        "openarmx_left_finger_joint2",
+        "openarmx_right_joint1",
+        "openarmx_right_joint2",
+        "openarmx_right_joint3",
+        "openarmx_right_joint4",
+        "openarmx_right_joint5",
+        "openarmx_right_joint6",
+        "openarmx_right_joint7",
+        "openarmx_right_finger_joint1",
+        "openarmx_right_finger_joint2",
+        "openarmx_head_pitch_joint",
+        "openarmx_head_yaw_joint"
+      ],
+      "joint_positions": [
+        -1.9614207507194573e-13,
+        7.973252782571054e-10,
+        3.5875075183008735e-14,
+        -2.2160678230928228e-10,
+        7.679417666505347e-15,
+        -7.373322315738093e-11,
+        -6.256253858394141e-14,
+        2.557438973856138e-10,
+        1.4452533712625396e-12,
+        -2.8,
+        -1.2,
+        0.4,
+        1.2,
+        0.0,
+        0.0,
+        0.0,
+        0.03700301903074138,
+        0.036985197987188294,
+        -9.454303849123579e-13,
+        9.025666593152868e-08,
+        -1.2631962555401216e-13,
+        -3.0640118628225537e-15,
+        -4.039035923334877e-13,
+        2.1437111173259952e-12,
+        -4.873434793872533e-14,
+        0.04000003330717841,
+        0.040000033505154194,
+        0.0003214939336862852,
+        8.659905128321479e-16
+      ]
+    },
+    "candidates": [
+      {
+        "candidate_id": "geometric_grasp_0",
+        "position_planning_xyz": [
+          0.9384522012614607,
+          0.5314538136417455,
+          1.0102460484177795
+        ],
+        "quaternion_xyzw_planning": [
+          -0.8738370206805116,
+          0.023928906615478182,
+          -0.4854027051690353,
+          0.014848654180683762
+        ],
+        "score": 1.0,
+        "required_width_m": 0.0762589962311968
+      },
+      {
+        "candidate_id": "geometric_grasp_1",
+        "position_planning_xyz": [
+          0.9384522012614607,
+          0.5314538136417455,
+          1.0102460484177795
+        ],
+        "quaternion_xyzw_planning": [
+          -0.744800605368892,
+          0.4576415513540455,
+          -0.41294674665173076,
+          0.25556066431699975
+        ],
+        "score": 0.9,
+        "required_width_m": 0.0762589962311968
+      },
+      {
+        "candidate_id": "geometric_grasp_2",
+        "position_planning_xyz": [
+          0.9384522012614607,
+          0.5314538136417455,
+          1.0102460484177795
+        ],
+        "quaternion_xyzw_planning": [
+          -0.4161954693264663,
+          0.76872951198437,
+          -0.22984204085203552,
+          0.4277954008324144
+        ],
+        "score": 0.8,
+        "required_width_m": 0.0762589962311968
+      }
+    ],
+    "collision_scene": {
+      "target_aabb": {
+        "min_xyz": [
+          0.9022498665160086,
+          0.4785609595996407,
+          0.8551956417404559
+        ],
+        "max_xyz": [
+          1.107307689595013,
+          0.5849906642889728,
+          1.0339285369110944
+        ]
+      },
+      "static_obstacles": [
+        {
+          "min_xyz": [
+            1.0975000000000001,
+            0.2499999999999999,
+            0.0
+          ],
+          "max_xyz": [
+            1.1025,
+            2.11,
+            1.65
+          ]
+        },
+        {
+          "min_xyz": [
+            0.6975,
+            0.2499999999999999,
+            0.04
+          ],
+          "max_xyz": [
+            1.0975000000000001,
+            2.11,
+            0.060000000000000005
+          ]
+        },
+        {
+          "min_xyz": [
+            0.6965000000000001,
+            0.2499999999999999,
+            0.04
+          ],
+          "max_xyz": [
+            0.7005000000000001,
+            2.11,
+            0.060000000000000005
+          ]
+        },
+        {
+          "min_xyz": [
+            1.1025000000000003,
+            0.2499999999999999,
+            0.04
+          ],
+          "max_xyz": [
+            1.5025000000000002,
+            2.11,
+            0.060000000000000005
+          ]
+        },
+        {
+          "min_xyz": [
+            1.4995,
+            0.2499999999999999,
+            0.04
+          ],
+          "max_xyz": [
+            1.5035,
+            2.11,
+            0.060000000000000005
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7975000000000001,
+            0.2499999999999999,
+            0.44
+          ],
+          "max_xyz": [
+            1.0975000000000001,
+            2.11,
+            0.46
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7965000000000001,
+            0.2499999999999999,
+            0.44
+          ],
+          "max_xyz": [
+            0.8005000000000001,
+            2.11,
+            0.46
+          ]
+        },
+        {
+          "min_xyz": [
+            1.1025000000000003,
+            0.2499999999999999,
+            0.44
+          ],
+          "max_xyz": [
+            1.4025,
+            2.11,
+            0.46
+          ]
+        },
+        {
+          "min_xyz": [
+            1.3995,
+            0.2499999999999999,
+            0.44
+          ],
+          "max_xyz": [
+            1.4035,
+            2.11,
+            0.46
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7975000000000001,
+            0.2499999999999999,
+            0.84
+          ],
+          "max_xyz": [
+            1.0975000000000001,
+            2.11,
+            0.86
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7965000000000001,
+            0.2499999999999999,
+            0.84
+          ],
+          "max_xyz": [
+            0.8005000000000001,
+            2.11,
+            0.86
+          ]
+        },
+        {
+          "min_xyz": [
+            1.1025000000000003,
+            0.2499999999999999,
+            0.84
+          ],
+          "max_xyz": [
+            1.4025,
+            2.11,
+            0.86
+          ]
+        },
+        {
+          "min_xyz": [
+            1.3995,
+            0.2499999999999999,
+            0.84
+          ],
+          "max_xyz": [
+            1.4035,
+            2.11,
+            0.86
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7975000000000001,
+            0.2499999999999999,
+            1.24
+          ],
+          "max_xyz": [
+            1.0975000000000001,
+            2.11,
+            1.26
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7965000000000001,
+            0.2499999999999999,
+            1.24
+          ],
+          "max_xyz": [
+            0.8005000000000001,
+            2.11,
+            1.26
+          ]
+        },
+        {
+          "min_xyz": [
+            1.1025000000000003,
+            0.2499999999999999,
+            1.24
+          ],
+          "max_xyz": [
+            1.4025,
+            2.11,
+            1.26
+          ]
+        },
+        {
+          "min_xyz": [
+            1.3995,
+            0.2499999999999999,
+            1.24
+          ],
+          "max_xyz": [
+            1.4035,
+            2.11,
+            1.26
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7975000000000001,
+            0.2499999999999999,
+            1.64
+          ],
+          "max_xyz": [
+            1.0975000000000001,
+            2.11,
+            1.66
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7965000000000001,
+            0.2499999999999999,
+            1.64
+          ],
+          "max_xyz": [
+            0.8005000000000001,
+            2.11,
+            1.66
+          ]
+        },
+        {
+          "min_xyz": [
+            1.1025000000000003,
+            0.2499999999999999,
+            1.64
+          ],
+          "max_xyz": [
+            1.4025,
+            2.11,
+            1.66
+          ]
+        },
+        {
+          "min_xyz": [
+            1.3995,
+            0.2499999999999999,
+            1.64
+          ],
+          "max_xyz": [
+            1.4035,
+            2.11,
+            1.66
+          ]
+        }
+      ]
+    },
+    "oracle_input": false,
+    "object_memory_used": false,
+    "physical_verification": false
+  },
+  "target_point_count": 586,
+  "candidate_source": "explicit_geometric_backend",
+  "grasp_point_mode": "aabb_center",
+  "target_aabb_planning": {
+    "min_xyz": [
+      0.9022498665160086,
+      0.4785609595996407,
+      0.8551956417404559
+    ],
+    "max_xyz": [
+      1.107307689595013,
+      0.5849906642889728,
+      1.0339285369110944
+    ]
+  },
+  "scene_readback_ids": [
+    "visual_shelf_00",
+    "visual_shelf_01",
+    "visual_shelf_02",
+    "visual_shelf_03",
+    "visual_shelf_04",
+    "visual_shelf_05",
+    "visual_shelf_06",
+    "visual_shelf_07",
+    "visual_shelf_08",
+    "visual_shelf_09",
+    "visual_shelf_10",
+    "visual_shelf_11",
+    "visual_shelf_12",
+    "visual_shelf_13",
+    "visual_shelf_14",
+    "visual_shelf_15",
+    "visual_shelf_16",
+    "visual_shelf_17",
+    "visual_shelf_18",
+    "visual_shelf_19",
+    "visual_shelf_20"
+  ],
+  "applied_obstacles": [
+    {
+      "id": "visual_shelf_00",
+      "min_xyz": [
+        1.0915000000000001,
+        0.24399999999999988,
+        -0.006
+      ],
+      "max_xyz": [
+        1.1085,
+        2.1159999999999997,
+        1.656
+      ]
+    },
+    {
+      "id": "visual_shelf_01",
+      "min_xyz": [
+        0.6915,
+        0.24399999999999988,
+        0.034
+      ],
+      "max_xyz": [
+        1.1035000000000001,
+        2.1159999999999997,
+        0.066
+      ]
+    },
+    {
+      "id": "visual_shelf_02",
+      "min_xyz": [
+        0.6905000000000001,
+        0.24399999999999988,
+        0.034
+      ],
+      "max_xyz": [
+        0.7065000000000001,
+        2.1159999999999997,
+        0.066
+      ]
+    },
+    {
+      "id": "visual_shelf_03",
+      "min_xyz": [
+        1.0965000000000003,
+        0.24399999999999988,
+        0.034
+      ],
+      "max_xyz": [
+        1.5085000000000002,
+        2.1159999999999997,
+        0.066
+      ]
+    },
+    {
+      "id": "visual_shelf_04",
+      "min_xyz": [
+        1.4935,
+        0.24399999999999988,
+        0.034
+      ],
+      "max_xyz": [
+        1.5095,
+        2.1159999999999997,
+        0.066
+      ]
+    },
+    {
+      "id": "visual_shelf_05",
+      "min_xyz": [
+        0.7915000000000001,
+        0.24399999999999988,
+        0.434
+      ],
+      "max_xyz": [
+        1.1035000000000001,
+        2.1159999999999997,
+        0.466
+      ]
+    },
+    {
+      "id": "visual_shelf_06",
+      "min_xyz": [
+        0.7905000000000001,
+        0.24399999999999988,
+        0.434
+      ],
+      "max_xyz": [
+        0.8065000000000001,
+        2.1159999999999997,
+        0.466
+      ]
+    },
+    {
+      "id": "visual_shelf_07",
+      "min_xyz": [
+        1.0965000000000003,
+        0.24399999999999988,
+        0.434
+      ],
+      "max_xyz": [
+        1.4085,
+        2.1159999999999997,
+        0.466
+      ]
+    },
+    {
+      "id": "visual_shelf_08",
+      "min_xyz": [
+        1.3935,
+        0.24399999999999988,
+        0.434
+      ],
+      "max_xyz": [
+        1.4095,
+        2.1159999999999997,
+        0.466
+      ]
+    },
+    {
+      "id": "visual_shelf_09",
+      "min_xyz": [
+        0.7915000000000001,
+        0.24399999999999988,
+        0.834
+      ],
+      "max_xyz": [
+        1.1035000000000001,
+        2.1159999999999997,
+        0.866
+      ]
+    },
+    {
+      "id": "visual_shelf_10",
+      "min_xyz": [
+        0.7905000000000001,
+        0.24399999999999988,
+        0.834
+      ],
+      "max_xyz": [
+        0.8065000000000001,
+        2.1159999999999997,
+        0.866
+      ]
+    },
+    {
+      "id": "visual_shelf_11",
+      "min_xyz": [
+        1.0965000000000003,
+        0.24399999999999988,
+        0.834
+      ],
+      "max_xyz": [
+        1.4085,
+        2.1159999999999997,
+        0.866
+      ]
+    },
+    {
+      "id": "visual_shelf_12",
+      "min_xyz": [
+        1.3935,
+        0.24399999999999988,
+        0.834
+      ],
+      "max_xyz": [
+        1.4095,
+        2.1159999999999997,
+        0.866
+      ]
+    },
+    {
+      "id": "visual_shelf_13",
+      "min_xyz": [
+        0.7915000000000001,
+        0.24399999999999988,
+        1.234
+      ],
+      "max_xyz": [
+        1.1035000000000001,
+        2.1159999999999997,
+        1.266
+      ]
+    },
+    {
+      "id": "visual_shelf_14",
+      "min_xyz": [
+        0.7905000000000001,
+        0.24399999999999988,
+        1.234
+      ],
+      "max_xyz": [
+        0.8065000000000001,
+        2.1159999999999997,
+        1.266
+      ]
+    },
+    {
+      "id": "visual_shelf_15",
+      "min_xyz": [
+        1.0965000000000003,
+        0.24399999999999988,
+        1.234
+      ],
+      "max_xyz": [
+        1.4085,
+        2.1159999999999997,
+        1.266
+      ]
+    },
+    {
+      "id": "visual_shelf_16",
+      "min_xyz": [
+        1.3935,
+        0.24399999999999988,
+        1.234
+      ],
+      "max_xyz": [
+        1.4095,
+        2.1159999999999997,
+        1.266
+      ]
+    },
+    {
+      "id": "visual_shelf_17",
+      "min_xyz": [
+        0.7915000000000001,
+        0.24399999999999988,
+        1.634
+      ],
+      "max_xyz": [
+        1.1035000000000001,
+        2.1159999999999997,
+        1.666
+      ]
+    },
+    {
+      "id": "visual_shelf_18",
+      "min_xyz": [
+        0.7905000000000001,
+        0.24399999999999988,
+        1.634
+      ],
+      "max_xyz": [
+        0.8065000000000001,
+        2.1159999999999997,
+        1.666
+      ]
+    },
+    {
+      "id": "visual_shelf_19",
+      "min_xyz": [
+        1.0965000000000003,
+        0.24399999999999988,
+        1.634
+      ],
+      "max_xyz": [
+        1.4085,
+        2.1159999999999997,
+        1.666
+      ]
+    },
+    {
+      "id": "visual_shelf_20",
+      "min_xyz": [
+        1.3935,
+        0.24399999999999988,
+        1.634
+      ],
+      "max_xyz": [
+        1.4095,
+        2.1159999999999997,
+        1.666
+      ]
+    }
+  ],
+  "candidate_states": [
+    {
+      "candidate_id": "geometric_grasp_0",
+      "required_width_m": 0.0762589962311968,
+      "trials": [
+        {
+          "convention": "oracle_side_up",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        },
+        {
+          "convention": "side_closing_vertical",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        },
+        {
+          "convention": "approach_geometric",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        },
+        {
+          "convention": "side_closing_horizontal",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        },
+        {
+          "convention": "top_down",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        }
+      ]
+    },
+    {
+      "candidate_id": "geometric_grasp_1",
+      "required_width_m": 0.0762589962311968,
+      "trials": [
+        {
+          "convention": "oracle_side_up",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        },
+        {
+          "convention": "side_closing_vertical",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        },
+        {
+          "convention": "approach_geometric",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        },
+        {
+          "convention": "side_closing_horizontal",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        },
+        {
+          "convention": "top_down",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        }
+      ]
+    },
+    {
+      "candidate_id": "geometric_grasp_2",
+      "required_width_m": 0.0762589962311968,
+      "trials": [
+        {
+          "convention": "oracle_side_up",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        },
+        {
+          "convention": "side_closing_vertical",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        },
+        {
+          "convention": "approach_geometric",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        },
+        {
+          "convention": "side_closing_horizontal",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        },
+        {
+          "convention": "top_down",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        }
+      ]
+    }
+  ],
+  "shelf_scene_sha256": "9c6083e952e5f040a637572fc34f353f0fe88f35af56c9590a34e74bb85f495c",
+  "probe_source_sha256": "742580656f36a859b3526aa3582a77796ba95fb55e5cb75b8ba8019996f6891c"
+}

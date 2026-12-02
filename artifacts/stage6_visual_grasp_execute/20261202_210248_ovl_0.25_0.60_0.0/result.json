@@ -1,0 +1,2337 @@
+{
+  "scope": "stage6_visual_grasp_execution_and_independent_attachment",
+  "mode": "plan_only",
+  "trajectory_execution": false,
+  "robot_motion_executed": false,
+  "grasp_execution_authorized": false,
+  "object_memory_used": false,
+  "physical_verification": false,
+  "color": "red",
+  "obstacle_margin_m": 0.006,
+  "phases": [],
+  "fail_closed": false,
+  "failure_reasons": [],
+  "detection": {
+    "query": "红色的快递盒",
+    "requested_color": "red",
+    "outcome": "authorized",
+    "reason": "target_visible",
+    "selection_reason": "unique visible target-colour candidate in the full frame; depth and pose confirmed from the live frame",
+    "selected_object_id": null,
+    "selected_candidate_id": "color[red]#1",
+    "selected_perception_track_id": "track_9b2a0368cbc0_color[red]#1",
+    "candidates": [
+      {
+        "candidate_id": "color[red]#1",
+        "color": "red",
+        "confidence": 0.99,
+        "depth_m": 0.446,
+        "pose_xyzyaw": [
+          0.9492537191474173,
+          0.5312229995294355,
+          1.0217376219442726,
+          0.0
+        ],
+        "visible": true,
+        "pixel_count": 381,
+        "bbox_px": [
+          174,
+          224,
+          200,
+          239
+        ]
+      }
+    ],
+    "region": {
+      "expected_px": null,
+      "expected_depth_m": null,
+      "observed_depth_m": null,
+      "state": "unknown",
+      "detail": "no registered slot supplied"
+    },
+    "frame_sha256": "9b2a0368cbc0d0de177277f77f4699c0f417e8c9c416919d55c8d75aae8f3b90",
+    "model_output": {
+      "extractor": "saturated_hue_blob_segmenter_v1",
+      "frame_sha256": "9b2a0368cbc0d0de177277f77f4699c0f417e8c9c416919d55c8d75aae8f3b90",
+      "color_masks": {
+        "red": 4349,
+        "blue": 0,
+        "green": 0,
+        "yellow": 0,
+        "magenta": 0
+      },
+      "candidate_count": 1,
+      "max_aspect_ratio": 4.0,
+      "slot_verdict": "unknown",
+      "depth_valid_fraction": 0.837357,
+      "pose_source": "image_depth_backprojection_map_frame",
+      "yaw_source": "unobserved_default_zero_not_object_orientation",
+      "identity_source": "visual_frame_candidate",
+      "mujoco_object_id_used": false,
+      "legacy_slot_binding": false
+    },
+    "selection_basis": "image_derived_candidates_not_oracle_object_id",
+    "physical_verification": false
+  },
+  "map_to_odom": {
+    "parent": "map",
+    "child": "odom",
+    "translation_xyz": [
+      0.0,
+      0.0,
+      0.17
+    ],
+    "quaternion_xyzw": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "map_to_base_link": {
+    "parent": "map",
+    "child": "base_link",
+    "translation_xyz": [
+      0.25,
+      0.6,
+      0.17
+    ],
+    "quaternion_xyzw": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "ik_survey": {
+    "columns": {
+      "xy(0.9475,0.53)": [
+        0.9475,
+        0.53,
+        0.0
+      ],
+      "centroid": [
+        0.949523952972516,
+        0.5312016508767,
+        1.0220391946315748
+      ],
+      "aabb": [
+        1.0087718015760552,
+        0.5112974992118993,
+        0.9652092645503937
+      ]
+    },
+    "rows": [
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a+x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a+x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": true,
+        "grasp": true,
+        "error": null
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a-x",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a-x",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a+y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a+y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a-y",
+        "jaw": "j+c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a-y",
+        "jaw": "j-c",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a-z_top",
+        "jaw": "j+x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.9,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.94,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 0.98,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "xy(0.9475,0.53)",
+        "z": 1.02,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.9,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.94,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 0.98,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "centroid",
+        "z": 1.02,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.9,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.94,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 0.98,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.0,
+        "pregrasp": false,
+        "error": -31
+      },
+      {
+        "xy": "aabb",
+        "z": 1.02,
+        "approach": "a-z_top",
+        "jaw": "j-x",
+        "lift": 0.3,
+        "pregrasp": false,
+        "error": -31
+      }
+    ]
+  },
+  "shelf_scene_sha256": "9c6083e952e5f040a637572fc34f353f0fe88f35af56c9590a34e74bb85f495c",
+  "probe_source_sha256": "c2d216980ec171ffebbe28d3c757f52eb7b6b097e037d286cf916e7413b00c01"
+}

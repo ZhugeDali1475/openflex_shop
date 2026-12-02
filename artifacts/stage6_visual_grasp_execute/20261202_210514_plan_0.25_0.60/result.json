@@ -1,0 +1,1262 @@
+{
+  "scope": "stage6_visual_grasp_execution_and_independent_attachment",
+  "mode": "plan_only",
+  "trajectory_execution": false,
+  "robot_motion_executed": false,
+  "grasp_execution_authorized": false,
+  "object_memory_used": false,
+  "physical_verification": false,
+  "color": "red",
+  "obstacle_margin_m": 0.006,
+  "phases": [
+    {
+      "label": "pregrasp",
+      "ok": true,
+      "error_code": 1,
+      "planned_points": 96,
+      "attempts": 1,
+      "executed": false,
+      "trial_results": [
+        {
+          "attempt": 1,
+          "error_code": 1,
+          "planned_points": 96
+        }
+      ]
+    },
+    {
+      "label": "grasp",
+      "ok": true,
+      "error_code": 1,
+      "planned_points": 107,
+      "attempts": 1,
+      "executed": false,
+      "trial_results": [
+        {
+          "attempt": 1,
+          "error_code": 1,
+          "planned_points": 107
+        }
+      ]
+    }
+  ],
+  "fail_closed": false,
+  "failure_reasons": [],
+  "detection": {
+    "query": "红色的快递盒",
+    "requested_color": "red",
+    "outcome": "authorized",
+    "reason": "target_visible",
+    "selection_reason": "unique visible target-colour candidate in the full frame; depth and pose confirmed from the live frame",
+    "selected_object_id": null,
+    "selected_candidate_id": "color[red]#1",
+    "selected_perception_track_id": "track_9b2a0368cbc0_color[red]#1",
+    "candidates": [
+      {
+        "candidate_id": "color[red]#1",
+        "color": "red",
+        "confidence": 0.99,
+        "depth_m": 0.446,
+        "pose_xyzyaw": [
+          0.9492537191474173,
+          0.5312229995294355,
+          1.0217376219440417,
+          0.0
+        ],
+        "visible": true,
+        "pixel_count": 381,
+        "bbox_px": [
+          174,
+          224,
+          200,
+          239
+        ]
+      }
+    ],
+    "region": {
+      "expected_px": null,
+      "expected_depth_m": null,
+      "observed_depth_m": null,
+      "state": "unknown",
+      "detail": "no registered slot supplied"
+    },
+    "frame_sha256": "9b2a0368cbc0d0de177277f77f4699c0f417e8c9c416919d55c8d75aae8f3b90",
+    "model_output": {
+      "extractor": "saturated_hue_blob_segmenter_v1",
+      "frame_sha256": "9b2a0368cbc0d0de177277f77f4699c0f417e8c9c416919d55c8d75aae8f3b90",
+      "color_masks": {
+        "red": 4349,
+        "blue": 0,
+        "green": 0,
+        "yellow": 0,
+        "magenta": 0
+      },
+      "candidate_count": 1,
+      "max_aspect_ratio": 4.0,
+      "slot_verdict": "unknown",
+      "depth_valid_fraction": 0.837357,
+      "pose_source": "image_depth_backprojection_map_frame",
+      "yaw_source": "unobserved_default_zero_not_object_orientation",
+      "identity_source": "visual_frame_candidate",
+      "mujoco_object_id_used": false,
+      "legacy_slot_binding": false
+    },
+    "selection_basis": "image_derived_candidates_not_oracle_object_id",
+    "physical_verification": false
+  },
+  "map_to_odom": {
+    "parent": "map",
+    "child": "odom",
+    "translation_xyz": [
+      0.0,
+      0.0,
+      0.17
+    ],
+    "quaternion_xyzw": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "map_to_base_link": {
+    "parent": "map",
+    "child": "base_link",
+    "translation_xyz": [
+      0.25,
+      0.6,
+      0.17
+    ],
+    "quaternion_xyzw": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "perception": {
+    "planning_request": true,
+    "perception_track_id": "track_9b2a0368cbc0_color[red]#1",
+    "task_target": "红色的快递盒",
+    "planning_frame": "map",
+    "camera_frame": "thesis_head_color_optical_frame",
+    "robot_state": {
+      "joint_names": [
+        "fl_steering_joint",
+        "fl_wheel_joint",
+        "fr_steering_joint",
+        "fr_wheel_joint",
+        "bl_steering_joint",
+        "bl_wheel_joint",
+        "br_steering_joint",
+        "br_wheel_joint",
+        "lift_joint",
+        "openarmx_left_joint1",
+        "openarmx_left_joint2",
+        "openarmx_left_joint3",
+        "openarmx_left_joint4",
+        "openarmx_left_joint5",
+        "openarmx_left_joint6",
+        "openarmx_left_joint7",
+        "openarmx_left_finger_joint1",
+        "openarmx_left_finger_joint2",
+        "openarmx_right_joint1",
+        "openarmx_right_joint2",
+        "openarmx_right_joint3",
+        "openarmx_right_joint4",
+        "openarmx_right_joint5",
+        "openarmx_right_joint6",
+        "openarmx_right_joint7",
+        "openarmx_right_finger_joint1",
+        "openarmx_right_finger_joint2",
+        "openarmx_head_pitch_joint",
+        "openarmx_head_yaw_joint"
+      ],
+      "joint_positions": [
+        -1.204665287238484e-13,
+        6.095141912953526e-10,
+        7.952312284872302e-14,
+        -4.5796101295050293e-10,
+        -4.461903923210731e-15,
+        5.24481398923694e-09,
+        -1.4431295428258606e-13,
+        4.123672526713972e-09,
+        3.0450199795466878e-12,
+        -2.8,
+        -1.2,
+        0.4,
+        1.2,
+        0.0,
+        0.0,
+        0.0,
+        0.037003019030741234,
+        0.036985197987188134,
+        -3.37972984597286e-12,
+        1.3021892473426313e-07,
+        -1.946229991793355e-13,
+        -1.6677865133082448e-14,
+        -5.914113264509273e-13,
+        3.0931944850732062e-12,
+        -1.0817774681519719e-13,
+        0.040000033113214796,
+        0.04000003331013971,
+        0.00032149393370814634,
+        1.2972250909939173e-15
+      ]
+    },
+    "candidates": [
+      {
+        "candidate_id": "geometric_grasp_0",
+        "position_planning_xyz": [
+          0.949523952972516,
+          0.5312016508767,
+          1.0220391946313439
+        ],
+        "quaternion_xyzw_planning": [
+          -0.8745744611880272,
+          0.07353251459588264,
+          -0.4781485779529289,
+          -0.03296086370940998
+        ],
+        "score": 1.0,
+        "required_width_m": 0.03764293114858955
+      },
+      {
+        "candidate_id": "geometric_grasp_1",
+        "position_planning_xyz": [
+          0.949523952972516,
+          0.5312016508767,
+          1.0220391946313439
+        ],
+        "quaternion_xyzw_planning": [
+          -0.7206374435919778,
+          0.500968256238198,
+          -0.4305692471453454,
+          0.21052934367343878
+        ],
+        "score": 0.9,
+        "required_width_m": 0.03764293114858955
+      },
+      {
+        "candidate_id": "geometric_grasp_2",
+        "position_planning_xyz": [
+          0.949523952972516,
+          0.5312016508767,
+          1.0220391946313439
+        ],
+        "quaternion_xyzw_planning": [
+          -0.3736062049498292,
+          0.7941699581878605,
+          -0.2676192342794901,
+          0.3976083834359354
+        ],
+        "score": 0.8,
+        "required_width_m": 0.03764293114858955
+      }
+    ],
+    "collision_scene": {
+      "target_aabb": {
+        "min_xyz": [
+          0.9102496206042829,
+          0.451255640567244,
+          0.8968328195336894
+        ],
+        "max_xyz": [
+          1.1072939825478274,
+          0.5713393578565544,
+          1.033585709566636
+        ]
+      },
+      "static_obstacles": [
+        {
+          "min_xyz": [
+            1.0975000000000001,
+            0.2499999999999999,
+            0.0
+          ],
+          "max_xyz": [
+            1.1025,
+            2.11,
+            1.65
+          ]
+        },
+        {
+          "min_xyz": [
+            0.6975,
+            0.2499999999999999,
+            0.04
+          ],
+          "max_xyz": [
+            1.0975000000000001,
+            2.11,
+            0.060000000000000005
+          ]
+        },
+        {
+          "min_xyz": [
+            0.6965000000000001,
+            0.2499999999999999,
+            0.04
+          ],
+          "max_xyz": [
+            0.7005000000000001,
+            2.11,
+            0.060000000000000005
+          ]
+        },
+        {
+          "min_xyz": [
+            1.1025000000000003,
+            0.2499999999999999,
+            0.04
+          ],
+          "max_xyz": [
+            1.5025000000000002,
+            2.11,
+            0.060000000000000005
+          ]
+        },
+        {
+          "min_xyz": [
+            1.4995,
+            0.2499999999999999,
+            0.04
+          ],
+          "max_xyz": [
+            1.5035,
+            2.11,
+            0.060000000000000005
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7975000000000001,
+            0.2499999999999999,
+            0.44
+          ],
+          "max_xyz": [
+            1.0975000000000001,
+            2.11,
+            0.46
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7965000000000001,
+            0.2499999999999999,
+            0.44
+          ],
+          "max_xyz": [
+            0.8005000000000001,
+            2.11,
+            0.46
+          ]
+        },
+        {
+          "min_xyz": [
+            1.1025000000000003,
+            0.2499999999999999,
+            0.44
+          ],
+          "max_xyz": [
+            1.4025,
+            2.11,
+            0.46
+          ]
+        },
+        {
+          "min_xyz": [
+            1.3995,
+            0.2499999999999999,
+            0.44
+          ],
+          "max_xyz": [
+            1.4035,
+            2.11,
+            0.46
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7975000000000001,
+            0.2499999999999999,
+            0.84
+          ],
+          "max_xyz": [
+            1.0975000000000001,
+            2.11,
+            0.86
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7965000000000001,
+            0.2499999999999999,
+            0.84
+          ],
+          "max_xyz": [
+            0.8005000000000001,
+            2.11,
+            0.86
+          ]
+        },
+        {
+          "min_xyz": [
+            1.1025000000000003,
+            0.2499999999999999,
+            0.84
+          ],
+          "max_xyz": [
+            1.4025,
+            2.11,
+            0.86
+          ]
+        },
+        {
+          "min_xyz": [
+            1.3995,
+            0.2499999999999999,
+            0.84
+          ],
+          "max_xyz": [
+            1.4035,
+            2.11,
+            0.86
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7975000000000001,
+            0.2499999999999999,
+            1.24
+          ],
+          "max_xyz": [
+            1.0975000000000001,
+            2.11,
+            1.26
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7965000000000001,
+            0.2499999999999999,
+            1.24
+          ],
+          "max_xyz": [
+            0.8005000000000001,
+            2.11,
+            1.26
+          ]
+        },
+        {
+          "min_xyz": [
+            1.1025000000000003,
+            0.2499999999999999,
+            1.24
+          ],
+          "max_xyz": [
+            1.4025,
+            2.11,
+            1.26
+          ]
+        },
+        {
+          "min_xyz": [
+            1.3995,
+            0.2499999999999999,
+            1.24
+          ],
+          "max_xyz": [
+            1.4035,
+            2.11,
+            1.26
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7975000000000001,
+            0.2499999999999999,
+            1.64
+          ],
+          "max_xyz": [
+            1.0975000000000001,
+            2.11,
+            1.66
+          ]
+        },
+        {
+          "min_xyz": [
+            0.7965000000000001,
+            0.2499999999999999,
+            1.64
+          ],
+          "max_xyz": [
+            0.8005000000000001,
+            2.11,
+            1.66
+          ]
+        },
+        {
+          "min_xyz": [
+            1.1025000000000003,
+            0.2499999999999999,
+            1.64
+          ],
+          "max_xyz": [
+            1.4025,
+            2.11,
+            1.66
+          ]
+        },
+        {
+          "min_xyz": [
+            1.3995,
+            0.2499999999999999,
+            1.64
+          ],
+          "max_xyz": [
+            1.4035,
+            2.11,
+            1.66
+          ]
+        }
+      ]
+    },
+    "oracle_input": false,
+    "object_memory_used": false,
+    "physical_verification": false
+  },
+  "target_point_count": 381,
+  "candidate_source": "explicit_geometric_backend",
+  "grasp_point_mode": "centroid_aabb_z",
+  "target_aabb_planning": {
+    "min_xyz": [
+      0.9102496206042829,
+      0.451255640567244,
+      0.8968328195336894
+    ],
+    "max_xyz": [
+      1.1072939825478274,
+      0.5713393578565544,
+      1.033585709566636
+    ]
+  },
+  "scene_readback_ids": [
+    "visual_shelf_00",
+    "visual_shelf_01",
+    "visual_shelf_02",
+    "visual_shelf_03",
+    "visual_shelf_04",
+    "visual_shelf_05",
+    "visual_shelf_06",
+    "visual_shelf_07",
+    "visual_shelf_08",
+    "visual_shelf_09",
+    "visual_shelf_10",
+    "visual_shelf_11",
+    "visual_shelf_12",
+    "visual_shelf_13",
+    "visual_shelf_14",
+    "visual_shelf_15",
+    "visual_shelf_16",
+    "visual_shelf_17",
+    "visual_shelf_18",
+    "visual_shelf_19",
+    "visual_shelf_20"
+  ],
+  "applied_obstacles": [
+    {
+      "id": "visual_shelf_00",
+      "min_xyz": [
+        1.0915000000000001,
+        0.24399999999999988,
+        -0.006
+      ],
+      "max_xyz": [
+        1.1085,
+        2.1159999999999997,
+        1.656
+      ]
+    },
+    {
+      "id": "visual_shelf_01",
+      "min_xyz": [
+        0.6915,
+        0.24399999999999988,
+        0.034
+      ],
+      "max_xyz": [
+        1.1035000000000001,
+        2.1159999999999997,
+        0.066
+      ]
+    },
+    {
+      "id": "visual_shelf_02",
+      "min_xyz": [
+        0.6905000000000001,
+        0.24399999999999988,
+        0.034
+      ],
+      "max_xyz": [
+        0.7065000000000001,
+        2.1159999999999997,
+        0.066
+      ]
+    },
+    {
+      "id": "visual_shelf_03",
+      "min_xyz": [
+        1.0965000000000003,
+        0.24399999999999988,
+        0.034
+      ],
+      "max_xyz": [
+        1.5085000000000002,
+        2.1159999999999997,
+        0.066
+      ]
+    },
+    {
+      "id": "visual_shelf_04",
+      "min_xyz": [
+        1.4935,
+        0.24399999999999988,
+        0.034
+      ],
+      "max_xyz": [
+        1.5095,
+        2.1159999999999997,
+        0.066
+      ]
+    },
+    {
+      "id": "visual_shelf_05",
+      "min_xyz": [
+        0.7915000000000001,
+        0.24399999999999988,
+        0.434
+      ],
+      "max_xyz": [
+        1.1035000000000001,
+        2.1159999999999997,
+        0.466
+      ]
+    },
+    {
+      "id": "visual_shelf_06",
+      "min_xyz": [
+        0.7905000000000001,
+        0.24399999999999988,
+        0.434
+      ],
+      "max_xyz": [
+        0.8065000000000001,
+        2.1159999999999997,
+        0.466
+      ]
+    },
+    {
+      "id": "visual_shelf_07",
+      "min_xyz": [
+        1.0965000000000003,
+        0.24399999999999988,
+        0.434
+      ],
+      "max_xyz": [
+        1.4085,
+        2.1159999999999997,
+        0.466
+      ]
+    },
+    {
+      "id": "visual_shelf_08",
+      "min_xyz": [
+        1.3935,
+        0.24399999999999988,
+        0.434
+      ],
+      "max_xyz": [
+        1.4095,
+        2.1159999999999997,
+        0.466
+      ]
+    },
+    {
+      "id": "visual_shelf_09",
+      "min_xyz": [
+        0.7915000000000001,
+        0.24399999999999988,
+        0.834
+      ],
+      "max_xyz": [
+        1.1035000000000001,
+        2.1159999999999997,
+        0.866
+      ]
+    },
+    {
+      "id": "visual_shelf_10",
+      "min_xyz": [
+        0.7905000000000001,
+        0.24399999999999988,
+        0.834
+      ],
+      "max_xyz": [
+        0.8065000000000001,
+        2.1159999999999997,
+        0.866
+      ]
+    },
+    {
+      "id": "visual_shelf_11",
+      "min_xyz": [
+        1.0965000000000003,
+        0.24399999999999988,
+        0.834
+      ],
+      "max_xyz": [
+        1.4085,
+        2.1159999999999997,
+        0.866
+      ]
+    },
+    {
+      "id": "visual_shelf_12",
+      "min_xyz": [
+        1.3935,
+        0.24399999999999988,
+        0.834
+      ],
+      "max_xyz": [
+        1.4095,
+        2.1159999999999997,
+        0.866
+      ]
+    },
+    {
+      "id": "visual_shelf_13",
+      "min_xyz": [
+        0.7915000000000001,
+        0.24399999999999988,
+        1.234
+      ],
+      "max_xyz": [
+        1.1035000000000001,
+        2.1159999999999997,
+        1.266
+      ]
+    },
+    {
+      "id": "visual_shelf_14",
+      "min_xyz": [
+        0.7905000000000001,
+        0.24399999999999988,
+        1.234
+      ],
+      "max_xyz": [
+        0.8065000000000001,
+        2.1159999999999997,
+        1.266
+      ]
+    },
+    {
+      "id": "visual_shelf_15",
+      "min_xyz": [
+        1.0965000000000003,
+        0.24399999999999988,
+        1.234
+      ],
+      "max_xyz": [
+        1.4085,
+        2.1159999999999997,
+        1.266
+      ]
+    },
+    {
+      "id": "visual_shelf_16",
+      "min_xyz": [
+        1.3935,
+        0.24399999999999988,
+        1.234
+      ],
+      "max_xyz": [
+        1.4095,
+        2.1159999999999997,
+        1.266
+      ]
+    },
+    {
+      "id": "visual_shelf_17",
+      "min_xyz": [
+        0.7915000000000001,
+        0.24399999999999988,
+        1.634
+      ],
+      "max_xyz": [
+        1.1035000000000001,
+        2.1159999999999997,
+        1.666
+      ]
+    },
+    {
+      "id": "visual_shelf_18",
+      "min_xyz": [
+        0.7905000000000001,
+        0.24399999999999988,
+        1.634
+      ],
+      "max_xyz": [
+        0.8065000000000001,
+        2.1159999999999997,
+        1.666
+      ]
+    },
+    {
+      "id": "visual_shelf_19",
+      "min_xyz": [
+        1.0965000000000003,
+        0.24399999999999988,
+        1.634
+      ],
+      "max_xyz": [
+        1.4085,
+        2.1159999999999997,
+        1.666
+      ]
+    },
+    {
+      "id": "visual_shelf_20",
+      "min_xyz": [
+        1.3935,
+        0.24399999999999988,
+        1.634
+      ],
+      "max_xyz": [
+        1.4095,
+        2.1159999999999997,
+        1.666
+      ]
+    }
+  ],
+  "candidate_states": [
+    {
+      "candidate_id": "geometric_grasp_0",
+      "required_width_m": 0.03764293114858955,
+      "trials": [
+        {
+          "convention": "oracle_side_up",
+          "ik": true,
+          "orientation_map": [
+            0.053937366050565906,
+            0.7050466371407832,
+            -0.05393736605056591,
+            0.7050466371407834
+          ],
+          "grasp_position_map": [
+            0.949523952972516,
+            0.5312016508767,
+            0.9652092645501628
+          ],
+          "pregrasp_position_map": [
+            0.8704549095985873,
+            0.5433707256127586,
+            0.9652092645501628
+          ]
+        },
+        {
+          "convention": "side_closing_vertical",
+          "ik": true,
+          "orientation_map": [
+            0.7050466371407833,
+            -0.05393736605056591,
+            0.7050466371407833,
+            0.05393736605056591
+          ],
+          "grasp_position_map": [
+            0.949523952972516,
+            0.5312016508767,
+            0.9652092645501628
+          ],
+          "pregrasp_position_map": [
+            0.8704549095985873,
+            0.5433707256127586,
+            0.9652092645501628
+          ]
+        },
+        {
+          "convention": "approach_geometric",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        },
+        {
+          "convention": "side_closing_horizontal",
+          "ik": true,
+          "orientation_map": [
+            0.5366827354687151,
+            0.46040378088132267,
+            0.4604037808813227,
+            0.5366827354687153
+          ],
+          "grasp_position_map": [
+            0.949523952972516,
+            0.5312016508767,
+            0.9652092645501628
+          ],
+          "pregrasp_position_map": [
+            0.8704549095985873,
+            0.5433707256127586,
+            0.9652092645501628
+          ]
+        },
+        {
+          "convention": "top_down",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        }
+      ],
+      "selected_orientation": "oracle_side_up",
+      "orientation_map": [
+        0.053937366050565906,
+        0.7050466371407832,
+        -0.05393736605056591,
+        0.7050466371407834
+      ],
+      "grasp_position_map": [
+        0.949523952972516,
+        0.5312016508767,
+        0.9652092645501628
+      ]
+    },
+    {
+      "candidate_id": "geometric_grasp_1",
+      "required_width_m": 0.03764293114858955,
+      "trials": [
+        {
+          "convention": "oracle_side_up",
+          "ik": true,
+          "orientation_map": [
+            0.05393736605056593,
+            0.7050466371407832,
+            -0.053937366050565934,
+            0.7050466371407834
+          ],
+          "grasp_position_map": [
+            0.949523952972516,
+            0.5312016508767,
+            0.9652092645501628
+          ],
+          "pregrasp_position_map": [
+            0.8704549095985873,
+            0.5433707256127586,
+            0.9652092645501628
+          ]
+        },
+        {
+          "convention": "side_closing_vertical",
+          "ik": true,
+          "orientation_map": [
+            0.7050466371407833,
+            -0.053937366050565934,
+            0.7050466371407833,
+            0.053937366050565934
+          ],
+          "grasp_position_map": [
+            0.949523952972516,
+            0.5312016508767,
+            0.9652092645501628
+          ],
+          "pregrasp_position_map": [
+            0.8704549095985873,
+            0.5433707256127586,
+            0.9652092645501628
+          ]
+        },
+        {
+          "convention": "approach_geometric",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        },
+        {
+          "convention": "side_closing_horizontal",
+          "ik": true,
+          "orientation_map": [
+            0.5366827354687151,
+            0.46040378088132267,
+            0.4604037808813227,
+            0.5366827354687153
+          ],
+          "grasp_position_map": [
+            0.949523952972516,
+            0.5312016508767,
+            0.9652092645501628
+          ],
+          "pregrasp_position_map": [
+            0.8704549095985873,
+            0.5433707256127586,
+            0.9652092645501628
+          ]
+        },
+        {
+          "convention": "top_down",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        }
+      ],
+      "selected_orientation": "oracle_side_up",
+      "orientation_map": [
+        0.05393736605056593,
+        0.7050466371407832,
+        -0.053937366050565934,
+        0.7050466371407834
+      ],
+      "grasp_position_map": [
+        0.949523952972516,
+        0.5312016508767,
+        0.9652092645501628
+      ]
+    },
+    {
+      "candidate_id": "geometric_grasp_2",
+      "required_width_m": 0.03764293114858955,
+      "trials": [
+        {
+          "convention": "oracle_side_up",
+          "ik": true,
+          "orientation_map": [
+            0.05393736605056593,
+            0.7050466371407832,
+            -0.053937366050565934,
+            0.7050466371407834
+          ],
+          "grasp_position_map": [
+            0.949523952972516,
+            0.5312016508767,
+            0.9652092645501628
+          ],
+          "pregrasp_position_map": [
+            0.8704549095985873,
+            0.5433707256127586,
+            0.9652092645501628
+          ]
+        },
+        {
+          "convention": "side_closing_vertical",
+          "ik": true,
+          "orientation_map": [
+            0.7050466371407833,
+            -0.053937366050565934,
+            0.7050466371407833,
+            0.053937366050565934
+          ],
+          "grasp_position_map": [
+            0.949523952972516,
+            0.5312016508767,
+            0.9652092645501628
+          ],
+          "pregrasp_position_map": [
+            0.8704549095985873,
+            0.5433707256127586,
+            0.9652092645501628
+          ]
+        },
+        {
+          "convention": "approach_geometric",
+          "ik": true,
+          "orientation_map": [
+            -0.3736062049498292,
+            0.7941699581878605,
+            -0.2676192342794901,
+            0.3976083834359354
+          ],
+          "grasp_position_map": [
+            0.949523952972516,
+            0.5312016508767,
+            0.9652092645501628
+          ],
+          "pregrasp_position_map": [
+            0.8830034986142441,
+            0.5414394423817038,
+            1.0084552675685823
+          ]
+        },
+        {
+          "convention": "side_closing_horizontal",
+          "ik": true,
+          "orientation_map": [
+            0.5366827354687151,
+            0.46040378088132267,
+            0.4604037808813227,
+            0.5366827354687153
+          ],
+          "grasp_position_map": [
+            0.949523952972516,
+            0.5312016508767,
+            0.9652092645501628
+          ],
+          "pregrasp_position_map": [
+            0.8704549095985873,
+            0.5433707256127586,
+            0.9652092645501628
+          ]
+        },
+        {
+          "convention": "top_down",
+          "ik": false,
+          "error": -31,
+          "stage": "pregrasp"
+        }
+      ],
+      "selected_orientation": "oracle_side_up",
+      "orientation_map": [
+        0.05393736605056593,
+        0.7050466371407832,
+        -0.053937366050565934,
+        0.7050466371407834
+      ],
+      "grasp_position_map": [
+        0.949523952972516,
+        0.5312016508767,
+        0.9652092645501628
+      ]
+    }
+  ],
+  "selected_candidate": "geometric_grasp_0",
+  "selected_orientation": "oracle_side_up",
+  "pregrasp_solution": {
+    "joint_names": [
+      "bl_steering_joint",
+      "bl_wheel_joint",
+      "br_steering_joint",
+      "br_wheel_joint",
+      "fl_steering_joint",
+      "fl_wheel_joint",
+      "fr_steering_joint",
+      "fr_wheel_joint",
+      "lift_joint",
+      "openarmx_head_pitch_joint",
+      "openarmx_head_yaw_joint",
+      "openarmx_left_joint1",
+      "openarmx_left_joint2",
+      "openarmx_left_joint3",
+      "openarmx_left_joint4",
+      "openarmx_left_joint5",
+      "openarmx_left_joint6",
+      "openarmx_left_joint7",
+      "openarmx_left_finger_joint1",
+      "openarmx_left_finger_joint2",
+      "openarmx_right_joint1",
+      "openarmx_right_joint2",
+      "openarmx_right_joint3",
+      "openarmx_right_joint4",
+      "openarmx_right_joint5",
+      "openarmx_right_joint6",
+      "openarmx_right_joint7",
+      "openarmx_right_finger_joint1",
+      "openarmx_right_finger_joint2"
+    ],
+    "joint_positions": [
+      -4.461903923210731e-15,
+      5.24481398923694e-09,
+      -1.4431295428258606e-13,
+      4.123672526713972e-09,
+      -1.204665287238484e-13,
+      6.095141912953526e-10,
+      7.952312284872302e-14,
+      -4.5796101295050293e-10,
+      -0.10048952464260401,
+      0.00032149393370814634,
+      1.2972250909939173e-15,
+      -2.8,
+      -1.2,
+      0.4,
+      1.2,
+      0.0,
+      0.0,
+      0.0,
+      0.037003019030741234,
+      0.036985197987188134,
+      -0.8655075499494274,
+      3.1809131723071786,
+      0.6597396906849471,
+      1.72983789925667,
+      0.2975978373282,
+      0.7489823076162263,
+      -1.191468506119325,
+      0.040000033113214796,
+      0.04000003331013971
+    ]
+  },
+  "grasp_solution": {
+    "joint_names": [
+      "bl_steering_joint",
+      "bl_wheel_joint",
+      "br_steering_joint",
+      "br_wheel_joint",
+      "fl_steering_joint",
+      "fl_wheel_joint",
+      "fr_steering_joint",
+      "fr_wheel_joint",
+      "lift_joint",
+      "openarmx_head_pitch_joint",
+      "openarmx_head_yaw_joint",
+      "openarmx_left_joint1",
+      "openarmx_left_joint2",
+      "openarmx_left_joint3",
+      "openarmx_left_joint4",
+      "openarmx_left_joint5",
+      "openarmx_left_joint6",
+      "openarmx_left_joint7",
+      "openarmx_left_finger_joint1",
+      "openarmx_left_finger_joint2",
+      "openarmx_right_joint1",
+      "openarmx_right_joint2",
+      "openarmx_right_joint3",
+      "openarmx_right_joint4",
+      "openarmx_right_joint5",
+      "openarmx_right_joint6",
+      "openarmx_right_joint7",
+      "openarmx_right_finger_joint1",
+      "openarmx_right_finger_joint2"
+    ],
+    "joint_positions": [
+      -4.461903923210731e-15,
+      5.24481398923694e-09,
+      -1.4431295428258606e-13,
+      4.123672526713972e-09,
+      -1.204665287238484e-13,
+      6.095141912953526e-10,
+      7.952312284872302e-14,
+      -4.5796101295050293e-10,
+      -0.10048952464260401,
+      0.00032149393370814634,
+      1.2972250909939173e-15,
+      -2.8,
+      -1.2,
+      0.4,
+      1.2,
+      0.0,
+      0.0,
+      0.0,
+      0.037003019030741234,
+      0.036985197987188134,
+      -1.0100073001360688,
+      3.1990409639289723,
+      0.5624268243290619,
+      1.3533417142719844,
+      0.024605940370783126,
+      0.6996431700255081,
+      -0.8587491378402405,
+      0.040000033113214796,
+      0.04000003331013971
+    ]
+  },
+  "commands_sent": false,
+  "plan_only_complete": true,
+  "shelf_scene_sha256": "9c6083e952e5f040a637572fc34f353f0fe88f35af56c9590a34e74bb85f495c",
+  "probe_source_sha256": "c2d216980ec171ffebbe28d3c757f52eb7b6b097e037d286cf916e7413b00c01"
+}
