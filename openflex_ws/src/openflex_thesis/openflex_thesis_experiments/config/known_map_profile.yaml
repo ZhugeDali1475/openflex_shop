@@ -40,4 +40,22 @@ viewpoint:
   navigable_bounds_m: [-2.95, 2.95, 0.30, 3.95]
   footprint_half_extent_m: [0.46, 0.45]
   footprint_padding_m: 0.02
+  # Route-reachability (see validate_navigation_reachability).  The six
+  # shelf_group_1 stands observe the shelf's far (-x) face from the left
+  # back-pocket; their only approach is the pinch between the shelf top
+  # (y=2.11) and the delivery-table bottom (y=3.22): a ~1.10 m gap, i.e. a
+  # ~0.20 m centre lane with only ~0.10 m body clearance per side for the
+  # 0.92x0.90 m robot, and no room to turn 180 deg to face +x.  The complete
+  # footprint gate passes (free=12) but online navigation is 0/6 (the robot
+  # stalls at the aisle top ~(-0.43, 2.50); the left arm also grazes the shelf).
+  # These are named route-unreachable failures, not a map defect; the mission
+  # must not attempt them and must not be "fixed" by lowering inflation.
+  # Evidence: artifacts/v9_group1_reachability_probe_20261202.{json,md}.
+  route_unreachable_viewpoints:
+    - shelf_view_shelf_group_1_00
+    - shelf_view_shelf_group_1_01
+    - shelf_view_shelf_group_1_02
+    - shelf_view_shelf_group_1_03
+    - shelf_view_shelf_group_1_04
+    - shelf_view_shelf_group_1_05
 

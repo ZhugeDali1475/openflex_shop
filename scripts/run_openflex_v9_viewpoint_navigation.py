@@ -72,8 +72,12 @@ def main(argv=None) -> int:
             "yaw": float(viewpoint.yaw_rad),
         })
     if args.only:
-        wanted = set(args.only)
-        viewpoints = [item for item in viewpoints if item["viewpoint_id"] in wanted]
+        # Preserve the caller's order for the selected ids (default: profile
+        # order).  This lets a probe run a clear-the-start leg before a harder
+        # group without changing which viewpoints are visited.
+        order = {vid: index for index, vid in enumerate(dict.fromkeys(args.only))}
+        viewpoints = [item for item in viewpoints if item["viewpoint_id"] in order]
+        viewpoints.sort(key=lambda item: order[item["viewpoint_id"]])
     if not viewpoints:
         raise SystemExit("no viewpoints selected")
 

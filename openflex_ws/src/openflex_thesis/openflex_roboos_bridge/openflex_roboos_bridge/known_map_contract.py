@@ -67,6 +67,19 @@ def _optional_pair(value, name: str) -> Optional[Tuple[float, float]]:
     return numbers  # type: ignore[return-value]
 
 
+def _string_tuple(value, name: str) -> Tuple[str, ...]:
+    """Coerce an optional YAML list of viewpoint ids into a tuple of strings."""
+
+    if value is None:
+        return ()
+    if isinstance(value, str) or not isinstance(value, (list, tuple)):
+        raise KnownMapError(f"{name} must be a list of viewpoint id strings")
+    ids = tuple(_text(item, name) for item in value)
+    if len(set(ids)) != len(ids):
+        raise KnownMapError(f"{name} must not repeat viewpoint ids")
+    return ids
+
+
 def _reject_target_priors(document: Mapping[str, object]) -> None:
     """Reject non-null target/object fields anywhere in the profile."""
 
@@ -115,6 +128,11 @@ class KnownMapProfile:
     viewpoint_navigable_bounds_m: Optional[Tuple[float, float, float, float]] = None
     viewpoint_footprint_half_extent_m: Optional[Tuple[float, float]] = None
     viewpoint_footprint_padding_m: float = 0.02
+    # Viewpoints that pass the complete-footprint gate but cannot be reached by
+    # the planned robot, recorded as named route-unreachable failures (see
+    # ``validate_navigation_reachability``).  Empty means every stand is
+    # considered route-reachable.
+    viewpoint_route_unreachable: Tuple[str, ...] = ()
 
     def validate(self) -> None:
         _text(self.profile_id, "profile_id")
@@ -161,6 +179,14 @@ class KnownMapProfile:
         _finite(self.viewpoint_footprint_padding_m, "viewpoint_footprint_padding_m")
         if self.viewpoint_footprint_padding_m < 0.0:
             raise KnownMapError("viewpoint_footprint_padding_m must be non-negative")
+        if not isinstance(self.viewpoint_route_unreachable, tuple) or not all(
+                isinstance(value, str) and value.strip()
+                for value in self.viewpoint_route_unreachable):
+            raise KnownMapError(
+                "viewpoint_route_unreachable must be viewpoint id strings")
+        if len(set(self.viewpoint_route_unreachable)) != len(
+                self.viewpoint_route_unreachable):
+            raise KnownMapError("viewpoint_route_unreachable must not repeat ids")
 
     def resolve_path(self, value: str, *, root: Optional[Union[str, Path]] = None) -> Path:
         """Resolve a profile path without changing the profile's identity."""
@@ -294,6 +320,44 @@ class KnownMapProfile:
                 + ", ".join(blocked))
         return report
 
+    def validate_navigation_reachability(self, *, root: Optional[Union[str, Path]] = None,
+                                         **kwargs) -> Mapping[str, object]:
+        """Fail-closed route-reachability gate for a known-map mission.
+
+        The complete-footprint gate proves every stand has free space under the
+        padded rectangular footprint, but that is necessary and **not**
+        sufficient: a stand can be footprint-free yet only reachable through a
+        passage the robot can translate through but cannot manoeuvre in (the v9
+        ``shelf_group_1`` back-pocket pinch between the shelf top ``y=2.11`` and
+        the delivery-table bottom ``y=3.22``).  Route reachability there is a
+        dynamic property of the executed stack, not a static-map property, so
+        any such stand must be named in ``viewpoint_route_unreachable``; the gate
+        then hands the mission only the attested-reachable stands and records the
+        rest as named route-unreachable failures.
+        """
+
+        report = dict(self.validate_navigation_coverage(root=root, **kwargs))
+        generated = [item["viewpoint_id"] for item in report["viewpoints"]]
+        unknown = [viewpoint_id for viewpoint_id in self.viewpoint_route_unreachable
+                   if viewpoint_id not in generated]
+        if unknown:
+            raise KnownMapError(
+                "viewpoint_route_unreachable names viewpoints the profile does not "
+                "generate: " + ", ".join(unknown))
+        unreachable = set(self.viewpoint_route_unreachable)
+        report["route_reachability"] = {
+            "reachable_viewpoints": [vid for vid in generated if vid not in unreachable],
+            "route_unreachable_viewpoints": list(self.viewpoint_route_unreachable),
+        }
+        return report
+
+    def reachable_viewpoints(self, *, root: Optional[Union[str, Path]] = None):
+        """Return only the route-reachable stands (the mission navigation set)."""
+
+        unreachable = set(self.viewpoint_route_unreachable)
+        return tuple(viewpoint for viewpoint in self.build_viewpoints(root=root)
+                     if viewpoint.viewpoint_id not in unreachable)
+
     def build_viewpoints(self, *, root: Optional[Union[str, Path]] = None):
         """Build legal shelf observation stands from the frozen shelf scene."""
 
@@ -367,6 +431,7 @@ class KnownMapProfile:
                     None if self.viewpoint_footprint_half_extent_m is None
                     else [float(value) for value in self.viewpoint_footprint_half_extent_m]),
                 "footprint_padding_m": float(self.viewpoint_footprint_padding_m),
+                "route_unreachable_viewpoints": list(self.viewpoint_route_unreachable),
             },
         }
 
@@ -421,6 +486,9 @@ def load_known_map_profile(path: Union[str, Path], *, root: Optional[Union[str, 
             viewpoint.get("footprint_half_extent_m"), "viewpoint.footprint_half_extent_m"),
         viewpoint_footprint_padding_m=_finite(viewpoint.get("footprint_padding_m", 0.02),
                                               "viewpoint.footprint_padding_m"),
+        viewpoint_route_unreachable=_string_tuple(
+            viewpoint.get("route_unreachable_viewpoints"),
+            "viewpoint.route_unreachable_viewpoints"),
     )
     profile.validate()
     if require_files:

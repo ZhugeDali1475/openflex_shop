@@ -96,3 +96,47 @@ def test_localization_quality_is_fail_closed():
     profile.validate_localization({"converged": True, "localization_healthy": True,
                                   "position_rmse_m": 0.01, "yaw_rmse_rad": 0.01})
 
+
+def test_known_map_profile_names_route_unreachable_group1_stands():
+    profile = load_known_map_profile(PROFILE)
+    report = profile.validate_navigation_reachability(root=ROOT)
+    # The complete-footprint gate still passes for all 12 stands ...
+    assert report["summary"] == {"free": 12, "unknown": 0, "occupied": 0}
+    # ... but route reachability splits the six reachable thesis stands from the
+    # six named route-unreachable shelf_group_1 back-pocket stands.
+    reachable = report["route_reachability"]["reachable_viewpoints"]
+    unreachable = report["route_reachability"]["route_unreachable_viewpoints"]
+    assert len(reachable) == 6 and len(unreachable) == 6
+    assert all("thesis_shelf" in vid for vid in reachable)
+    assert all("shelf_group_1" in vid for vid in unreachable)
+
+
+def test_reachable_viewpoints_excludes_route_unreachable_stands():
+    profile = load_known_map_profile(PROFILE)
+    ids = [viewpoint.viewpoint_id for viewpoint in profile.reachable_viewpoints(root=ROOT)]
+    assert len(ids) == 6
+    assert all("shelf_group_1" not in vid for vid in ids)
+    report = profile.validate_navigation_reachability(root=ROOT)
+    assert ids == report["route_reachability"]["reachable_viewpoints"]
+
+
+def test_route_unreachable_ids_must_be_generated(tmp_path):
+    data = yaml.safe_load(PROFILE.read_text(encoding="utf-8"))
+    data["viewpoint"]["route_unreachable_viewpoints"] = ["shelf_view_ghost_00"]
+    path = tmp_path / "profile.yaml"
+    path.write_text(yaml.safe_dump(data), encoding="utf-8")
+    profile = load_known_map_profile(path)
+    with pytest.raises(KnownMapError, match="does not generate"):
+        profile.validate_navigation_reachability(root=ROOT)
+
+
+def test_profile_without_unreachable_names_keeps_every_stand_reachable(tmp_path):
+    data = yaml.safe_load(PROFILE.read_text(encoding="utf-8"))
+    data["viewpoint"].pop("route_unreachable_viewpoints", None)
+    path = tmp_path / "profile.yaml"
+    path.write_text(yaml.safe_dump(data), encoding="utf-8")
+    profile = load_known_map_profile(path)
+    report = profile.validate_navigation_reachability(root=ROOT)
+    assert report["route_reachability"]["route_unreachable_viewpoints"] == []
+    assert len(report["route_reachability"]["reachable_viewpoints"]) == 12
+

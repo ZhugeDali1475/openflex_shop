@@ -64,7 +64,7 @@ class SearchSkill:
                 self.known_map_profile = load_known_map_profile(
                     profile_path, root=profile_root, require_files=True)
                 self.known_map_profile.validate_files(root=profile_root)
-                self.known_map_profile.validate_navigation_coverage(root=profile_root)
+                self.known_map_profile.validate_navigation_reachability(root=profile_root)
                 self.known_map_root = Path(profile_root).resolve()
             except KnownMapError as error:
                 raise RuntimeError(f"known-map mission profile rejected: {error}") from error
@@ -195,7 +195,7 @@ class SearchSkill:
     def _execute_known_map(self, arguments, deadline, directory):
         """Run static-map viewpoint navigation and image search as one operation."""
 
-        viewpoints = self.known_map_profile.build_viewpoints(root=self.known_map_root)
+        viewpoints = self.known_map_profile.reachable_viewpoints(root=self.known_map_root)
         search = ActiveSearch(viewpoints=viewpoints)
         request_id = arguments["request_id"]
         attempts = 0

@@ -1,0 +1,222 @@
+{
+  "scope": "v9_known_map_viewpoint_navigation_MuJoCo_NOT_PHYSICAL",
+  "physical_verification": false,
+  "object_detection_or_grasp": false,
+  "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+  "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+  "viewpoint_count": 7,
+  "ready": true,
+  "mode_nav2": {
+    "accepted": true,
+    "current_mode": 1,
+    "epoch": 1,
+    "message": "accepted"
+  },
+  "mode_hold": {
+    "accepted": true,
+    "current_mode": 0,
+    "epoch": 2,
+    "message": "accepted"
+  },
+  "results": [
+    {
+      "viewpoint_id": "shelf_view_thesis_shelf_00",
+      "goal_map": [
+        -0.05249999999999999,
+        0.77,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.0009974880174272566,
+        3.599728168517133,
+        -1.5699701104428152
+      ],
+      "status": "SUCCEEDED",
+      "goal_status": 4,
+      "arrival_error_m": 0.0676,
+      "arrival_yaw_error_rad": 0.0388,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 0.4,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": 17.191,
+      "message": "",
+      "map_pose_after": [
+        -0.08715515506097515,
+        0.8279973932077969,
+        -0.038822969679543934
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_00",
+      "goal_map": [
+        -2.2525000000000004,
+        0.77,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.08715515506097524,
+        0.8279973932077971,
+        0.04554244743093865
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 2.1652,
+      "arrival_yaw_error_rad": 1.9281,
+      "max_nav_linear_mps": 0.1818,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.1818,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -0.1600968562807011,
+        1.3266243321450106,
+        1.9280962459591542
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_01",
+      "goal_map": [
+        -2.2525000000000004,
+        1.07,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.16009685628070142,
+        1.3266243321450109,
+        1.9241950570770632
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 2.1595,
+      "arrival_yaw_error_rad": 1.8889,
+      "max_nav_linear_mps": 0.0227,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.0227,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -0.12572634301926428,
+        1.4447298735269993,
+        1.888864933033672
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_02",
+      "goal_map": [
+        -2.2525000000000004,
+        1.3699999999999999,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.12572634301926408,
+        1.4447298735269993,
+        1.8730235877791497
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 2.1439,
+      "arrival_yaw_error_rad": 1.9963,
+      "max_nav_linear_mps": 0.1947,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.1947,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -0.14728677264871337,
+        1.775675847931991,
+        1.9963485286162124
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_03",
+      "goal_map": [
+        -2.2525000000000004,
+        1.67,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.14593625490000164,
+        1.7769300072080763,
+        1.88992091115245
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 2.1036,
+      "arrival_yaw_error_rad": 2.4234,
+      "max_nav_linear_mps": 0.1136,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.1136,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -0.1795118021697908,
+        2.027717436051315,
+        2.4233761525280255
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_04",
+      "goal_map": [
+        -2.2525000000000004,
+        1.97,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.1795118021697904,
+        2.0277174360513164,
+        2.4223081149970342
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 1.8977,
+      "arrival_yaw_error_rad": 2.7315,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -0.430832558416,
+        2.5017798740590083,
+        2.731464227656605
+      ]
+    },
+    {
+      "viewpoint_id": "shelf_view_shelf_group_1_05",
+      "goal_map": [
+        -2.2525000000000004,
+        2.27,
+        0.0
+      ],
+      "map_pose_start": [
+        -0.43083255841599966,
+        2.5017798740590083,
+        2.731464227656605
+      ],
+      "status": "TIMEOUT",
+      "goal_status": 0,
+      "arrival_error_m": 1.8364,
+      "arrival_yaw_error_rad": 2.7315,
+      "max_nav_linear_mps": 0.25,
+      "max_nav_angular_rps": 1.0,
+      "max_selected_linear_mps": 0.25,
+      "max_selected_angular_rps": 0.4,
+      "duration_sec": null,
+      "message": "exceeded 90s",
+      "map_pose_after": [
+        -0.4308325584159853,
+        2.501779874059007,
+        2.731464227656605
+      ]
+    }
+  ],
+  "success_count": 1,
+  "attempt_count": 7,
+  "stopped_on_failure": false
+}

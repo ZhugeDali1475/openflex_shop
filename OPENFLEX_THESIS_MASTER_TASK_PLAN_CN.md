@@ -114,7 +114,7 @@ OpenFlex 执行层
 |---|---|---|
 | 静态地图准备 | MuJoCo `mj_multiRay` MID-360 等价点云/IMU、FAST-LIO2 mapping、PGO、`pcd_to_nav2_map` | v9 地图已完成并冻结 |
 | 地图定位 | FAST-LIO2 `odom→base_link` + ICP/ScanContext `map→odom` +连续 `localization_quality` | v9 连续稳定门已接入启动链；漂移时 fail-closed |
-| 正式导航 | Nav2 map_server、planner、controller、global/local costmap、BT navigator | v9 专用栈已启动；两个 thesis shelf 单目标已成功，12 点逐点验收未完成 |
+| 正式导航 | Nav2 map_server、planner、controller、global/local costmap、BT navigator | v9 专用栈已启动；thesis 六点在线 6/6、group-1 六点具名路线不可达，阶段 2 收口 6/12 |
 | 观察位生成 | 由静态货架 AABB、相机水平视场、观察距离、横向步长和安全间隙生成 | 12 个 v9 观察位已生成并审计 |
 | 主动搜索 | `ActiveSearch` 顺序状态机，停稳/过期帧/无效深度/歧义/超时均 fail-closed | 离线契约已完成，在线 Nav2 搜索尚待验证 |
 | 红色目标检测 | RGB 色彩候选、几何/深度有效率过滤、唯一候选授权 | 单视点离线和历史只读在线案例已完成，v9 多视点在线批次尚待完成 |
@@ -248,6 +248,7 @@ cd /home/wgb/openflex_shop
 - 两组货架分别生成 12 个观察位；
 - 观察位边界约束：`navigable_bounds_m=[-2.95, 2.95, 0.30, 3.95]`、`footprint_half_extent_m=[0.46, 0.45]`、`footprint_padding_m=0.02`；边界感知生成器据此把每个观察位的 padded footprint 完整限制在已观测的地面内（房间 `y=0` 边界开口，`y_min=0.30` 同时是保证最低观察位相机仍覆盖货架底部 `y=0.25` 的最大内缩量）；
 - 完整 footprint 启动门已通过：`free=12, unknown=0, occupied=0`；
+- route-reachability 门已收紧：12 位中 `thesis_shelf` 六位在线可达，`shelf_group_1` 六位（观察货架 -x 背面、唯一通路为左口袋窄缝）经 2026-12-02 隔离探针确认为纯路线几何不可达，已在 profile 的 `viewpoint.route_unreachable_viewpoints` 具名登记并由 `validate_navigation_reachability()` fail-closed 剔除（证据 `artifacts/v9_group1_reachability_probe_20261202.{json,md}`）；
 - profile 不包含目标位姿、商品槽位或 MuJoCo 身份；
 - profile 审计通过（`artifacts/known_map_profile_audit_v9_20261130_fullfree.json`；静态可达性审计 `artifacts/v9_viewpoint_reachability_20261130_fullfree.json`）。
 
@@ -320,8 +321,8 @@ v9 冻结地图上的静止定位批次已通过：
 
 ## 8. 当前明确未完成项
 
-- 12 个观察位的在线导航验证：静态占用底盘 go/no-go 门已在重建的冻结地图上通过（`free=12, unknown=0, occupied=0`），且 2026-12-01 已在新冻结地图上重跑逐点在线导航（`artifacts/v9_viewpoint_navigation_20261130.json`）。重跑显示 planner 对 12 点均可出路径，但执行卡死在 `(-1.56, 2.60)` 全部超时；根因是 `shelf_group_1` 左口袋的唯一通路（货架顶 `y=2.12` 与交付台底 `y=3.22` 之间约 `1.10 m` 竖直缝隙，机器人中心通道 ~0.20 m、每侧车身余量 ~0.10 m）不足以让 0.92×0.90 m 机器人掉头 180° 面向 +x。旧地图上的 `thesis_shelf_01/02` 成功样本和 `shelf_group_1_00` 失败样本结论属于旧地图，已被本轮取代；
-- group-1 处理决策待定：可选（a）把 group-1 观察位改到中央通道观察货架 +x 面并重生成/重审计 profile，（b）维持 12 位并把 group-1 记为“路线不可达”具名失败、把 profile 门禁从 footprint free 收紧为路线可达，或（c）改用横向平移控制器让 swerve 底盘横移进入左口袋不掉头（每侧余量 ~0.10 m，接触风险高）。**不使用降低 inflation 或关闭碰撞的方式制造成功**；
+- 12 个观察位的在线导航验证：静态占用底盘 go/no-go 门已在重建的冻结地图上通过（`free=12, unknown=0, occupied=0`），且 2026-12-01 已在新冻结地图上重跑逐点在线导航（`artifacts/v9_viewpoint_navigation_20261130.json`）。重跑显示 planner 对 12 点均可出路径，但执行卡死在 `(-1.56, 2.60)` 全部超时；根因是 `shelf_group_1` 左口袋的唯一通路（货架顶 `y=2.12` 与交付台底 `y=3.22` 之间约 `1.10 m` 竖直缝隙，机器人中心通道 ~0.20 m、每侧车身余量 ~0.10 m）不足以让 0.92×0.90 m 机器人掉头 180° 面向 +x。旧地图上的 `thesis_shelf_01/02` 成功样本和 `shelf_group_1_00` 失败样本结论属于旧地图，已被本轮取代。**2026-12-02 最终确认（`artifacts/v9_group1_reachability_probe_20261202.{json,md}`）：合法探针先跑 `thesis_00` 成功（位置误差 `0.068 m`、yaw 误差 `0.039 rad`），再跑 group-1 六点 **0/6 全部 TIMEOUT**——机器人稳定卡在 `(-0.43, 2.50)`，无法进入中心车道 `y∈[2.57,2.77]`（进入需要再往上约 `6 cm`），定位全程健康（`≤0.031 m`/`≤3.0°`）。这是**纯路线几何/机动不可达**，与定位无关。另有一条安全停：左臂 `openarmx_left_link4` 擦到 `shelf_group_1_shelf_level_3`；并出现 26 次 `Failed to make progress`、6 次 `Reverse cmd_vel rejected`。**起点容量问题（同批发现）**：起点 `(0,3.6,-90°)` 的 `base_link` 碰撞盒 `0.730×0.706×0.254 m` 后缘仅距 `wall_top`（`y=4.0`）约 `3.5 cm`，原地起步旋转约 6° 即触发 `MUJOCO_SAFETY_STOP` 冻结仿真、整批 0/6（无效早期探针 `artifacts/v9_group1_probe_startcollision_20261202.json`），故 group-1-first 顺序不可用；
+- 【2026-12-02 决策：group-1 记为具名“路线不可达”失败，门禁从 footprint-free 收紧为 route-reachable（即选项 b）】**不移动 group-1 观察位、不横移入袋、不改地图/profile 几何、不降 inflation、不关碰撞**（选项 a/c 均被否）。理由：静态 turning-clearance 代理无法干净区分 12 位（`r≈0.66 m` 时 group-1 关闭但 `thesis_00/05` 也一并掉出），路线可达性是**动态**机动属性而非静态地图属性，因此不能靠静态重采样判定。实现方式：`known_map_contract.py` 新增 `viewpoint.route_unreachable_viewpoints` 字段与 `validate_navigation_reachability()`（在通过完整 footprint 门后，把具名不可达位从任务导航集中剔除并如实记录为 route-unreachable 失败），`search_skill.py` 的启动门改调该函数、并只驱动 `reachable_viewpoints()`。因此**阶段 2 的 12 点验收如实收口为 6/12**（6 个 thesis 观察位可在线逐点访问，6 个 group-1 具名路线不可达），failure 计入分母、不以制造成功的方式掩盖；
 - 2026-12-01 定位鲁棒性阻塞（新发现，独立于 group-1 几何）：单独重跑 thesis 六点时，机器人在中央通道驶入货架间隙（map `y≈2.1`）处 FAST-LIO 前进漂移约 `0.7–0.87 m`（raw LIO `y≈1.41` vs 轮式 `y=2.118`），连续 ICP 跟随漂移误锁定到 `y=1.24` 且该自相似匹配通过了质量门（`inlier=0.903`、`inlier_rmse=0.130 m`），随后 `dual_icp_wheel_gate_reject`、定位 `DEGRADED`、`map→base_link` 发散（一度到 `(6.5,-98.69)`）。这对应规划中“漂移后重新定位稳定性”未完成项，是货架对称走廊的前进向退化/别名问题，本质上不是门限 bug 而是**几何退化**——货架面是平行于行进方向的细长直线，LiDAR 在纵向几乎没有约束；证据见 `artifacts/v9_thesis_only_navigation_20261201.json`。2026-12-01 已做两处健康路径硬化（`continuous_wheel_position_gate=0.20 m` 接受门 + LIO/轮式种子的去别名切换），重跑证据 `artifacts/v9_thesis_seed_navigation_20261201.json`：**机器人首次能沿通道走完（goal 00 由起点 `y=3.6` 到 `y=0.86`，位置到达误差 `0.088 m`、不再发散到 `(6.5,-98.69)`）**，但通道内 FAST-LIO 每约 7 s 沿通道跳变 `0.25–0.87 m`（仅原地旋转时轮式 `y` 不变而 LIO `y` 在 `1.38–2.63` 间跳），ICP 即使从正确的轮式种子出发仍偏好别名局部极小，故 `continuous_icp_translation_correction_exceeded` 反复触发、每前进数厘米就 hold+`LOCAL_RECOVERY`，goal 00 位置到点但 yaw 差 `1.23 rad` 超时，goal 01–05 随后 `REJECTED`。**路线可达性因此尚未在线确认，且已验证为定位侧几何退化阻塞**。2026-12-01 决策：采用**退化检测**路线（不做降门/关碰撞），已在连续 ICP 健康路径实现“退化方向才信任轮式”的纵向融合——对已对齐点云做 2D 二阶矩特征分解（`recovery_guard::principalAxis`），当各向异性 `lam_max/lam_min ≥ continuous_degeneracy_min_anisotropy` 时，仅把 ICP 平移在**长轴（沿通道）方向**的分量替换为轮式传播预测，垂直方向与 yaw 仍取 ICP；`map->odom` 仍由 ICP 主导，轮式只修正其观测不到的方向。新增 `principalAxis` 4 个单测（线状/对角/各向同性/共线全退化），`recovery_guard_test` 18/18 通过。后续三次重跑又暴露并修复了两个同类根因（都属于“多处 LIO 假设在退化通道里不成立”）：(i) 纠正安全门 `continuous_icp_translation_correction_exceeded` 原先拿**LIO 预测**当参考，退化通道里 LIO 预测本身偏 `~0.47 m`，导致正确结果被误判“纠正过大”而 hold（证据 `artifacts/v9_thesis_degen_navigation_20261201.json`），已改为健康路径以**可信轮式预测**为参考；(ii) `lio_yaw_jump_detected_` 触发的 **dual-ICP 恢复**用**原始 LIO 种子**做 yaw 180° 假设检验，LIO 偏 `3.87 m`/yaw 偏 `40°` 时两假设都不收敛、wheel yaw 门两个都拒（每秒重复 `dual_icp_wheel_gate_reject` 直至 `LOST`，证据 `artifacts/v9_thesis_ref_navigation_20261201.json`），已在健康路径/`LOCAL_RECOVERY` 已切到可信轮式种子时**跳过 dual-ICP**、直接走普通连续 ICP + 退化融合。第三次重跑用节流探针测得**通道内各向异性实测仅 `3.0–4.0`**（`Degeneracy probe: anisotropy=...`，两条平行货架面把短轴限制住），原先默认 `6.0` 永不触发，已把 `continuous_degeneracy_min_anisotropy` 依场景标定为 `2.0`（见 `artifacts/v9_thesis_degen2_navigation_20261201.json`）；另据 `lio_odom_tf_bridge` 确认 `odom->base` 即 FAST-LIO 增量（仅首帧锚定轮式），故 ICP 与 LIO 一起沿通道别名、而运动学轮式里程计独立正确，支持“沿退化方向信任轮式”。标定后重跑结果（`artifacts/v9_thesis_degen3_navigation_20261201.json`）：**定位侧根治——全程 `HEALTHY`、无发散、`continuous_icp_translation_correction_exceeded=0`、`dual_icp_wheel_gate_reject=0`、无 `LOST`**，`LIO seed diverged` 触发 9 次、`Degenerate aisle` 触发 18 次；**首个观察点 `thesis_shelf_01` 在线导航成功（位置误差 `0.009 m`、yaw 误差 `0.068 rad`）**，goal 00 到位（位置误差 `0.044 m`）仅 yaw 未收敛超时。**但剩余阻塞已不在定位侧**：controller（DWB）在 `inflation_radius=0.50`、宽约 `1.4 m` 的通道里反复 `Failed to make progress`（progress checker：15 s 内位移 <5 cm）并触发 backup/spin 恢复，goal 02–05 卡在 `y≈1.27`；其中 `cmd_vel_safety_gate` 的 `allow_reverse=False` 在 goal 00 期间（`sim t 5164–5227`）把 backup 恢复的反向速度清零约 63 s（goal 02–05 期间未再触发）。`Degenerate aisle` 虽触发但主轴实测为 `x` 方向且 `along≈0`（本场景近惰性），真正稳定定位的是种子开关 + 纠正参考改轮式 + 跳过 dual-ICP 三项。**路线可达性尚未确认，剩余为 controller/几何问题（同一“窄通道 + 大 inflation”家族，与 group-1 同源），需决策（见下条）**。2026-12-01 进一步用 200 s 超时隔离“速度/超时”与“硬阻塞”：单独跑 goal 02+03（`artifacts/v9_thesis_two_goal_long_navigation_20261201.json`）**两点均成功（位置误差 `0.012/0.020 m`、yaw 误差 `0.086/0.063 rad`）、0 次 controller abort、0 碰撞**——证明 degen3 里 02–05 “卡死”至少部分是 90 s 超时太短（该底盘有效速度约 `0.07 m/s`）叠加后面所述的仿真冻结。但整批 6 点 200 s 重跑（`artifacts/v9_thesis_all6_long_navigation_20261201.json`）暴露**真实碰撞**：`MUJOCO_SAFETY_STOP` 报 `based_link`/`fr_wheel_link` 与环境/分隔件接触即冻结仿真、Nav2 随后 deactivate、剩余目标全 `REJECTED`。逐条核对 ground truth（`bridge_node.base_pose` 由 `actual_twist` 积分并写回 MuJoCo 自由关节，即物理真值）与 `MUJOCO_SAFETY_STOP` 的接触几何后确认：**degen3 的 goal 02 期间 `base_link` 在真值 `(-0.292, 1.118, 18.3°)` 撞到 `shelf_group_1_shelf_level_0`（该接触随后把仿真冻结，才是“02–05 全卡在 y≈1.27”的直接原因）；all6 的 goal 00 期间 `fr_wheel_link` 在真值 `(-0.074, 0.317)` 撞到 `divider_black_13`。** 碰撞前瞬间 ICP 认为 `(-0.070, 1.268, -0.6°)`，而真值与运动学轮式一致为 `(-0.292, 1.118, 18.3°)`——即**通道内 ICP 位姿偏差达 `~0.27 m` 与 `~19°`，而轮式仍正确**。几何上：两组货架面在 `x=±0.6975`、通道净宽 `1.395 m`，Nav2 footprint `0.92×0.90 m`（+padding）→ 中心每侧仅 `±0.22 m` 余量，观察位列 `x=-0.052` 到 group-1 面仅 `~0.165 m`，故 `0.2 m` 级定位误差必然碰撞。根因是**点云二阶矩各向异性代理在货架拐角处失效**：`Degenerate aisle` 触发需 `aniso≥2.0`，实测长通道 `3.0–4.0`、而拐角降到 `<2.0` 于是不触发，恰好漏掉了 ICP 真正走偏的那段——说明“点散布”并非良好的可定位性判据（与“下一步 #3”一致）。**结论：thesis 六点路线尚未在线干净可达；阻塞根因是（I）通道内 ICP 位姿精度不足（`~0.2–0.4 m`/`~19°`）且退化检测漏检，加上（II）通道几何对 0.92×0.90 m 底盘过于勉强。需在“更强的 ICP 可定位性判据/更广地信任轮式平移”与“路线/几何调整（观察位列、footprint 对齐物理尺寸、或含 04/05 的分段验证）”间决策，仍不得以降 inflation 或关碰撞制造成功。** 2026-12-01 已按决策实施“ICP 最小二乘可定位性判据”：在 `recovery_guard.hpp` 新增 `analyzePoseLocalizability`（对 3×3 对称矩阵做经典 Jacobi 特征分解，返回最小特征值方向 `(dir_x,dir_y,dir_yaw)` 与条件数 `lam_max/lam_min`），并加 4 个单测（单墙沿面平移退化 / 各向同性良好 / 短墙 yaw 退化 / 平移-yaw 耦合退化）；`recovery_guard_test` **22/22 通过**。在连续 ICP 健康路径上，用已对齐点云对局部地图做逐点 kNN（k=8）拟合水平法向（复用 `principalAxis`，仅取局部各向异性 `≥2` 的平面面元），以**机体坐标**累加点-面正规方程 `H=ΣJᵀJ`（`J=[n_x,n_y,n_x(-p_y)+n_y p_x]`），当 `condition ≥ continuous_degeneracy_min_condition`（新参数，默认 `6.0`）时取最小特征值方向，把 ICP 位姿在**该弱方向**（含平移与 yaw 分量）的投影替换为轮式传播预测；点散布各向异性作为诊断与回退保留。新增节流探针 `Localizability probe: condition=... weak=(...)`。`map->odom` 仍由 ICP 主导，轮式只补该弱方向。重跑验证中。**
 - 【2026-12-01 定位鲁棒性阻塞：已解决】在上述退化/别名问题基础上，最终采用**轮式里程计独占连续 `odom->base_link`** 的方案（advisor P0 方向 + 本轮自诊断）。`lio_odom_tf_bridge` 新增 `odom_source=wheel`：底盘 `/swerve_drive_controller/odom` 拥有连续 `odom->base_link`，FAST-LIO 只提供 **`base_link` 系**的 `/fastlio2/body_cloud`（机器人相对，不受其世界系漂移影响）与诊断；`map->odom` 仍由 ICP 独占，`map->base = map->odom ∘ odom->base`。配合 `icp_registration` 的退化方向轮式绝对锚定（`wheel_dr_anchor`）与参数 `lio_yaw_jump_detection=false`（当 `odom` 由轮式独占时，原始 LIO 世界 yaw 无法影响 `map->base`，其跳变不应再触发镜像 dual-ICP 恢复；ICP 内部由连续拒绝计数触发的恢复仍保留）。控制器侧新增 `nav2_rotation_shim_controller::RotationShimController`（`rotate_to_goal_heading: true`）做终点原地纯旋转，消除 DWB 边转边平移越过 `y≈0` 分割条的安全停。**未改地图/profile/inflation/碰撞门，未降低任何安全门**。最终配置下两次独立在线重跑 `artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json` 与 `artifacts/v9_thesis_all6_wheel_odom_confirm_navigation_20261201.json`：单进程内 **6/6 `SUCCEEDED`（`goal_status=4`）**，到达误差 `0.010–0.072 m`、yaw 误差 `0.015–0.055 rad`，全程 `0 MUJOCO_SAFETY_STOP`、`0 DEGRADED/LOST`、`0 dual-ICP`、`0 LIO yaw jump`；`recovery_guard_test` 22/22。仍为 MuJoCo 仿真-only，不计物理验证。残余非阻塞现象：个别目标交接处 DWB 偶发下发含反向分量的轨迹，被站点“未授权禁止反向”安全门按整条 twist 归零，触发 Nav2 标准 progress-checker → spin 恢复（自恢复后继续，未造成任何目标失败；如实记录，不通过放开反向授权掩盖）；
 - 【2026-12-01 纯旋转 yaw 锁定：已定位并修复】上述“两次 6/6”之后的第三方独立重跑（3×6）复现间歇性失败：18 次目标仅 13 次 `SUCCEEDED`，失败集中在 goal 03/04/05，且每次终点原地转身都会让 `map->base_link` yaw 相对真值阶跃式累积并锁定（run1 达 `17.9°`、run2 `13.0°`、run3 `16.9°`，真值仅用于诊断的 MuJoCo 底盘位姿，不作为上报结果），位置误差升至 `0.13–0.27 m`，最终终点朝向不收敛（`arrival_yaw_error≈0.19 rad`）超时，个别 run 出现货架擦碰的安全停。根因有二：(i) **纯旋转锚点配对 bug**——`pure_rotation_anchor` 把“上一次接受的 map 位姿”与“**当前** wheel 位姿”配对，丢掉了两者之间的轮式位移，冻结期把 `map->odom` 顶在一个偏置上；(ii) **纯旋转期只冻结平移、仍信任 ICP yaw**——自相似货架通道里 (yaw, 沿通道平移) 是弱可观测耦合模态，原地旋转时 ICP yaw 滞后并逐渐抵消轮式转动。修复：锚点改为与 `last_accepted_wheel_*` **同帧**配对后再前推到当前 wheel（与 `wheel_dr_anchor` 语义一致）；新增 `pure_rotation_freeze_full_pose: true`，纯旋转窗口内把 `map->odom` 的**平移+偏航**都保持在轮式外推预测上，锚点释放后 ICP 立即重锚。**未改地图/profile/inflation/碰撞门，未降 `continuous_degeneracy_min_condition`，未放行反向**。修复后同配置三方独立单进程在线重跑 **18/18 `SUCCEEDED`**（`0 MUJOCO_SAFETY_STOP`、`0 DEGRADED/LOST`、`0 dual-ICP`），到达误差 `0.020–0.071 m`、yaw 误差 `0.013–0.086 rad`，`map->base_link` 位置误差降到 `0.07–0.14 m`；`recovery_guard_test` 22/22、`pure_rotation_guard_test` 12/12。残余非阻塞：通道顶部大角度掉头（边转边走、线速度超过纯旋转门）仍有约 `8–10°` 瞬时 yaw 滞后，转身停止后部分恢复，未造成任何目标失败；证据 `artifacts/v9_thesis_all6_yaw_freeze_navigation_20261201.json`（含 before/after 对照与逐帧诊断）。仍为 MuJoCo 仿真-only；
@@ -371,7 +372,7 @@ v9 冻结地图上的静止定位批次已通过：
 
 ### 阶段 2：验证正式 Nav2 和定位门
 
-这是当前第一优先级，已通过定位和单点导航子门，但 12 点逐点验收尚未通过。2026-11-28
+这是阶段 2 的收口阶段：已通过定位和单点导航子门；2026-12-02 十二点逐点验收按 §8 选项 b 如实收口为 **6/12**（6 个 thesis 观察位在线可达、6 个 group-1 观察位具名路线不可达）。2026-11-28
 的启动回归发现显式初始位姿附近的 ICP 网格种子可能收敛到远处重复货架；随后完成了
 先验约束、wheel 初始平面锚定、初始位姿 DDS discovery 等修正。2026-11-30 又修正了
 FAST-LIO 导航 body cloud 的外参方向，消除了局部 costmap 的错误 lethal 投影。阶段记录见
@@ -385,17 +386,17 @@ FAST-LIO 导航 body cloud 的外参方向，消除了局部 costmap 的错误 l
 3. 验证 `map→odom→base_link` 连续存在；
 4. 验证全局规划、局部控制、停稳和到达误差；
 5. 验证取消、超时、不可达目标和障碍阻塞时安全停止；
-6. 验证 12 个观察位逐点导航；**2026-12-01 已在新冻结地图上重跑。两个独立阻塞：(i) 12 点整批时 planner 对 12 点均能出路径，但执行卡死在 `(-1.56, 2.60)` 并全部超时 `Failed to make progress`——`shelf_group_1` 左口袋唯一通路是货架顶 `y=2.12` 与交付台底 `y=3.22` 之间约 `1.10 m` 的竖直缝隙（机器人中心通道仅 ~0.20 m、每侧车身余量 ~0.10 m），0.92×0.90 m 机器人可平移穿过但无法掉头 180° 面向 +x，属路线几何阻塞，证据见 `artifacts/v9_viewpoint_navigation_20261130.json`；(ii) 单独重跑 thesis 六点时，机器人在驶入货架间隙（map `y≈2.1`）处出现 FAST-LIO 前进漂移约 `0.7–0.87 m`、连续 ICP 误锁定到 `y=1.24`（score `0.0009→0.0520`，轮式里程计当时为 `y=2.118`），定位 `DEGRADED`、`map→base_link` 随后发散，六点全部失败——属定位鲁棒性阻塞，证据见 `artifacts/v9_thesis_only_navigation_20261201.json`。thesis 六个观察位的路线几何可行（中央通道中心线连通、无窄口），可达性已于 2026-12-01 在线确认（见 §8 定位鲁棒性解决条与 `artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json`）。按既有原则不得用降低 inflation 或关碰撞制造成功。**
+6. 验证 12 个观察位逐点导航；**2026-12-01 已在新冻结地图上重跑。两个独立阻塞：(i) 12 点整批时 planner 对 12 点均能出路径，但执行卡死在 `(-1.56, 2.60)` 并全部超时 `Failed to make progress`——`shelf_group_1` 左口袋唯一通路是货架顶 `y=2.12` 与交付台底 `y=3.22` 之间约 `1.10 m` 的竖直缝隙（机器人中心通道仅 ~0.20 m、每侧车身余量 ~0.10 m），0.92×0.90 m 机器人可平移穿过但无法掉头 180° 面向 +x，属路线几何阻塞，证据见 `artifacts/v9_viewpoint_navigation_20261130.json`；(ii) 单独重跑 thesis 六点时，机器人在驶入货架间隙（map `y≈2.1`）处出现 FAST-LIO 前进漂移约 `0.7–0.87 m`、连续 ICP 误锁定到 `y=1.24`（score `0.0009→0.0520`，轮式里程计当时为 `y=2.118`），定位 `DEGRADED`、`map→base_link` 随后发散，六点全部失败——属定位鲁棒性阻塞，证据见 `artifacts/v9_thesis_only_navigation_20261201.json`。thesis 六个观察位的路线几何可行（中央通道中心线连通、无窄口），可达性已于 2026-12-01 在线确认（见 §8 定位鲁棒性解决条与 `artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json`）。按既有原则不得用降低 inflation 或关碰撞制造成功。2026-12-02 补跑合法隔离探针（`artifacts/v9_group1_reachability_probe_20261202.{json,md}`）：`thesis_00` 先成功，group-1 六点仍 **0/6 TIMEOUT**、稳定卡在 `(-0.43,2.50)` 无法进入中心车道 `y∈[2.57,2.77]`、定位健康（`≤0.031 m`/`≤3.0°`），确认 group-1 为**纯路线几何不可达**（另有左臂擦碰 `shelf_group_1_shelf_level_3` 的安全停与 `Reverse cmd_vel rejected`）。据此按 §8 选项 b 把 group-1 六个观察位记为具名 route-unreachable 失败。**
 7. 保存每个目标的规划结果、到达误差、定位质量、速度和失败原因；**已保存（见上述两个 artifact）**。
 
-验收：12 个观察位可以由正式 Nav2 逐点访问，且没有比例导航节点参与。**thesis 六点已在线确认可达且稳定复现**（最终配置下单进程 3 次独立重跑各 6/6 `SUCCEEDED`，`0` 安全停、`0` 定位降级；前两次证据 `artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json`、`..._confirm_...json`，修复纯旋转 yaw 锁定后的三方复现证据 `artifacts/v9_thesis_all6_yaw_freeze_navigation_20261201.json`）；**group-1 六点的路线几何不可达仍待处理**，故 12 点整体验收尚未满足，不能进入阶段 3 的在线多视点搜索结论。
+验收：12 个观察位中，**可由正式 Nav2 逐点访问的观察位全部通过、其余记为具名路线不可达失败**，且没有比例导航节点参与。**thesis 六点已在线确认可达且稳定复现**（最终配置下单进程 3 次独立重跑各 6/6 `SUCCEEDED`，`0` 安全停、`0` 定位降级；前两次证据 `artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json`、`..._confirm_...json`，修复纯旋转 yaw 锁定后的三方复现证据 `artifacts/v9_thesis_all6_yaw_freeze_navigation_20261201.json`）；**group-1 六点经 2026-12-02 专用隔离探针确认为纯路线几何不可达（0/6、定位健康），按 §8 选项 b 记为具名 route-unreachable 失败**，并由 profile 的 `viewpoint.route_unreachable_viewpoints` + `validate_navigation_reachability()` 在启动门 fail-closed 剔除。故**阶段 2 的 12 点验收如实收口为 6/12（6 可达 / 6 具名不可达）**，失败计入分母、不制造成功；可以进入阶段 3 的在线多视点搜索（仅驱动 6 个可达观察位）。
 
 ### 阶段 3：已知地图在线搜索红色商品
 
 1. 检查 v9 场景中的红色商品确实位于货架可见区域；
 2. 商品可以随机改变槽位，但商品位姿不得进入 known-map profile；
 3. SearchSkill 在任务开始前检查冻结 profile 和定位质量；
-4. 由 Nav2 逐点到达 12 个观察位；
+4. 由 Nav2 逐点到达 route-reachable 观察位（当前 6 个 thesis 观察位；6 个 group-1 观察位按 §8 记为具名路线不可达，不驱动、单独记录）；
 5. 每个位点停稳后采集同步 RGB-D；
 6. 使用图像、深度、CameraInfo 和 TF 判断红色候选；
 7. 唯一候选生成 `TargetObservation`；
@@ -496,11 +497,11 @@ E1 不依赖真实机械臂抓取，因此可以单独运行，但不能用 E1 �
 
 ## 11. 当前唯一下一步
 
-当前不扩展未知地图探索，也不更新冻结 profile。mapping→PGO pose 链已经修正并通过小路线验证；但临时候选地图完整 footprint 仍包含 unknown/occupied：
+阶段 2 已按 §8 选项 b 收口为 **6/12**：冻结地图与 known-map profile 保持不动（静态完整 footprint 门 `free=12/unknown=0/occupied=0`），group-1 六个观察位记为具名路线不可达失败，启动门已从 footprint-free 收紧为 route-reachable（`validate_navigation_reachability()`，只驱动 `reachable_viewpoints()`）。仍不扩展未知地图探索，也不更新冻结 profile。
 
-> **继续审计 base_link 点云中的残余自体/近地回波和点云射线 free-space 覆盖，生成临时地图并复跑 12 点完整 footprint 审计；只有 `free=12, unknown=0, occupied=0` 才允许更新 known-map profile。**
+> **进入阶段 3：在 v9 + 正式 Nav2 上完成已知地图在线红色商品搜索证据——只驱动 6 个可达的 thesis 观察位，逐站同步采集 RGB-D，按既有 `TargetObservation`/`target_search_contract` 契约导出在线搜索证据与失败案例（含 group-1 具名不可达的如实记录）。**
 
-known-map 搜索启动门继续拒绝未通过覆盖门的 profile。在线视觉搜索不能先于候选地图通过审计。
+known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得为让 group-1 通过而降低 inflation、关闭碰撞或改动冻结几何。
 
 ## 12. 阶段完成判据
 
@@ -523,7 +524,7 @@ known-map 搜索启动门继续拒绝未通过覆盖门的 profile。在线视�
 |---|---|---|---|---|
 | A：基线、契约与真值隔离 | 阶段 0、阶段 5 的前置 | 契约和只读证据已完成 | `TargetObservation`、视觉点云输入、感知/评测证据分离、只读运行时隔离均有回归或审计；执行器仍对未接通视觉后端 fail-closed | 把视觉目标链接到正式抓取后端，并保留运行时 TF/时间戳门禁 |
 | B：单视点 RGB-D 红色搜索 | 阶段 3 | 单视点验证完成，多视点在线未完成 | 7 个在线只读用例覆盖可见、错类、歧义、缺失等结果；授权观测不读取槽位坐标 | 在 v9 + 正式 Nav2 上完成逐观察位在线搜索 |
-| C：已知地图多视点主动搜索 | 阶段 3 | ROS-free 契约完成，在线 Nav2 待完成 | 观察位只来自货架几何；`ActiveSearch` 对停稳、过期帧、无效深度、歧义、超时和取消 fail-closed；13 个离线审计场景通过 | 12 个观察位正式导航、搜索证据和失败案例 |
+| C：已知地图多视点主动搜索 | 阶段 3 | ROS-free 契约完成；观察位导航已收口 6/12，在线搜索待完成 | 观察位只来自货架几何；`ActiveSearch` 对停稳、过期帧、无效深度、歧义、超时和取消 fail-closed；13 个离线审计场景通过；12 位中 6 个 thesis 位在线可达、6 个 group-1 位具名路线不可达 | 6 个可达观察位的正式导航 + 在线搜索证据和失败案例 |
 | C1：L1 核心方法实验 | 阶段 4 | E1 已冻结，首轮完成，正式重复未完成 | 36 条条件、4 种方法、plan-only、统一初态/预算和首轮结果已冻结 | 每种方法 10 次重复，共 1440 条记录，并完成失败归因 |
 | C2：未知地图/frontier | 不属于正式范围 | 移出 | mapping/frontier 契约和历史审计只作调试/追溯，不进入当前成绩或分母 | 不得重新接入当前主线，除非另立范围和协议 |
 | D：视觉抓取候选与执行 | 阶段 5–6 | 适配契约和只规划桥已完成，运行时抓取未完成 | 视觉点云、目标碰撞体、货架障碍和实测状态可形成 plan-only 请求；不含 `object_id`，只读探针未执行运动 | 接通合法感知后端、候选 IK、连续路径和独立附着验证 |
@@ -536,7 +537,7 @@ known-map 搜索启动门继续拒绝未通过覆盖门的 profile。在线视�
 |---|---|---|---|
 | 目标搜索与 `TargetObservation` | `openflex_roboos_bridge/target_search_contract.py`、`target_observation.py`、`scripts/audit_openflex_target_search.py` | 同步 RGB-D、深度有效率、唯一候选授权、错类/歧义/缺失/无效深度具名拒绝；只输出视觉 `perception_track_id` | 尚无跨帧持久 tracker，随机化主要是图像空间 |
 | 多视点观察位 | `openflex_roboos_bridge/shelf_viewpoints.py`、`active_search.py` | 观察位由静态货架 AABB、FOV、standoff 和 clearance 生成；状态机只有合法视点、停稳且新鲜帧才能授权 | 尚未由正式 Nav2 在线访问全部观察位 |
-| known-map profile | `openflex_roboos_bridge/known_map_contract.py`、`config/known_map_profile.yaml` | 3 个静态资产、12 个观察位、`map_version=4`；拒绝目标位姿、槽位坐标和 MuJoCo 身份字段 | 只证明 profile/静态资产审计，不代替在线搜索 |
+| known-map profile | `openflex_roboos_bridge/known_map_contract.py`、`config/known_map_profile.yaml` | 3 个静态资产、12 个观察位、`map_version=4`；拒绝目标位姿、槽位坐标和 MuJoCo 身份字段；`validate_navigation_reachability()` 在完整 footprint 门之上按 `viewpoint.route_unreachable_viewpoints` 收紧为 route-reachable（group-1 六位具名不可达） | 只证明 profile/静态资产审计与离线可达性署名，不代替在线搜索 |
 | 视觉点云与 MoveIt plan-only | `openflex_roboos_bridge/visual_grasp_moveit.py`、`scripts/probe_openflex_visual_grasp_moveit.py` | 目标/货架碰撞体和实测状态可回读；7 个碰撞体、状态有效、0 接触；执行参数强制关闭 | 还没有真实分割/GraspNet → FitGrasp → IK → 连续路径执行 |
 | 感知/评测证据分离 | `openflex_roboos_bridge/visual_grasp_evidence.py` 及相关 schema | `*_perception.json` 与 `*_evaluation.json` 分离；感知层拒绝仿真身份，物理验证默认 false | 执行后独立附着/释放证据尚待接入 |
 | 建图/frontier 历史契约 | `mapping_contract.py`、`exploration_contract.py`、阶段 A 审计第 22–25 节 | 只读/ROS-free 的栅格、frontier、定位质量和分层统计契约可回归 | C2 已移出正式范围，不能写入当前 L1 成绩 |
@@ -578,6 +579,7 @@ known-map 搜索启动门继续拒绝未通过覆盖门的 profile。在线视�
 - 四种 E1 求解策略已完成首轮 36 条条件的 plan-only 批次；
 - 2026-12-01 定位鲁棒性收口与 thesis 六点在线可达：最终采用轮式独占连续 `odom->base_link`（`lio_odom_tf_bridge` 参数 `odom_source=wheel`；FAST-LIO 只提供 `base_link` 系 body cloud 与诊断）+ 退化方向轮式绝对锚定（`icp_registration` 的 `wheel_dr_anchor`）+ 关闭原始 LIO yaw 跳变触发镜像 dual-ICP 恢复（`lio_yaw_jump_detection=false`）+ 终点 `RotationShim` 原地纯旋转。最终配置两次独立单进程在线重跑均 **6/6 `SUCCEEDED`**（到达误差 `0.010–0.072 m`，`0 MUJOCO_SAFETY_STOP`、`0 DEGRADED/LOST`、`0 dual-ICP`），证据 `artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json` 与 `artifacts/v9_thesis_all6_wheel_odom_confirm_navigation_20261201.json`；`recovery_guard_test` 22/22；未改地图/profile/inflation/碰撞门（仿真-only）；
 - 2026-12-01 纯旋转 yaw 锁定修复（不降任何门，未改地图/profile/inflation/碰撞）：`pure_rotation_anchor` 改为“map 位姿与 `last_accepted_wheel_*` 同帧配对后再前推”，并新增 `pure_rotation_freeze_full_pose: true`（纯旋转窗口内把 `map->odom` 的平移+偏航都保持在轮式外推预测上）。消除终点原地转身时 `map->base_link` yaw 的逐次累积锁定，第三方独立重跑由 `13/18` 提升到 **18/18 `SUCCEEDED`**；证据 `artifacts/v9_thesis_all6_yaw_freeze_navigation_20261201.json`，根因与残余说明详见 §8；
+- 2026-12-02 阶段 2 收口（group-1 具名路线不可达，门禁收紧为 route-reachable，不降任何门/不改冻结几何）：合法隔离探针先跑 `thesis_00` 成功、再跑 group-1 六点 **0/6 TIMEOUT**（稳定卡在 `(-0.43,2.50)`，无法进入中心车道 `y∈[2.57,2.77]`，定位健康 `≤0.031 m`/`≤3.0°`；含左臂擦碰 `shelf_group_1_shelf_level_3` 的安全停），确认 group-1 为纯路线几何不可达，证据 `artifacts/v9_group1_reachability_probe_20261202.{json,md}`（早期 group-1-first 探针因起点后缘距 `wall_top` 仅约 `3.5 cm`、起步旋转约 6° 即 `MUJOCO_SAFETY_STOP` 而无效，证据 `artifacts/v9_group1_probe_startcollision_20261202.json`）。按 §8 选项 b 在 `known_map_contract.py` 新增 `viewpoint.route_unreachable_viewpoints` 与 `validate_navigation_reachability()`，`search_skill.py` 启动门改调该函数并只驱动 `reachable_viewpoints()`；离线契约测试 13/13、相关套件 35/35、除缺可选依赖外的全离线套件 532 passed。**阶段 2 十二点验收如实收口为 6/12（6 可达 / 6 具名不可达）**，仍为 MuJoCo 仿真-only；
 - 归档、引用清理和当前任务计划合并完成。
 
 ### 当前第一优先级
@@ -585,8 +587,8 @@ known-map 搜索启动门继续拒绝未通过覆盖门的 profile。在线视�
 - mapping→PGO 坐标链已修正：PGO poses 使用 wheel odom，body cloud/keyframe 同为 base_link；残余 unknown 已通过自滤除走廊的“行进 footprint 记 free”补洞解决，重建冻结地图静态完整 footprint 门达到 `free=12/unknown=0/occupied=0`；
 - 保留已通过的显式先验、wheel-anchored odom TF、`/initialpose` discovery 等定位修正，并确认 `localization_ok=true`；
 - 在定位门通过后验证冻结地图、PointCloud2 障碍层、速度仲裁和单观察位导航；**已完成**；
-- 通过单观察位后扩展到 12 个观察位；**thesis 六点已在最终配置下在线确认可达（6/6，证据 `artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json` 与 `..._confirm_...json`），group-1 六点路线几何不可达仍待处理，12 点整体验收仍进行中**；
-- 在正式 Nav2 上完成已知地图红色商品搜索在线证据。
+- 通过单观察位后扩展到 12 个观察位；**thesis 六点已在最终配置下在线确认可达（6/6，证据 `artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json` 与 `..._confirm_...json`），group-1 六点经 2026-12-02 隔离探针确认为纯路线几何不可达并记为具名 route-unreachable 失败（证据 `artifacts/v9_group1_reachability_probe_20261202.{json,md}`），启动门已收紧为 route-reachable；阶段 2 十二点验收如实收口为 6/12**；
+- 在正式 Nav2 上完成已知地图红色商品搜索在线证据（**当前第一优先级**：只驱动 6 个可达 thesis 观察位，逐站同步 RGB-D，导出 `TargetObservation` 在线证据与失败案例）。
 
 ### 后续顺序
 
