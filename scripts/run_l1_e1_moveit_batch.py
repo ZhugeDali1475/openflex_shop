@@ -165,7 +165,12 @@ class Batch(Node):
         goal.planning_options.plan_only = True
         goal.planning_options.look_around = False
         goal.planning_options.replan = False
-        goal.planning_options.planning_scene_diff.is_diff = False
+        # Plan in the move_group's *current* planning scene, which already holds
+        # the frozen shelf/local-obstacle boxes applied by apply_scene().  An
+        # empty diff with is_diff=False would instead replace the world with an
+        # empty scene, silently dropping the collision scene for this plan and
+        # corrupting the scene for every later condition in the same session.
+        goal.planning_options.planning_scene_diff.is_diff = True
         future = self.move.send_goal_async(goal)
         rclpy.spin_until_future_complete(self, future, timeout_sec=8.0)
         handle = future.result()
