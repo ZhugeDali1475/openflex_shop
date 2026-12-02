@@ -489,6 +489,17 @@ common-random-numbers 未实现（重复不共享随机流）。
 
 验收：红色视觉候选可以独立生成不含商品真值身份的 MoveIt 规划请求。
 
+**已完成（2026-12-02）**：在线红色候选（`analyze_frame` + `resolve_search_target(object_id=None)`）
+在冻结 v9 单红场景上取得授权（`color[red]#2`，置信度 0.99，视觉跟踪 ID），经**显式几何抓取后端**
+（无已许可 GraspNet 时的 §9 允许选项）生成 3 个候选，构建**不含任何仿真身份**的 plan-only 请求，
+并把目标碰撞体 + 21 个货架障碍装入真实 MoveIt 规划场景：场景回读一致、实测状态 `state_valid=true`，
+`trajectory_execution=false`。两次独立运行逐字段一致。证据
+`artifacts/stage5_visual_grasp_online/STAGE5_VISUAL_GRASP_ONLINE_RESULTS_CN.md` 与
+`artifacts/stage5_visual_grasp_online/<timestamp>/result.json`。
+**随结果报告的限制**：候选来自几何后端（非学习模型，未做 IK/连续路径检查）；
+探针使用与冻结 E1 一致的真值 `map` TF（`map→odom=(0,0,0.17)`），与阶段 3 的 LIO/ICP 定位
+`map` 在 z 上相差约 0.17 m，二者不可混用；全部为数字仿真，不计物理验证。
+
 ### 阶段 6：执行抓取和独立附着验证
 
 1. Nav2 到目标货架观察/操作位置；
@@ -568,7 +579,12 @@ thesis 观察位，逐站同步 RGB-D；在线取得 `found`（红，vp00）、�
 > **阶段 4（C1/E1 正式重复实验）已完成（2026-12-02）：1440/1440 全部通过校验，失败计入
 > 分母，未修改 frozen manifest。结果见 `artifacts/l1_e1_formal_run/L1_E1_FORMAL_RESULTS_CN.md`
 > 与 §7.5。批次前已用 G1–G4 坐实历史首轮作废（缺 `map` 帧丢碰撞场景）并完成版本冻结/可复现/
-> 续写/可行性核验。下一步进入阶段 5：把在线视觉候选 `TargetObservation` 接入抓取后端（plan-only）。**
+> 续写/可行性核验。**
+>
+> **阶段 5（视觉目标到抓取规划，plan-only）已完成（2026-12-02）：在线红色候选独立生成不含仿真
+> 身份的 MoveIt 规划请求，目标体积 + 21 货架障碍装入真实 MoveIt 并回读一致、实测状态有效。
+> 结果见 `artifacts/stage5_visual_grasp_online/STAGE5_VISUAL_GRASP_ONLINE_RESULTS_CN.md`
+> 与 §9 阶段 5。下一步进入阶段 6：执行抓取与独立附着验证。**
 
 known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得为让 group-1 通过而降低 inflation、关闭碰撞或改动冻结几何。
 
@@ -591,12 +607,12 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 
 | 原阶段 | 当前正式阶段 | 当前状态 | 已合并结论 | 下一门禁 |
 |---|---|---|---|---|
-| A：基线、契约与真值隔离 | 阶段 0、阶段 5 的前置 | 契约和只读证据已完成 | `TargetObservation`、视觉点云输入、感知/评测证据分离、只读运行时隔离均有回归或审计；执行器仍对未接通视觉后端 fail-closed | 把视觉目标链接到正式抓取后端，并保留运行时 TF/时间戳门禁 |
-| B：单视点 RGB-D 红色搜索 | 阶段 3 | 已完成（在线） | 7 个在线只读用例覆盖可见、错类、歧义、缺失等结果；授权观测不读取槽位坐标；在线红色 vp00 取得 `found`/`target_visible`（`selected_object_id=null`） | 把视觉目标链接到正式抓取后端，并保留运行时 TF/时间戳门禁 |
-| C：已知地图多视点主动搜索 | 阶段 3 | 已完成（在线） | 观察位只来自货架几何；`ActiveSearch` 对停稳、过期帧、无效深度、歧义、超时和取消 fail-closed；13 个离线审计场景通过；12 位中 6 个 thesis 位在线可达、6 个 group-1 位具名路线不可达；在线 6/6 取得终态 `not_found` 与逐位 `wrong_class`，并含 live 深度门/TF 探针；证据 `artifacts/v9_stage3_online_search_evidence_20261202.md` | 阶段 4 已完成；下一步把在线视觉候选接入抓取后端（阶段 5，plan-only） |
+| A：基线、契约与真值隔离 | 阶段 0、阶段 5 的前置 | 契约和只读证据已完成 | `TargetObservation`、视觉点云输入、感知/评测证据分离、只读运行时隔离均有回归或审计；执行器仍对未接通视觉后端 fail-closed | 阶段 5 已把视觉目标链接到只规划抓取后端；阶段 6 保留运行时 TF/时间戳门禁 |
+| B：单视点 RGB-D 红色搜索 | 阶段 3 | 已完成（在线） | 7 个在线只读用例覆盖可见、错类、歧义、缺失等结果；授权观测不读取槽位坐标；在线红色 vp00 取得 `found`/`target_visible`（`selected_object_id=null`） | 阶段 5 已完成链接（plan-only）；阶段 6 保留运行时 TF/时间戳门禁 |
+| C：已知地图多视点主动搜索 | 阶段 3 | 已完成（在线） | 观察位只来自货架几何；`ActiveSearch` 对停稳、过期帧、无效深度、歧义、超时和取消 fail-closed；13 个离线审计场景通过；12 位中 6 个 thesis 位在线可达、6 个 group-1 位具名路线不可达；在线 6/6 取得终态 `not_found` 与逐位 `wrong_class`，并含 live 深度门/TF 探针；证据 `artifacts/v9_stage3_online_search_evidence_20261202.md` | 阶段 5 已完成；下一步执行抓取与独立附着验证（阶段 6） |
 | C1：L1 核心方法实验 | 阶段 4 | **已完成**（1440/1440 校验通过） | 36 条条件、4 种方法、10 重复、plan-only、统一初态/预算；修正后首轮与正式 1440 结果均已冻结归因 | 已完成；结论：`no_route` 10/360 > `routed` 5/360，`no_analytic_correction`/`direct_full_space` 0/360 |
 | C2：未知地图/frontier | 不属于正式范围 | 移出 | mapping/frontier 契约和历史审计只作调试/追溯，不进入当前成绩或分母 | 不得重新接入当前主线，除非另立范围和协议 |
-| D：视觉抓取候选与执行 | 阶段 5–6 | 适配契约和只规划桥已完成，运行时抓取未完成 | 视觉点云、目标碰撞体、货架障碍和实测状态可形成 plan-only 请求；不含 `object_id`，只读探针未执行运动 | 接通合法感知后端、候选 IK、连续路径和独立附着验证 |
+| D：视觉抓取候选与执行 | 阶段 5–6 | **阶段 5 已完成（在线，plan-only）**，运行时抓取未完成 | 在线红色候选生成不含 `object_id` 的 plan-only 请求，目标体积 + 21 货架障碍装入真实 MoveIt 并回读一致、实测状态有效；候选来自显式几何后端（非学习模型），只读探针未执行运动；证据 `artifacts/stage5_visual_grasp_online/STAGE5_VISUAL_GRASP_ONLINE_RESULTS_CN.md` | 阶段 6：接通合法感知后端、候选 IK、连续路径和独立附着验证 |
 | E：抓取—携物—交付闭环 | 阶段 7–8 | 未完成 | 只有控制仲裁和状态契约，尚无正式视觉抓取/携物/放置批次 | 完成抓取、附着、Nav2 携物、释放、撤臂和独立终态验证 |
 | F：正式批次和论文证据 | 阶段 9 | 未开始 | 统计契约要求失败计入分母，并禁止合并 L1/L2 或纯视觉/Oracle 结果 | 完成正式批次、失败归因、统计和论文证据包 |
 
@@ -660,11 +676,11 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 - 在定位门通过后验证冻结地图、PointCloud2 障碍层、速度仲裁和单观察位导航；**已完成**；
 - 通过单观察位后扩展到 12 个观察位；**thesis 六点已在最终配置下在线确认可达（6/6，证据 `artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json` 与 `..._confirm_...json`），group-1 六点经 2026-12-02 隔离探针确认为纯路线几何不可达并记为具名 route-unreachable 失败（证据 `artifacts/v9_group1_reachability_probe_20261202.{json,md}`），启动门已收紧为 route-reachable；阶段 2 十二点验收如实收口为 6/12**；
 - 在正式 Nav2 上完成已知地图红色商品搜索在线证据（**已完成**：在线 `found`（红 vp00）、终态 `not_found`（洋红 6/6）、逐位 `wrong_class`，加停稳真实帧的 `ambiguous`/`invalid_depth`（live 深度门）/定位失败（live TF）探针；证据 `artifacts/v9_stage3_online_search_evidence_20261202.md`）；
-- **阶段 4 已完成（1440/1440 校验通过；`no_route` 10/360 > `routed` 5/360，路由在碰撞约束下有害）。当前第一优先级转为阶段 5：把在线视觉候选 `TargetObservation` 接入抓取后端（plan-only），生成目标点云与候选抓姿、装入目标碰撞体/货架障碍/实测状态，只做规划与状态验证并记录失败原因；Oracle 仅作单独上限对照，不进入纯视觉结果。**
+- **阶段 4（C1/E1）与阶段 5（视觉目标到抓取规划，plan-only）均已完成。当前第一优先级转为阶段 6：执行抓取与独立附着验证——Nav2 到观察/操作位、重采新鲜 RGB-D 和 TF、由在线视觉候选生成预抓取/接近/闭爪/撤出姿态、MoveIt 规划并执行，再用独立 `GraspStatus`/接触状态验证附着；失败、超时、碰撞或状态过期一律停稳并如实计入分母，不得凭请求返回值宣称抓取成功。**
 
 ### 后续顺序
 
-1. 接通视觉目标到抓取后端的实际链路（阶段 5：由在线 `TargetObservation` 生成 plan-only 请求）；
+1. ~~接通视觉目标到抓取后端的实际链路（阶段 5：由在线 `TargetObservation` 生成 plan-only 请求）~~ **已完成**；
 2. 完成抓取/附着、携物导航、放置/释放和端到端闭环；
 3. 执行 E2 站位选择对照、正式统计和论文证据整理。
 

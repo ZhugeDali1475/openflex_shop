@@ -119,6 +119,18 @@ class OnlineVisualGraspProbe(SafetyProbe):
         transform = self.tf_buffer.lookup_transform(PLANNING_FRAME, CAMERA_FRAME, Time())
         return color, depth, info, joints, odometry, transform
 
+    def _recorded_transform(self, parent, child):
+        try:
+            if not self.tf_buffer.can_transform(parent, child, Time()):
+                return None
+            transform = self.tf_buffer.lookup_transform(parent, child, Time())
+        except Exception:  # diagnostics must never break the plan-only run
+            return None
+        translation, rotation = transform.transform.translation, transform.transform.rotation
+        return {'parent': parent, 'child': child,
+                'translation_xyz': [translation.x, translation.y, translation.z],
+                'quaternion_xyzw': [rotation.x, rotation.y, rotation.z, rotation.w]}
+
     def run(self, shelf_scene_path, query, color, margin_px=6):
         color_message, depth_message, info_message, joints, odometry, transform = self._capture_frame()
         translation, rotation = transform.transform.translation, transform.transform.rotation
@@ -146,6 +158,8 @@ class OnlineVisualGraspProbe(SafetyProbe):
             'tf': {'parent': PLANNING_FRAME, 'child': CAMERA_FRAME,
                    'translation_xyz': [translation.x, translation.y, translation.z],
                    'quaternion_xyzw': [rotation.x, rotation.y, rotation.z, rotation.w]},
+            'map_to_odom': self._recorded_transform(PLANNING_FRAME, 'odom'),
+            'map_to_base_link': self._recorded_transform(PLANNING_FRAME, 'base_link'),
             'detection': resolution.to_dict(),
         }
         if resolution.outcome != 'authorized':
