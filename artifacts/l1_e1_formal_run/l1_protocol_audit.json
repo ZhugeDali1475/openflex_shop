@@ -1,0 +1,27 @@
+{
+  "scope": "phase_C1_L1_protocol_freeze_NOT_RESULTS",
+  "physical_verification": false,
+  "robot_motion_executed": false,
+  "ros_started": false,
+  "protocol": "openflex_ws/src/openflex_thesis/openflex_thesis_experiments/config/l1_core_experiment_protocol.yaml",
+  "protocol_version": "l1_core_methods_v1",
+  "seed": 20261123,
+  "rows_total": 1568,
+  "experiments": {
+    "E1_hierarchical_whole_body_ik": 1440,
+    "E2_conditioned_stand_and_path": 128
+  },
+  "manifest_sha256": "28de42722629159c4eab74331fec3eca444acaba7c7597ec2a13bcb1102b6cb5",
+  "checks": {
+    "protocol_frozen": true,
+    "layer_is_L1": true,
+    "e1_expected_rows": true,
+    "e2_expected_rows": true,
+    "unique_sorted_ids": true,
+    "no_simulation_object_identity": true,
+    "methods_explicit": true,
+    "common_random_numbers_explicit": true,
+    "metrics_explicit": true
+  },
+  "passed": true
+}
