@@ -118,7 +118,7 @@ OpenFlex 执行层
 | 观察位生成 | 由静态货架 AABB、相机水平视场、观察距离、横向步长和安全间隙生成 | 12 个 v9 观察位已生成并审计；6 个可达位已由正式 Nav2 在线访问 |
 | 主动搜索 | `ActiveSearch` 顺序状态机，停稳/过期帧/无效深度/歧义/超时均 fail-closed | 离线契约 13/13；在线 Nav2 6/6 巡回取得终态 `not_found`，另含 `found` 与 live 深度门/TF 探针 |
 | 红色目标检测 | RGB 色彩候选、几何/深度有效率过滤、唯一候选授权 | 单视点与 v9 多视点在线批次均已完成；在线授权 `selected_object_id=null`，不读取槽位/真值 |
-| 站位和全身求解 | TC-WAM 站位评价、MoveIt 碰撞检查、分层 A/B/C、路由消融、11-DOF direct solver | C1 E1 frozen，首轮 4×36 已完成，10 次重复尚未完成 |
+| 站位和全身求解 | TC-WAM 站位评价、MoveIt 碰撞检查、分层 A/B/C、路由消融、11-DOF direct solver | C1 E1 frozen；历史首轮因缺 `map` 帧丢失碰撞场景而作废，修正后首轮已完成，10 次重复（1440 条）进行中 |
 | 抓取 | TargetObservation → GraspNet/几何抓取候选 → MoveIt pregrasp/grasp | 视觉目标到正式抓取后端尚待接通 |
 | 任务协调 | RoboBrain2.5 + RoboOS Master/Worker/Redis + MCP + OpenFlex skills | 接口和历史联调有证据，当前 v9 主线闭环尚未完成 |
 | 安全 | 控制权仲裁、请求幂等、取消确认、停稳确认、独立附着/释放验证 | 底层契约已存在，需贯穿正式 Nav2/视觉抓取主线 |
@@ -291,16 +291,35 @@ v9 冻结地图上的静止定位批次已通过：
 - `hierarchical_routed`；
 - `hierarchical_no_analytic_correction`。
 
-首轮 36 条条件结果：
+**（2026-12-02 修正：历史首轮作废）** 历史 artifact（2026-11-26）里的
+`hierarchical_routed=24/36` 经逐条复现确认为**环境事故**：那次运行缺少 `map` 帧（未发布
+`map→odom` 真值 TF），MoveIt 无法把声明在 `map` 帧的货架/局部障碍盒变换到规划帧，
+**静默丢弃了整个碰撞场景**，于是 IK 退化为“无碰撞约束下的可达性”；关掉 `map` 帧即可
+逐条复现历史 24/36（`scene_ik` 由 2 跳回 24）。同时修复 runner 缺陷：plan-only 请求原先用
+`planning_scene_diff.is_diff=False`（空 diff）会清空已装入的规划场景，已改为 `is_diff=True`。
 
-| 方法 | IK 成功 | 规划成功 | harness failure |
+修正后（装入冻结货架/局部障碍、`avoid_collisions=True`）的四策略首轮观测：
+
+| 方法 | IK 成功 | 规划成功（collision-free） | harness failure |
 |---|---:|---:|---:|
 | `direct_full_space` | 0/36 | 0/36 | 0 |
-| `hierarchical_no_route` | 2/36 | 1/36 | 0 |
-| `hierarchical_routed` | 24/36 | 24/36 | 0 |
+| `hierarchical_no_route` | 2/36 | 1–2/36 | 0 |
+| `hierarchical_routed` | ~~24/36~~ → 2/36 | ~~24/36~~ → 1–2/36 | 0 |
 | `hierarchical_no_analytic_correction` | 0/36 | 0/36 | 0 |
 
-这些是首轮观测，不是最终论文结论。E1 仍需完成 4×36×10=1440 条正式记录。
+G1–G4 核验（`artifacts/l1_e1_stage4_diagnosis/STAGE4_E1_VERIFICATION_CN.md`）结论：可达性
+不是瓶颈（routed/no_route 各 24/36 空场可达），**碰撞门才是**（装场景后仅 2/36）；碰撞约束下
+**确实存在无冲突可行解**，故低成功率是“任务本身难”的诚实结果、**非几何退化伪象**。四种方法
+的原始全量对照与机制证据（含关 `map` 帧复现）均在该证据目录。
+
+**两条必须标注的限制**：(i) **帧不一致**——冻结 manifest 顶层声明 `frame_id: map`，但冻结
+runner/验证脚本把货架盒放 `map`、把目标位姿与底盘放 `odom`，`map→odom` 差 `z≈0.170`，故
+“目标高 0.10 m 高于隔板”的规则实际偏约 0.17 m；按冻结约定原样复现，**不修改冻结件**。
+(ii) **种子语义**——求解器随机性来自 OMPL/KDL 随机重启，**不来自协议 seed**（同 seed 两次
+运行结果不同），故协议声称的 common-random-numbers 未实现；但成功门 `collision_free` 跨独立
+采样稳定命中同一条件，重复统计仍有意义。
+
+这些是修正后的首轮观测，不是最终论文结论。E1 正式 1440 条以正式批次为准。
 
 ### 7.6 感知和主动搜索模块
 
@@ -428,7 +447,17 @@ server 判定成功同帧；容差 `0.10 m/0.12 rad` 不变），因为原实现
 6. 统计四策略成功率、耗时、失败归因和运动代价；
 7. 不修改 frozen manifest 以提高结果。
 
-验收：四种方法都有完整失败分母，结果可由 `openflex_l1_results.py` 校验。
+**批次前必须完成的核验（G1–G4，2026-12-02 已完成）**：先坐实历史首轮为何不达标，再决定扩容。
+G1：逐方法 `reach_ik/free_ik/scene_ik/scene_plan` 分解，证明瓶颈是碰撞门而非可达性。
+G1b：关掉 `map→odom` 真值 TF（缺 `map` 帧）即可逐条复现历史 `hierarchical_routed=24/36`，
+坐实其为“碰撞场景被静默丢弃”的环境事故。G2：钉住 git/插件.so/launch/scene/config 哈希，
+runner 支持校验 provenance 的断点续跑。G3：同栈多次验收——同种子两次运行结果不同（随机性来自
+OMPL/KDL 而非协议 seed），但成功门条件集合稳定；断点续跑 0 重复、已有行不变。G4：碰撞约束下存在
+无冲突可行解，低成功率非几何退化。证据见 `artifacts/l1_e1_stage4_diagnosis/STAGE4_E1_VERIFICATION_CN.md`。
+
+验收：四种方法都有完整失败分母，结果可由 `openflex_l1_results.py` 校验。**两条限制须随结果一并报告**：
+(i) 冻结 manifest 的 `map`/`odom` 帧不一致（目标实际偏约 0.17 m）；(ii) 协议声称的
+common-random-numbers 未实现（重复不共享随机流）。
 
 ### 阶段 5：视觉目标到抓取规划
 
@@ -547,7 +576,7 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 | A：基线、契约与真值隔离 | 阶段 0、阶段 5 的前置 | 契约和只读证据已完成 | `TargetObservation`、视觉点云输入、感知/评测证据分离、只读运行时隔离均有回归或审计；执行器仍对未接通视觉后端 fail-closed | 把视觉目标链接到正式抓取后端，并保留运行时 TF/时间戳门禁 |
 | B：单视点 RGB-D 红色搜索 | 阶段 3 | 已完成（在线） | 7 个在线只读用例覆盖可见、错类、歧义、缺失等结果；授权观测不读取槽位坐标；在线红色 vp00 取得 `found`/`target_visible`（`selected_object_id=null`） | 把视觉目标链接到正式抓取后端，并保留运行时 TF/时间戳门禁 |
 | C：已知地图多视点主动搜索 | 阶段 3 | 已完成（在线） | 观察位只来自货架几何；`ActiveSearch` 对停稳、过期帧、无效深度、歧义、超时和取消 fail-closed；13 个离线审计场景通过；12 位中 6 个 thesis 位在线可达、6 个 group-1 位具名路线不可达；在线 6/6 取得终态 `not_found` 与逐位 `wrong_class`，并含 live 深度门/TF 探针；证据 `artifacts/v9_stage3_online_search_evidence_20261202.md` | 进入阶段 4（E1 四策略正式重复），或把在线视觉候选接入抓取后端 |
-| C1：L1 核心方法实验 | 阶段 4 | E1 已冻结，首轮完成，正式重复未完成 | 36 条条件、4 种方法、plan-only、统一初态/预算和首轮结果已冻结 | 每种方法 10 次重复，共 1440 条记录，并完成失败归因 |
+| C1：L1 核心方法实验 | 阶段 4 | E1 已冻结；历史首轮作废，修正后首轮已完成，正式重复进行中 | 36 条条件、4 种方法、plan-only、统一初态/预算；修正后首轮结果（装碰撞场景）已冻结 | 每种方法 10 次重复，共 1440 条记录，并完成失败归因 |
 | C2：未知地图/frontier | 不属于正式范围 | 移出 | mapping/frontier 契约和历史审计只作调试/追溯，不进入当前成绩或分母 | 不得重新接入当前主线，除非另立范围和协议 |
 | D：视觉抓取候选与执行 | 阶段 5–6 | 适配契约和只规划桥已完成，运行时抓取未完成 | 视觉点云、目标碰撞体、货架障碍和实测状态可形成 plan-only 请求；不含 `object_id`，只读探针未执行运动 | 接通合法感知后端、候选 IK、连续路径和独立附着验证 |
 | E：抓取—携物—交付闭环 | 阶段 7–8 | 未完成 | 只有控制仲裁和状态契约，尚无正式视觉抓取/携物/放置批次 | 完成抓取、附着、Nav2 携物、释放、撤臂和独立终态验证 |
@@ -564,7 +593,7 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 | 视觉点云与 MoveIt plan-only | `openflex_roboos_bridge/visual_grasp_moveit.py`、`scripts/probe_openflex_visual_grasp_moveit.py` | 目标/货架碰撞体和实测状态可回读；7 个碰撞体、状态有效、0 接触；执行参数强制关闭 | 还没有真实分割/GraspNet → FitGrasp → IK → 连续路径执行 |
 | 感知/评测证据分离 | `openflex_roboos_bridge/visual_grasp_evidence.py` 及相关 schema | `*_perception.json` 与 `*_evaluation.json` 分离；感知层拒绝仿真身份，物理验证默认 false | 执行后独立附着/释放证据尚待接入 |
 | 建图/frontier 历史契约 | `mapping_contract.py`、`exploration_contract.py`、阶段 A 审计第 22–25 节 | 只读/ROS-free 的栅格、frontier、定位质量和分层统计契约可回归 | C2 已移出正式范围，不能写入当前 L1 成绩 |
-| E1 冻结与统计 | `config/l1_core_experiment_protocol.yaml`、`l1_e1_scene_target_frozen.yaml`、`scripts/openflex_l1_results.py` | 36 条条件、4 种方法、10 次重复、失败分母和 plan-only 门禁固定；首轮 4×36 已有结果 | 仍缺 1296 条正式重复记录 |
+| E1 冻结与统计 | `config/l1_core_experiment_protocol.yaml`、`l1_e1_scene_target_frozen.yaml`、`scripts/openflex_l1_results.py` | 36 条条件、4 种方法、10 次重复、失败分母和 plan-only 门禁固定；历史首轮作废、修正后首轮（装碰撞场景）已有结果 | 缺正式重复记录（1440 进行中） |
 
 阶段审计中的历史事实以原始文件为准，但不能覆盖本文件的最新范围决议。例如早期 C2
 建图/探索实验可能记录了真值定位或预设路线；这些证据只能说明调试能力，不能被引用为
@@ -599,7 +628,7 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 - 2026-11-30 同日收尾：定位残余 unknown 的根因是 body cloud 自滤除抹掉了轨迹走廊、而射线 free 只在命中端点方向刻画。`pcd_to_nav2_map` 新增“机器人实际行进的无障碍矩形区块记 free”（`--pose-free-half-extents`），配合两组货架观察列的完整覆盖路线与边界感知观察位（`navigable y_min=0.30`），重建地图达到静态完整 footprint 门 `free=12/unknown=0/occupied=0`。已据此成对升级冻结地图（`map_20261130_195114`）、`known_map_profile.yaml` 和 `v9_nav2.launch.py`，并更新契约/边界测试与审计；全部仍为 MuJoCo 仿真-only。
 - 2026-12-01 定位硬化（两处，均不降低任何安全门）：`icp_registration` 在**健康**连续精配准路径上引入“轮式里程计平移参考”：(i) **接受门** `continuous_wheel_position_gate`（默认 `0.20 m`，复用 `recovery_guard::evaluateCandidate`）——连续 ICP 结果相对轮式传播预测的平移超过门限即 hold 并转入可信轮式锚定 LOCAL_RECOVERY；(ii) **种子切换**——连续 ICP 初始猜测原为 `map->odom * odom->base`（LIO），在对称货架走廊内 FAST-LIO 平移会别名化 `0.2–0.8 m`，导致 ICP（连同 `0.10 m` 人工先验门）落在别名位姿。当 LIO 种子与轮式锚定预测的差距超过同一门限时，改用轮式锚定位姿作为 ICP 种子，使 `map->odom` 吸收 LIO 误差而不是跟随它（ICP 仍精配准，所有门禁仍生效）。新增 2 个 `recovery_guard_test` 用例（复现 `0.87 m` 跳变拒绝、正常行驶放行），14/14 通过；重建产物落 `install_icp_v9`。首轮仅加上接受门的重跑显示：机器人不再发布漂移位姿（门多次正确拦截并 hold），但每 0.2–0.3 m 触发一次恢复、90s 目标超时；证据见 `artifacts/v9_thesis_gate_navigation_20261201.json`。
 - 阶段 A 基线/真值隔离、阶段 B 单视点搜索、阶段 C ROS-free 多视点契约已完成；
-- 四种 E1 求解策略已完成首轮 36 条条件的 plan-only 批次；
+- 四种 E1 求解策略的**修正后首轮**（36 条条件、装入冻结货架/局部障碍）已完成；**历史首轮因缺 `map` 帧丢失碰撞场景而作废**（`hierarchical_routed` 由虚假的 24/36 修正为 2/36）；
 - 2026-12-01 定位鲁棒性收口与 thesis 六点在线可达：最终采用轮式独占连续 `odom->base_link`（`lio_odom_tf_bridge` 参数 `odom_source=wheel`；FAST-LIO 只提供 `base_link` 系 body cloud 与诊断）+ 退化方向轮式绝对锚定（`icp_registration` 的 `wheel_dr_anchor`）+ 关闭原始 LIO yaw 跳变触发镜像 dual-ICP 恢复（`lio_yaw_jump_detection=false`）+ 终点 `RotationShim` 原地纯旋转。最终配置两次独立单进程在线重跑均 **6/6 `SUCCEEDED`**（到达误差 `0.010–0.072 m`，`0 MUJOCO_SAFETY_STOP`、`0 DEGRADED/LOST`、`0 dual-ICP`），证据 `artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json` 与 `artifacts/v9_thesis_all6_wheel_odom_confirm_navigation_20261201.json`；`recovery_guard_test` 22/22；未改地图/profile/inflation/碰撞门（仿真-only）；
 - 2026-12-01 纯旋转 yaw 锁定修复（不降任何门，未改地图/profile/inflation/碰撞）：`pure_rotation_anchor` 改为“map 位姿与 `last_accepted_wheel_*` 同帧配对后再前推”，并新增 `pure_rotation_freeze_full_pose: true`（纯旋转窗口内把 `map->odom` 的平移+偏航都保持在轮式外推预测上）。消除终点原地转身时 `map->base_link` yaw 的逐次累积锁定，第三方独立重跑由 `13/18` 提升到 **18/18 `SUCCEEDED`**；证据 `artifacts/v9_thesis_all6_yaw_freeze_navigation_20261201.json`，根因与残余说明详见 §8；
 - 2026-12-02 阶段 2 收口（group-1 具名路线不可达，门禁收紧为 route-reachable，不降任何门/不改冻结几何）：合法隔离探针先跑 `thesis_00` 成功、再跑 group-1 六点 **0/6 TIMEOUT**（稳定卡在 `(-0.43,2.50)`，无法进入中心车道 `y∈[2.57,2.77]`，定位健康 `≤0.031 m`/`≤3.0°`；含左臂擦碰 `shelf_group_1_shelf_level_3` 的安全停），确认 group-1 为纯路线几何不可达，证据 `artifacts/v9_group1_reachability_probe_20261202.{json,md}`（早期 group-1-first 探针因起点后缘距 `wall_top` 仅约 `3.5 cm`、起步旋转约 6° 即 `MUJOCO_SAFETY_STOP` 而无效，证据 `artifacts/v9_group1_probe_startcollision_20261202.json`）。按 §8 选项 b 在 `known_map_contract.py` 新增 `viewpoint.route_unreachable_viewpoints` 与 `validate_navigation_reachability()`，`search_skill.py` 启动门改调该函数并只驱动 `reachable_viewpoints()`；离线契约测试 13/13、相关套件 35/35、除缺可选依赖外的全离线套件 532 passed。**阶段 2 十二点验收如实收口为 6/12（6 可达 / 6 具名不可达）**，仍为 MuJoCo 仿真-only；
