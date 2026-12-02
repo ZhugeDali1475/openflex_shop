@@ -1,0 +1,102 @@
+calibrated: false
+frame_id: map
+provenance: derived from l1_e1_scene_target_frozen.yaml scene_geometry; digital scene
+  only, not physical shelf calibration
+source_geometry_sha256: 9d94f556c40546a632705818862da0bf4b430792d8105a62a7289180b27ab170
+collision_objects:
+- id: v9_shelf_back
+  shape: box
+  dimensions:
+  - 0.005
+  - 1.86
+  - 1.65
+  position:
+  - 1.1
+  - 1.18
+  - 0.825
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  group: shelf_shell
+- id: v9_shelf_board_0
+  shape: box
+  dimensions:
+  - 0.805
+  - 1.86
+  - 0.02
+  position:
+  - 1.1
+  - 1.18
+  - 0.06
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  group: shelf_boards
+- id: v9_shelf_board_1
+  shape: box
+  dimensions:
+  - 0.805
+  - 1.86
+  - 0.02
+  position:
+  - 1.1
+  - 1.18
+  - 0.86
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  group: shelf_boards
+- id: v9_shelf_board_2
+  shape: box
+  dimensions:
+  - 0.805
+  - 1.86
+  - 0.02
+  position:
+  - 1.1
+  - 1.18
+  - 1.66
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  group: shelf_boards
+- id: v9_shelf_side_0
+  shape: box
+  dimensions:
+  - 0.005
+  - 1.86
+  - 1.65
+  position:
+  - 0.695
+  - 1.18
+  - 0.825
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  group: shelf_shell
+- id: v9_shelf_side_1
+  shape: box
+  dimensions:
+  - 0.005
+  - 1.86
+  - 1.65
+  position:
+  - 1.505
+  - 1.18
+  - 0.825
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  group: shelf_shell
