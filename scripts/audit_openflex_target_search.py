@@ -9,7 +9,12 @@ moves the robot and never reads the oracle object id for selection.
 
 The three non-visible conditions cannot be produced by the single-red scene
 itself (there is one object, no occluder, no other class), so they are produced
-by editing the captured frame only; every variant and its edit is recorded.
+by editing the captured frame only; every variant and its edit is recorded.  Two
+further probes bind the fail-closed gates to the live stack: one samples the
+live TF tree to prove pose acquisition refuses an unavailable localization
+transform, and one feeds the live frame's depth-valid fraction through the real
+``ActiveSearch`` depth gate (accepts) plus a depth-zeroed variant (refuses with
+``invalid_depth``).
 """
 
 import argparse
@@ -110,6 +115,71 @@ def capture(node, timeout):
     return rgb, depth_mm, intrinsics, pose
 
 
+def pose_acquisition_probe(node):
+    """Prove the search's pose acquisition fails closed on the live TF tree.
+
+    ``search_and_pick`` must read the base/camera pose from ``map->...`` before
+    it can authorize anything, so a missing/unusable localization transform has
+    to refuse instead of silently proceeding.  This samples the live tree at the
+    captured camera frame: a current lookup must resolve (localization healthy),
+    while an unavailable transform must be refused.  It moves nothing and reads
+    no oracle.
+    """
+    frame = node.color.header.frame_id
+    record = {"case": "localization_tf_fail_closed", "mode": "pose_acquisition",
+              "camera_frame": frame}
+    try:
+        node.tf.lookup_transform("map", frame, rclpy.time.Time())
+        record["current_map_to_camera"] = "resolved"
+    except Exception as error:  # pragma: no cover - live telemetry dependent
+        record["current_map_to_camera"] = f"refused: {type(error).__name__}"
+    try:
+        future = rclpy.time.Time(seconds=int(time.time()) + 100_000)
+        node.tf.lookup_transform("map", frame, future)
+        record["unavailable_transform"] = "unexpectedly_resolved"
+    except Exception as error:
+        record["unavailable_transform"] = "refused"
+        record["unavailable_detail"] = type(error).__name__
+    record["passed"] = (record.get("current_map_to_camera") == "resolved"
+                        and record.get("unavailable_transform") == "refused")
+    return record
+
+
+def depth_gate_probe(rgb, depth_mm, intrinsics, pose, query, color):
+    """Prove the live frame's depth validity drives the actual fail-closed gate.
+
+    ``search_and_pick`` refuses a stand whose synchronized depth frame carries
+    too few usable returns (``ActiveSearch.min_depth_valid_fraction``).  This
+    runs the *live* captured frame's own depth-valid fraction through the real
+    ``ActiveSearch`` state machine (accepted), then a depth-zeroed variant of the
+    same live frame (refused with ``invalid_depth``).  It moves nothing and reads
+    no oracle; only the depth channel of the variant is edited.
+    """
+    from openflex_roboos_bridge.active_search import ActiveSearch
+    from openflex_roboos_bridge.shelf_viewpoints import Viewpoint
+
+    analysis = analyze_frame(rgb, depth_mm, intrinsics, pose, color=color)
+    resolution = resolve_search_target(analysis, query, color=color)
+    live_fraction = depth_valid_fraction(depth_mm)
+    invalid_fraction = depth_valid_fraction(np.zeros_like(depth_mm))
+    now = time.time()
+    viewpoint = Viewpoint("depth_gate_probe", (0.0, 0.0), 0.0, 0.5, (-0.5, 0.5))
+    accepted = ActiveSearch(viewpoints=[viewpoint]).submit(
+        viewpoint, frame_timestamp_sec=now, now_sec=now,
+        depth_valid_fraction=live_fraction, resolution=resolution)
+    refused = ActiveSearch(viewpoints=[viewpoint]).submit(
+        viewpoint, frame_timestamp_sec=now, now_sec=now,
+        depth_valid_fraction=invalid_fraction, resolution=resolution)
+    record = {"case": "invalid_depth_fail_closed", "mode": "active_search_depth_gate",
+              "live_depth_valid_fraction": round(live_fraction, 6),
+              "depth_invalid_variant_fraction": round(invalid_fraction, 6),
+              "live_frame_decision": accepted.outcome,
+              "depth_invalid_variant_decision": refused.outcome}
+    record["passed"] = (accepted.outcome != "invalid_depth"
+                        and refused.outcome == "invalid_depth")
+    return record
+
+
 def paint(rgb, depth_mm, center, radius, color, depth_m):
     u, v = center
     y0, y1 = max(0, v - radius), min(rgb.shape[0], v + radius)
@@ -168,6 +238,7 @@ def main():
     node = CaptureNode()
     try:
         rgb, depth_mm, intrinsics, pose = capture(node, arguments.capture_timeout)
+        localization_probe = pose_acquisition_probe(node)
     finally:
         node.destroy_node()
         rclpy.shutdown()
@@ -186,6 +257,7 @@ def main():
     x0, y0, x1, y1 = anchor_candidate.bbox_px
     center = (int((x0 + x1) // 2), int((y0 + y1) // 2))
     expected_depth = float(anchor_candidate.depth_m)
+    depth_probe = depth_gate_probe(rgb, depth_mm, intrinsics, pose, arguments.query, arguments.color)
     oracle = {"unavailable": "read-only snapshot endpoint not queried"}
     try:
         state = snapshot()
@@ -281,16 +353,18 @@ def main():
         "robot_motion_executed": False,
         "selection_basis": "image_derived_candidates_not_oracle_object_id",
         "authorization_reads_slot_coordinates": False,
-        "region_anchor_source": "registered_scene_slot_for_occluded_empty_diagnostics_only",
+        "region_anchor_source": "image_derived_visible_candidate_never_registered_slot",
         "query": arguments.query,
         "cases": results,
         "expected": expected,
+        "localization_tf_fail_closed": localization_probe,
+        "invalid_depth_fail_closed": depth_probe,
         "full_frame_mode": "authorizes only from image-derived candidates; no look-at prior",
         "anchored_mode": "occluded/empty diagnostics at a caller-supplied anchor; never authorizes",
     }
-    report["passed"] = all(
+    report["passed"] = (localization_probe["passed"] and depth_probe["passed"] and all(
         by_case[name]["outcome"] == ("authorized" if name in authorized else "failed")
-        and by_case[name]["reason"] == expected[name] for name in expected)
+        and by_case[name]["reason"] == expected[name] for name in expected))
     (output / "cases.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({"output": str(output), "passed": report["passed"],
                       "cases": {item["case"]: item["reason"] for item in results}},

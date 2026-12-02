@@ -1,0 +1,51 @@
+{
+  "scope": "isolated_MuJoCo_online_head_camera_frame_NOT_PHYSICAL",
+  "object_id": "thesis_item_01",
+  "frame_sha256": "d416759a79d5759aa926e1733385c6916a4b28ccc82715364eb92295870abc47",
+  "depth_sha256": "3b483c18aebb611fe43c07cca8b935e92ced9d7f3785043ee1c7b223db276b6b",
+  "depth_valid_fraction": 0.805716,
+  "width": 320,
+  "height": 240,
+  "k": [
+    171.37776080905377,
+    0.0,
+    160.0,
+    0.0,
+    171.37776080905377,
+    120.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "camera_pose_map": {
+    "translation": [
+      0.16314340634355726,
+      0.8412983245242339,
+      1.1422276802503335
+    ],
+    "quaternion_xyzw": [
+      -0.5133863719500557,
+      0.48607991855161015,
+      -0.4862362143650134,
+      0.513551447974592
+    ]
+  },
+  "diagnostic_anchor_source": "image_derived_visible_candidate_not_registered_slot",
+  "anchor_candidate_id": "color[red]#2",
+  "anchor_point_map": [
+    0.9160508982709413,
+    0.5360092223325708,
+    0.7842304621799447
+  ],
+  "anchor_pixel": [
+    238,
+    203
+  ],
+  "anchor_depth_m": 0.735,
+  "oracle_object_observation_cross_check": {
+    "object_id": null,
+    "visible": null,
+    "confidence": null
+  },
+  "oracle_used_for_selection": false
+}

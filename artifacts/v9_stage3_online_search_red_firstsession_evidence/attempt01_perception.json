@@ -1,0 +1,165 @@
+{
+  "evidence_layer": "perception",
+  "request_id": "v9_known_map_search_1796179565",
+  "attempt": 1,
+  "frame_sha256": "f45d6cf9ece7ff585831e1209d07c7899bc6da1ef855f24132b245316f790a2a",
+  "frame_ref": "local_dependencies/openflex_roboos/runs/search_v9_known_map_search_1796179565/attempt01_frame.png",
+  "depth_ref": "local_dependencies/openflex_roboos/runs/search_v9_known_map_search_1796179565/attempt01_depth.png",
+  "physical_verification": false,
+  "source": "rgbd_visual_observation",
+  "record": {
+    "query": "红色的快递盒",
+    "requested_color": "red",
+    "outcome": "authorized",
+    "reason": "target_visible",
+    "selection_reason": "unique visible target-colour candidate in the full frame; depth and pose confirmed from the live frame",
+    "selected_object_id": null,
+    "selected_candidate_id": "color[red]#2",
+    "selected_perception_track_id": "track_f45d6cf9ece7_color[red]#2",
+    "candidates": [
+      {
+        "candidate_id": "color[red]#2",
+        "color": "red",
+        "confidence": 0.99,
+        "depth_m": 0.739,
+        "pose_xyzyaw": [
+          0.8969449554894028,
+          0.5031784863624051,
+          0.7858899940090079,
+          0.0
+        ],
+        "visible": true,
+        "pixel_count": 642,
+        "bbox_px": [
+          226,
+          181,
+          245,
+          224
+        ]
+      }
+    ],
+    "region": {
+      "expected_px": null,
+      "expected_depth_m": null,
+      "observed_depth_m": null,
+      "state": "unknown",
+      "detail": "no registered slot supplied"
+    },
+    "frame_sha256": "f45d6cf9ece7ff585831e1209d07c7899bc6da1ef855f24132b245316f790a2a",
+    "model_output": {
+      "extractor": "saturated_hue_blob_segmenter_v1",
+      "frame_sha256": "f45d6cf9ece7ff585831e1209d07c7899bc6da1ef855f24132b245316f790a2a",
+      "color_masks": {
+        "red": 4529,
+        "blue": 0,
+        "green": 0,
+        "yellow": 0,
+        "magenta": 0
+      },
+      "candidate_count": 1,
+      "max_aspect_ratio": 4.0,
+      "slot_verdict": "unknown",
+      "depth_valid_fraction": 0.796953,
+      "pose_source": "image_depth_backprojection_map_frame",
+      "yaw_source": "unobserved_default_zero_not_object_orientation",
+      "identity_source": "visual_frame_candidate",
+      "mujoco_object_id_used": false,
+      "legacy_slot_binding": false
+    },
+    "selection_basis": "image_derived_candidates_not_oracle_object_id",
+    "physical_verification": false,
+    "target_observation": {
+      "perception_track_id": "track_f45d6cf9ece7_color[red]#2",
+      "task_target": "红色的快递盒",
+      "color": "red",
+      "bbox_px": [
+        226,
+        181,
+        245,
+        224
+      ],
+      "position_camera_xyz": [
+        0.3255644124220137,
+        0.35574919238167063,
+        0.739
+      ],
+      "position_map_xyz": [
+        0.8969449554894028,
+        0.5031784863624051,
+        0.7858899940090079
+      ],
+      "depth_valid_fraction": 1.0,
+      "timestamp_sec": 39.13,
+      "camera_frame": "thesis_head_color_optical_frame",
+      "map_frame": "map",
+      "tf_valid": true,
+      "confidence": 0.99,
+      "source": "rgbd_visual_observation",
+      "pointcloud_ref": null,
+      "mask_ref": null,
+      "metadata": {
+        "arm_name": "right"
+      },
+      "mujoco_object_id": null,
+      "physical_verification": false
+    },
+    "frame_ref": "local_dependencies/openflex_roboos/runs/search_v9_known_map_search_1796179565/attempt01_frame.png",
+    "depth_ref": "local_dependencies/openflex_roboos/runs/search_v9_known_map_search_1796179565/attempt01_depth.png",
+    "attempt": 1,
+    "known_map_viewpoint": {
+      "viewpoint_id": "shelf_view_thesis_shelf_00",
+      "position_xy": [
+        -0.05249999999999999,
+        0.77
+      ],
+      "yaw_rad": 0.0,
+      "standoff_m": 0.75,
+      "covered_y": [
+        0.24484434634049934,
+        1.2951556536595006
+      ]
+    },
+    "known_map_profile": {
+      "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+      "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+      "map_version": 4,
+      "frame_id": "map",
+      "frozen": true,
+      "navigation_map_path": "local_dependencies/openflex_thesis/mujoco_maps/map_20261130_195114/2d/map.yaml",
+      "pointcloud_map_path": "local_dependencies/openflex_thesis/mujoco_maps/map_20261130_195114/3d/map.pcd",
+      "static_scene_path": "openflex_ws/src/openflex_thesis/openflex_thesis_experiments/config/known_map_v9_scene.yaml",
+      "localization_source": "prebuilt_map_localization",
+      "require_localization_quality": true,
+      "delivery_destination_id": "sim_delivery_top_left",
+      "target_semantics_only": true,
+      "target_pose_available": false,
+      "mujoco_object_id_available": false,
+      "viewpoint": {
+        "source": "static_shelf_geometry",
+        "standoff_m": 0.75,
+        "lateral_step_m": 0.3,
+        "horizontal_fov_rad": 1.2217304764,
+        "clearance_m": 0.05,
+        "navigable_bounds_m": [
+          -2.95,
+          2.95,
+          0.3,
+          3.95
+        ],
+        "footprint_half_extent_m": [
+          0.46,
+          0.45
+        ],
+        "footprint_padding_m": 0.02,
+        "route_unreachable_viewpoints": [
+          "shelf_view_shelf_group_1_00",
+          "shelf_view_shelf_group_1_01",
+          "shelf_view_shelf_group_1_02",
+          "shelf_view_shelf_group_1_03",
+          "shelf_view_shelf_group_1_04",
+          "shelf_view_shelf_group_1_05"
+        ]
+      }
+    }
+  }
+}

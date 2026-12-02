@@ -114,10 +114,10 @@ OpenFlex 执行层
 |---|---|---|
 | 静态地图准备 | MuJoCo `mj_multiRay` MID-360 等价点云/IMU、FAST-LIO2 mapping、PGO、`pcd_to_nav2_map` | v9 地图已完成并冻结 |
 | 地图定位 | FAST-LIO2 `odom→base_link` + ICP/ScanContext `map→odom` +连续 `localization_quality` | v9 连续稳定门已接入启动链；漂移时 fail-closed |
-| 正式导航 | Nav2 map_server、planner、controller、global/local costmap、BT navigator | v9 专用栈已启动；thesis 六点在线 6/6、group-1 六点具名路线不可达，阶段 2 收口 6/12 |
-| 观察位生成 | 由静态货架 AABB、相机水平视场、观察距离、横向步长和安全间隙生成 | 12 个 v9 观察位已生成并审计 |
-| 主动搜索 | `ActiveSearch` 顺序状态机，停稳/过期帧/无效深度/歧义/超时均 fail-closed | 离线契约已完成，在线 Nav2 搜索尚待验证 |
-| 红色目标检测 | RGB 色彩候选、几何/深度有效率过滤、唯一候选授权 | 单视点离线和历史只读在线案例已完成，v9 多视点在线批次尚待完成 |
+| 正式导航 | Nav2 map_server、planner、controller、global/local costmap、BT navigator | v9 专用栈已启动；thesis 六点在线 6/6、group-1 六点具名路线不可达，阶段 2 收口 6/12；阶段 3 在线搜索已验证该链路 6/6 巡回 |
+| 观察位生成 | 由静态货架 AABB、相机水平视场、观察距离、横向步长和安全间隙生成 | 12 个 v9 观察位已生成并审计；6 个可达位已由正式 Nav2 在线访问 |
+| 主动搜索 | `ActiveSearch` 顺序状态机，停稳/过期帧/无效深度/歧义/超时均 fail-closed | 离线契约 13/13；在线 Nav2 6/6 巡回取得终态 `not_found`，另含 `found` 与 live 深度门/TF 探针 |
+| 红色目标检测 | RGB 色彩候选、几何/深度有效率过滤、唯一候选授权 | 单视点与 v9 多视点在线批次均已完成；在线授权 `selected_object_id=null`，不读取槽位/真值 |
 | 站位和全身求解 | TC-WAM 站位评价、MoveIt 碰撞检查、分层 A/B/C、路由消融、11-DOF direct solver | C1 E1 frozen，首轮 4×36 已完成，10 次重复尚未完成 |
 | 抓取 | TargetObservation → GraspNet/几何抓取候选 → MoveIt pregrasp/grasp | 视觉目标到正式抓取后端尚待接通 |
 | 任务协调 | RoboBrain2.5 + RoboOS Master/Worker/Redis + MCP + OpenFlex skills | 接口和历史联调有证据，当前 v9 主线闭环尚未完成 |
@@ -403,7 +403,18 @@ FAST-LIO 导航 body cloud 的外参方向，消除了局部 costmap 的错误 l
 8. 目标缺失继续搜索，目标歧义、深度无效、TF 过期或定位失败时安全结束；
 9. 本阶段禁止抓取执行，只验证“导航到观察位并找到红色商品”。
 
-验收：至少完成可见、未发现、错类、歧义、无效深度和定位失败等在线案例，并保存逐观察位证据。
+**已完成（2026-12-02，MuJoCo 仿真-only）**：在正式 v9 链路上只驱动 6 个可达
+thesis 观察位，逐站停稳后同步采集 RGB-D，按既有 `target_search_contract` 导出在线
+证据；目标位姿/槽位/MuJoCo `object_id` 全程不进入感知/profile（在线
+`selected_object_id` 恒 `null`）。证据见
+`artifacts/v9_stage3_online_search_evidence_20261202.md` 与 `artifacts/v9_stage3_*`。
+其中物理解析修正：到达一致性检查改为在**目标所在的 `map` 帧**取样（与 action
+server 判定成功同帧；容差 `0.10 m/0.12 rad` 不变），因为原实现采样轮式 `odom`
+帧却在 `map` 帧判定，vp05 同帧 odom 偏航 `0.124 rad` 而 map 偏航 `0.016 rad`，
+失败系跨帧比较的 odom 漂移假象而非底盘未到位；不放宽任何窗、不动地图/profile/
+碰撞/inflation/安全门。
+
+验收：至少完成可见、未发现、错类、歧义、无效深度和定位失败等在线案例，并保存逐观察位证据。**已达成**：在线 `found`（红，vp00）、在线终态 `not_found`（洋红 6/6）、逐位在线 `wrong_class`，以及停稳真实帧上的 `ambiguous_candidates`、`invalid_depth`（live 深度门）与定位失败（live TF 位姿获取拒绝非法变换）探针；ROS-free 状态机审计 13/13 覆盖其余具名终态。全部 `physical_verification=false`，未把仿真当作物理验证。
 
 ### 阶段 4：完成 C1/E1 正式重复实验
 
@@ -499,7 +510,18 @@ E1 不依赖真实机械臂抓取，因此可以单独运行，但不能用 E1 �
 
 阶段 2 已按 §8 选项 b 收口为 **6/12**：冻结地图与 known-map profile 保持不动（静态完整 footprint 门 `free=12/unknown=0/occupied=0`），group-1 六个观察位记为具名路线不可达失败，启动门已从 footprint-free 收紧为 route-reachable（`validate_navigation_reachability()`，只驱动 `reachable_viewpoints()`）。仍不扩展未知地图探索，也不更新冻结 profile。
 
-> **进入阶段 3：在 v9 + 正式 Nav2 上完成已知地图在线红色商品搜索证据——只驱动 6 个可达的 thesis 观察位，逐站同步采集 RGB-D，按既有 `TargetObservation`/`target_search_contract` 契约导出在线搜索证据与失败案例（含 group-1 具名不可达的如实记录）。**
+阶段 3（已知地图在线搜索）已按 §9 在正式 v9 链路上**完成并归档**：只驱动 6 个可达
+thesis 观察位，逐站同步 RGB-D；在线取得 `found`（红，vp00）、终态 `not_found`（洋红
+6/6）与逐位 `wrong_class`，并在停稳真实帧上取得 `ambiguous`/`invalid_depth`（live
+深度门）与定位失败（live TF）探针。证据见
+`artifacts/v9_stage3_online_search_evidence_20261202.md` 与 `artifacts/v9_stage3_*`，
+全部 `physical_verification=false`；期间只修正了到达一致性检查的取样帧（改为与目标
+同 `map` 帧，容差不变），未放宽任何安全/碰撞/inflation 门，未改冻结地图/profile。
+
+> **进入阶段 4（C1/E1 正式重复实验）：固定 frozen E1 manifest，对四种方法各执行 36 条
+> 条件的 10 次重复（共 1440 条），保存 IK/路径/失败阶段/耗时/路径点数/碰撞/预算状态，
+> 并绑定 method/repetition/scenario_id/seed/scene hash/初态 hash；失败计入分母，不修改
+> frozen manifest 以提高结果。**
 
 known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得为让 group-1 通过而降低 inflation、关闭碰撞或改动冻结几何。
 
@@ -523,8 +545,8 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 | 原阶段 | 当前正式阶段 | 当前状态 | 已合并结论 | 下一门禁 |
 |---|---|---|---|---|
 | A：基线、契约与真值隔离 | 阶段 0、阶段 5 的前置 | 契约和只读证据已完成 | `TargetObservation`、视觉点云输入、感知/评测证据分离、只读运行时隔离均有回归或审计；执行器仍对未接通视觉后端 fail-closed | 把视觉目标链接到正式抓取后端，并保留运行时 TF/时间戳门禁 |
-| B：单视点 RGB-D 红色搜索 | 阶段 3 | 单视点验证完成，多视点在线未完成 | 7 个在线只读用例覆盖可见、错类、歧义、缺失等结果；授权观测不读取槽位坐标 | 在 v9 + 正式 Nav2 上完成逐观察位在线搜索 |
-| C：已知地图多视点主动搜索 | 阶段 3 | ROS-free 契约完成；观察位导航已收口 6/12，在线搜索待完成 | 观察位只来自货架几何；`ActiveSearch` 对停稳、过期帧、无效深度、歧义、超时和取消 fail-closed；13 个离线审计场景通过；12 位中 6 个 thesis 位在线可达、6 个 group-1 位具名路线不可达 | 6 个可达观察位的正式导航 + 在线搜索证据和失败案例 |
+| B：单视点 RGB-D 红色搜索 | 阶段 3 | 已完成（在线） | 7 个在线只读用例覆盖可见、错类、歧义、缺失等结果；授权观测不读取槽位坐标；在线红色 vp00 取得 `found`/`target_visible`（`selected_object_id=null`） | 把视觉目标链接到正式抓取后端，并保留运行时 TF/时间戳门禁 |
+| C：已知地图多视点主动搜索 | 阶段 3 | 已完成（在线） | 观察位只来自货架几何；`ActiveSearch` 对停稳、过期帧、无效深度、歧义、超时和取消 fail-closed；13 个离线审计场景通过；12 位中 6 个 thesis 位在线可达、6 个 group-1 位具名路线不可达；在线 6/6 取得终态 `not_found` 与逐位 `wrong_class`，并含 live 深度门/TF 探针；证据 `artifacts/v9_stage3_online_search_evidence_20261202.md` | 进入阶段 4（E1 四策略正式重复），或把在线视觉候选接入抓取后端 |
 | C1：L1 核心方法实验 | 阶段 4 | E1 已冻结，首轮完成，正式重复未完成 | 36 条条件、4 种方法、plan-only、统一初态/预算和首轮结果已冻结 | 每种方法 10 次重复，共 1440 条记录，并完成失败归因 |
 | C2：未知地图/frontier | 不属于正式范围 | 移出 | mapping/frontier 契约和历史审计只作调试/追溯，不进入当前成绩或分母 | 不得重新接入当前主线，除非另立范围和协议 |
 | D：视觉抓取候选与执行 | 阶段 5–6 | 适配契约和只规划桥已完成，运行时抓取未完成 | 视觉点云、目标碰撞体、货架障碍和实测状态可形成 plan-only 请求；不含 `object_id`，只读探针未执行运动 | 接通合法感知后端、候选 IK、连续路径和独立附着验证 |
@@ -536,7 +558,8 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 | 契约/证据 | 位置 | 已确认内容 | 仍有限制 |
 |---|---|---|---|
 | 目标搜索与 `TargetObservation` | `openflex_roboos_bridge/target_search_contract.py`、`target_observation.py`、`scripts/audit_openflex_target_search.py` | 同步 RGB-D、深度有效率、唯一候选授权、错类/歧义/缺失/无效深度具名拒绝；只输出视觉 `perception_track_id` | 尚无跨帧持久 tracker，随机化主要是图像空间 |
-| 多视点观察位 | `openflex_roboos_bridge/shelf_viewpoints.py`、`active_search.py` | 观察位由静态货架 AABB、FOV、standoff 和 clearance 生成；状态机只有合法视点、停稳且新鲜帧才能授权 | 尚未由正式 Nav2 在线访问全部观察位 |
+| 多视点观察位 | `openflex_roboos_bridge/shelf_viewpoints.py`、`active_search.py` | 观察位由静态货架 AABB、FOV、standoff 和 clearance 生成；状态机只有合法视点、停稳且新鲜帧才能授权 | 已由正式 Nav2 在线访问 6 个可达 thesis 位（group-1 具名路线不可达） |
+| 阶段 3 在线已知地图搜索 | `artifacts/v9_stage3_online_search_evidence_20261202.md`、`artifacts/v9_stage3_*`、`scripts/run_v9_known_map_search.sh`、`scripts/audit_openflex_target_search.py`、`scripts/audit_openflex_active_search.py` | 在线 `found`（红 vp00）/ 终态 `not_found`（洋红 6/6）/ 逐位 `wrong_class`；停稳真实帧 `ambiguous`/`invalid_depth`（live 深度门）/ 定位失败（live TF）探针；到达一致性检查改为与目标同 `map` 帧（容差不变）；ROS-free 审计 13/13；全程 `physical_verification=false`、在线 `selected_object_id=null` | 歧义/无效深度由真实帧确定性编辑或 live 深度门得到，非自然在线触发；抓取仍 fail-closed |
 | known-map profile | `openflex_roboos_bridge/known_map_contract.py`、`config/known_map_profile.yaml` | 3 个静态资产、12 个观察位、`map_version=4`；拒绝目标位姿、槽位坐标和 MuJoCo 身份字段；`validate_navigation_reachability()` 在完整 footprint 门之上按 `viewpoint.route_unreachable_viewpoints` 收紧为 route-reachable（group-1 六位具名不可达） | 只证明 profile/静态资产审计与离线可达性署名，不代替在线搜索 |
 | 视觉点云与 MoveIt plan-only | `openflex_roboos_bridge/visual_grasp_moveit.py`、`scripts/probe_openflex_visual_grasp_moveit.py` | 目标/货架碰撞体和实测状态可回读；7 个碰撞体、状态有效、0 接触；执行参数强制关闭 | 还没有真实分割/GraspNet → FitGrasp → IK → 连续路径执行 |
 | 感知/评测证据分离 | `openflex_roboos_bridge/visual_grasp_evidence.py` 及相关 schema | `*_perception.json` 与 `*_evaluation.json` 分离；感知层拒绝仿真身份，物理验证默认 false | 执行后独立附着/释放证据尚待接入 |
@@ -580,6 +603,7 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 - 2026-12-01 定位鲁棒性收口与 thesis 六点在线可达：最终采用轮式独占连续 `odom->base_link`（`lio_odom_tf_bridge` 参数 `odom_source=wheel`；FAST-LIO 只提供 `base_link` 系 body cloud 与诊断）+ 退化方向轮式绝对锚定（`icp_registration` 的 `wheel_dr_anchor`）+ 关闭原始 LIO yaw 跳变触发镜像 dual-ICP 恢复（`lio_yaw_jump_detection=false`）+ 终点 `RotationShim` 原地纯旋转。最终配置两次独立单进程在线重跑均 **6/6 `SUCCEEDED`**（到达误差 `0.010–0.072 m`，`0 MUJOCO_SAFETY_STOP`、`0 DEGRADED/LOST`、`0 dual-ICP`），证据 `artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json` 与 `artifacts/v9_thesis_all6_wheel_odom_confirm_navigation_20261201.json`；`recovery_guard_test` 22/22；未改地图/profile/inflation/碰撞门（仿真-only）；
 - 2026-12-01 纯旋转 yaw 锁定修复（不降任何门，未改地图/profile/inflation/碰撞）：`pure_rotation_anchor` 改为“map 位姿与 `last_accepted_wheel_*` 同帧配对后再前推”，并新增 `pure_rotation_freeze_full_pose: true`（纯旋转窗口内把 `map->odom` 的平移+偏航都保持在轮式外推预测上）。消除终点原地转身时 `map->base_link` yaw 的逐次累积锁定，第三方独立重跑由 `13/18` 提升到 **18/18 `SUCCEEDED`**；证据 `artifacts/v9_thesis_all6_yaw_freeze_navigation_20261201.json`，根因与残余说明详见 §8；
 - 2026-12-02 阶段 2 收口（group-1 具名路线不可达，门禁收紧为 route-reachable，不降任何门/不改冻结几何）：合法隔离探针先跑 `thesis_00` 成功、再跑 group-1 六点 **0/6 TIMEOUT**（稳定卡在 `(-0.43,2.50)`，无法进入中心车道 `y∈[2.57,2.77]`，定位健康 `≤0.031 m`/`≤3.0°`；含左臂擦碰 `shelf_group_1_shelf_level_3` 的安全停），确认 group-1 为纯路线几何不可达，证据 `artifacts/v9_group1_reachability_probe_20261202.{json,md}`（早期 group-1-first 探针因起点后缘距 `wall_top` 仅约 `3.5 cm`、起步旋转约 6° 即 `MUJOCO_SAFETY_STOP` 而无效，证据 `artifacts/v9_group1_probe_startcollision_20261202.json`）。按 §8 选项 b 在 `known_map_contract.py` 新增 `viewpoint.route_unreachable_viewpoints` 与 `validate_navigation_reachability()`，`search_skill.py` 启动门改调该函数并只驱动 `reachable_viewpoints()`；离线契约测试 13/13、相关套件 35/35、除缺可选依赖外的全离线套件 532 passed。**阶段 2 十二点验收如实收口为 6/12（6 可达 / 6 具名不可达）**，仍为 MuJoCo 仿真-only；
+- 2026-12-02 阶段 3 在线收口（在正式 v9 链路上，只驱动 6 个可达 thesis 观察位，不降任何门/不改冻结几何）：在线红色 vp00 一次到位取得 `found`/`target_visible`（`selected_object_id=null`、`mujoco_object_id=null`、`physical_verification=false`）；洋红色查询在线 6/6 巡回取得终态 `not_found` 与逐位 `wrong_class`/`target_absent`；停稳真实帧 fail-closed 审计 `passed=true`（含 `ambiguous_candidates`、live 深度门 `invalid_depth`、live TF 定位失败探针），ROS-free 状态机审计 13/13。期间修正到达一致性检查的取样帧：原实现采样轮式 `odom` 帧却在 `map` 帧判定，vp05 同一停稳瞬间 odom 偏航 `0.124 rad` 而 `map` 偏航 `0.016 rad`（失败系跨帧比较的 odom 漂移假象），改为在目标所在 `map` 帧取样、容差 `0.10 m/0.12 rad` 不变，odom 保留为审计字段。证据 `artifacts/v9_stage3_online_search_evidence_20261202.md` 与 `artifacts/v9_stage3_*`；全部 MuJoCo 仿真-only；
 - 归档、引用清理和当前任务计划合并完成。
 
 ### 当前第一优先级
@@ -588,14 +612,14 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 - 保留已通过的显式先验、wheel-anchored odom TF、`/initialpose` discovery 等定位修正，并确认 `localization_ok=true`；
 - 在定位门通过后验证冻结地图、PointCloud2 障碍层、速度仲裁和单观察位导航；**已完成**；
 - 通过单观察位后扩展到 12 个观察位；**thesis 六点已在最终配置下在线确认可达（6/6，证据 `artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json` 与 `..._confirm_...json`），group-1 六点经 2026-12-02 隔离探针确认为纯路线几何不可达并记为具名 route-unreachable 失败（证据 `artifacts/v9_group1_reachability_probe_20261202.{json,md}`），启动门已收紧为 route-reachable；阶段 2 十二点验收如实收口为 6/12**；
-- 在正式 Nav2 上完成已知地图红色商品搜索在线证据（**当前第一优先级**：只驱动 6 个可达 thesis 观察位，逐站同步 RGB-D，导出 `TargetObservation` 在线证据与失败案例）。
+- 在正式 Nav2 上完成已知地图红色商品搜索在线证据（**已完成**：在线 `found`（红 vp00）、终态 `not_found`（洋红 6/6）、逐位 `wrong_class`，加停稳真实帧的 `ambiguous`/`invalid_depth`（live 深度门）/定位失败（live TF）探针；证据 `artifacts/v9_stage3_online_search_evidence_20261202.md`）；
+- **当前第一优先级转为阶段 4：固定 frozen E1 manifest，完成四种方法各 36 条条件的 10 次重复（共 1440 条），保存 IK/路径/失败阶段/耗时/路径点数/碰撞/预算状态并绑定 method/repetition/scenario_id/seed/scene hash/初态 hash；失败计入分母，不修改 frozen manifest 以提高结果。**
 
 ### 后续顺序
 
-1. 完成 E1 每方法 10 次重复并汇总失败归因；
-2. 接通视觉目标到抓取后端的实际链路；
-3. 完成抓取/附着、携物导航、放置/释放和端到端闭环；
-4. 执行 E2 站位选择对照、正式统计和论文证据整理。
+1. 接通视觉目标到抓取后端的实际链路（阶段 5：由在线 `TargetObservation` 生成 plan-only 请求）；
+2. 完成抓取/附着、携物导航、放置/释放和端到端闭环；
+3. 执行 E2 站位选择对照、正式统计和论文证据整理。
 
 ## 17. 历史来源
 

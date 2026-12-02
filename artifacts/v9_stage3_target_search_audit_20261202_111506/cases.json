@@ -1,0 +1,599 @@
+{
+  "scope": "P4.3_target_search_fail_closed_audit_isolated_MuJoCo_NOT_PHYSICAL",
+  "physical_verification": false,
+  "robot_motion_executed": false,
+  "selection_basis": "image_derived_candidates_not_oracle_object_id",
+  "authorization_reads_slot_coordinates": false,
+  "region_anchor_source": "image_derived_visible_candidate_never_registered_slot",
+  "query": "红色的快递盒",
+  "cases": [
+    {
+      "case": "full_visible",
+      "mode": "full_frame_search",
+      "edit": "captured frame unmodified",
+      "outcome": "authorized",
+      "reason": "target_visible",
+      "selection_reason": "unique visible target-colour candidate in the full frame; depth and pose confirmed from the live frame",
+      "selected_object_id": null,
+      "slot_verdict": "unknown",
+      "candidate_count": 1,
+      "frame_sha256": "5d7084e94ef8144ab69e89614ce7e2e19a08a285f3490e9414b83c2c8eec74b9",
+      "depth_valid_fraction": 0.805716,
+      "observation": {
+        "perception_track_id": "track_5d7084e94ef8_color[red]#2",
+        "task_target": "红色的快递盒",
+        "color": "red",
+        "bbox_px": [
+          229,
+          182,
+          248,
+          225
+        ],
+        "position_camera_xyz": [
+          0.3459434205907969,
+          0.35823353302689737,
+          0.7350000143051151
+        ],
+        "position_map_xyz": [
+          0.9160508982709413,
+          0.5360092223325708,
+          0.7842304621799447
+        ],
+        "depth_valid_fraction": 0.8057161458333333,
+        "timestamp_sec": 1796181364.3945453,
+        "camera_frame": "thesis_head_color_optical_frame",
+        "map_frame": "map",
+        "tf_valid": true,
+        "confidence": 0.99,
+        "source": "rgbd_full_frame_color_search",
+        "pointcloud_ref": null,
+        "mask_ref": null,
+        "metadata": {
+          "arm_name": "right",
+          "query": "红色的快递盒",
+          "reason": "target_visible",
+          "candidate_id": "color[red]#2",
+          "identity_source": "visual_frame_candidate",
+          "slot_coordinates_used": false,
+          "mujoco_object_id_used": false
+        },
+        "mujoco_object_id": null,
+        "physical_verification": false
+      },
+      "resolution": {
+        "query": "红色的快递盒",
+        "requested_color": "red",
+        "outcome": "authorized",
+        "reason": "target_visible",
+        "selection_reason": "unique visible target-colour candidate in the full frame; depth and pose confirmed from the live frame",
+        "selected_object_id": null,
+        "selected_candidate_id": "color[red]#2",
+        "selected_perception_track_id": "track_5d7084e94ef8_color[red]#2",
+        "candidates": [
+          {
+            "candidate_id": "color[red]#2",
+            "color": "red",
+            "confidence": 0.99,
+            "depth_m": 0.735,
+            "pose_xyzyaw": [
+              0.9160508982709413,
+              0.5360092223325708,
+              0.7842304621799447,
+              0.0
+            ],
+            "visible": true,
+            "pixel_count": 655,
+            "bbox_px": [
+              229,
+              182,
+              248,
+              225
+            ]
+          }
+        ],
+        "region": {
+          "expected_px": null,
+          "expected_depth_m": null,
+          "observed_depth_m": null,
+          "state": "unknown",
+          "detail": "no registered slot supplied"
+        },
+        "frame_sha256": "5d7084e94ef8144ab69e89614ce7e2e19a08a285f3490e9414b83c2c8eec74b9",
+        "model_output": {
+          "extractor": "saturated_hue_blob_segmenter_v1",
+          "frame_sha256": "5d7084e94ef8144ab69e89614ce7e2e19a08a285f3490e9414b83c2c8eec74b9",
+          "color_masks": {
+            "red": 4713,
+            "blue": 0,
+            "green": 0,
+            "yellow": 0,
+            "magenta": 0
+          },
+          "candidate_count": 1,
+          "max_aspect_ratio": 4.0,
+          "slot_verdict": "unknown",
+          "depth_valid_fraction": 0.805716,
+          "pose_source": "image_depth_backprojection_map_frame",
+          "yaw_source": "unobserved_default_zero_not_object_orientation",
+          "identity_source": "visual_frame_candidate",
+          "mujoco_object_id_used": false,
+          "legacy_slot_binding": false
+        },
+        "selection_basis": "image_derived_candidates_not_oracle_object_id",
+        "physical_verification": false
+      }
+    },
+    {
+      "case": "full_wrong_class",
+      "mode": "full_frame_search",
+      "edit": "a blue object painted over the observed object",
+      "outcome": "failed",
+      "reason": "wrong_class",
+      "selection_reason": "visible object(s) of colour ['blue'] but requested red",
+      "selected_object_id": null,
+      "slot_verdict": "unknown",
+      "candidate_count": 1,
+      "frame_sha256": "f997707cff1a612de356d7eb5fda454e823e1a6d575496cc2f01e1c27545f7fa",
+      "depth_valid_fraction": 0.805716,
+      "resolution": {
+        "query": "红色的快递盒",
+        "requested_color": "red",
+        "outcome": "failed",
+        "reason": "wrong_class",
+        "selection_reason": "visible object(s) of colour ['blue'] but requested red",
+        "selected_object_id": null,
+        "selected_candidate_id": null,
+        "selected_perception_track_id": null,
+        "candidates": [
+          {
+            "candidate_id": "color[blue]#0",
+            "color": "blue",
+            "confidence": 0.99,
+            "depth_m": 0.735,
+            "pose_xyzyaw": [
+              0.9153088896269105,
+              0.549552559482029,
+              0.7886403664409725,
+              0.0
+            ],
+            "visible": true,
+            "pixel_count": 2500,
+            "bbox_px": [
+              213,
+              178,
+              262,
+              227
+            ]
+          }
+        ],
+        "region": {
+          "expected_px": null,
+          "expected_depth_m": null,
+          "observed_depth_m": null,
+          "state": "unknown",
+          "detail": "no registered slot supplied"
+        },
+        "frame_sha256": "f997707cff1a612de356d7eb5fda454e823e1a6d575496cc2f01e1c27545f7fa",
+        "model_output": {
+          "extractor": "saturated_hue_blob_segmenter_v1",
+          "frame_sha256": "f997707cff1a612de356d7eb5fda454e823e1a6d575496cc2f01e1c27545f7fa",
+          "color_masks": {
+            "red": 4058,
+            "blue": 2500,
+            "green": 0,
+            "yellow": 0,
+            "magenta": 0
+          },
+          "candidate_count": 1,
+          "max_aspect_ratio": 4.0,
+          "slot_verdict": "unknown",
+          "depth_valid_fraction": 0.805716,
+          "pose_source": "image_depth_backprojection_map_frame",
+          "yaw_source": "unobserved_default_zero_not_object_orientation"
+        },
+        "selection_basis": "image_derived_candidates_not_oracle_object_id",
+        "physical_verification": false
+      }
+    },
+    {
+      "case": "full_ambiguous",
+      "mode": "full_frame_search",
+      "edit": "a second red instance painted clear of the first (guard case)",
+      "outcome": "failed",
+      "reason": "ambiguous_candidates",
+      "selection_reason": "2 visible red candidates; multi-instance disambiguation is out of scope",
+      "selected_object_id": null,
+      "slot_verdict": "unknown",
+      "candidate_count": 2,
+      "frame_sha256": "7522c1bd713cd11cd325ffc0e16a1710c23ac6dc981d97ce28594999b0e33f23",
+      "depth_valid_fraction": 0.805716,
+      "resolution": {
+        "query": "红色的快递盒",
+        "requested_color": "red",
+        "outcome": "failed",
+        "reason": "ambiguous_candidates",
+        "selection_reason": "2 visible red candidates; multi-instance disambiguation is out of scope",
+        "selected_object_id": null,
+        "selected_candidate_id": null,
+        "selected_perception_track_id": null,
+        "candidates": [
+          {
+            "candidate_id": "color[red]#2",
+            "color": "red",
+            "confidence": 0.99,
+            "depth_m": 0.735,
+            "pose_xyzyaw": [
+              0.9017268821493543,
+              0.7979302177721324,
+              0.7886403664409561,
+              0.0
+            ],
+            "visible": true,
+            "pixel_count": 2500,
+            "bbox_px": [
+              155,
+              178,
+              204,
+              227
+            ]
+          },
+          {
+            "candidate_id": "color[red]#3",
+            "color": "red",
+            "confidence": 0.99,
+            "depth_m": 0.735,
+            "pose_xyzyaw": [
+              0.9160508982709413,
+              0.5360092223325708,
+              0.7842304621799447,
+              0.0
+            ],
+            "visible": true,
+            "pixel_count": 655,
+            "bbox_px": [
+              229,
+              182,
+              248,
+              225
+            ]
+          }
+        ],
+        "region": {
+          "expected_px": null,
+          "expected_depth_m": null,
+          "observed_depth_m": null,
+          "state": "unknown",
+          "detail": "no registered slot supplied"
+        },
+        "frame_sha256": "7522c1bd713cd11cd325ffc0e16a1710c23ac6dc981d97ce28594999b0e33f23",
+        "model_output": {
+          "extractor": "saturated_hue_blob_segmenter_v1",
+          "frame_sha256": "7522c1bd713cd11cd325ffc0e16a1710c23ac6dc981d97ce28594999b0e33f23",
+          "color_masks": {
+            "red": 7213,
+            "blue": 0,
+            "green": 0,
+            "yellow": 0,
+            "magenta": 0
+          },
+          "candidate_count": 2,
+          "max_aspect_ratio": 4.0,
+          "slot_verdict": "unknown",
+          "depth_valid_fraction": 0.805716,
+          "pose_source": "image_depth_backprojection_map_frame",
+          "yaw_source": "unobserved_default_zero_not_object_orientation"
+        },
+        "selection_basis": "image_derived_candidates_not_oracle_object_id",
+        "physical_verification": false
+      }
+    },
+    {
+      "case": "full_absent",
+      "mode": "full_frame_search",
+      "edit": "no target-colour surface anywhere in the frame",
+      "outcome": "failed",
+      "reason": "target_absent",
+      "selection_reason": "no target-colour candidate and the slot is not occluded",
+      "selected_object_id": null,
+      "slot_verdict": "unknown",
+      "candidate_count": 0,
+      "frame_sha256": "cd2385b6127d0e9047124bc46a53ba97e1de0df33967ce15fa9951c8494f6084",
+      "depth_valid_fraction": 0.805716,
+      "resolution": {
+        "query": "红色的快递盒",
+        "requested_color": "red",
+        "outcome": "failed",
+        "reason": "target_absent",
+        "selection_reason": "no target-colour candidate and the slot is not occluded",
+        "selected_object_id": null,
+        "selected_candidate_id": null,
+        "selected_perception_track_id": null,
+        "candidates": [],
+        "region": {
+          "expected_px": null,
+          "expected_depth_m": null,
+          "observed_depth_m": null,
+          "state": "unknown",
+          "detail": "no registered slot supplied"
+        },
+        "frame_sha256": "cd2385b6127d0e9047124bc46a53ba97e1de0df33967ce15fa9951c8494f6084",
+        "model_output": {
+          "extractor": "saturated_hue_blob_segmenter_v1",
+          "frame_sha256": "cd2385b6127d0e9047124bc46a53ba97e1de0df33967ce15fa9951c8494f6084",
+          "color_masks": {
+            "red": 4058,
+            "blue": 0,
+            "green": 0,
+            "yellow": 0,
+            "magenta": 0
+          },
+          "candidate_count": 0,
+          "max_aspect_ratio": 4.0,
+          "slot_verdict": "unknown",
+          "depth_valid_fraction": 0.805716,
+          "pose_source": "image_depth_backprojection_map_frame",
+          "yaw_source": "unobserved_default_zero_not_object_orientation"
+        },
+        "selection_basis": "image_derived_candidates_not_oracle_object_id",
+        "physical_verification": false
+      }
+    },
+    {
+      "case": "anchored_visible",
+      "mode": "region_anchored_diagnostics",
+      "edit": "captured frame unmodified",
+      "outcome": "authorized",
+      "reason": "target_visible",
+      "selection_reason": "unique candidate at legacy registered slot; not valid as unknown-slot evidence",
+      "selected_object_id": "thesis_item_01",
+      "slot_verdict": "target",
+      "candidate_count": 1,
+      "frame_sha256": "5d7084e94ef8144ab69e89614ce7e2e19a08a285f3490e9414b83c2c8eec74b9",
+      "depth_valid_fraction": 0.805716,
+      "observation": {
+        "perception_track_id": "track_5d7084e94ef8_color[red]#2",
+        "task_target": "红色的快递盒",
+        "color": "red",
+        "bbox_px": [
+          229,
+          182,
+          248,
+          225
+        ],
+        "position_camera_xyz": [
+          0.3459434205907969,
+          0.35823353302689737,
+          0.7350000143051151
+        ],
+        "position_map_xyz": [
+          0.9160508982709413,
+          0.5360092223325708,
+          0.7842304621799447
+        ],
+        "depth_valid_fraction": 0.8057161458333333,
+        "timestamp_sec": 1796181364.6604795,
+        "camera_frame": "thesis_head_color_optical_frame",
+        "map_frame": "map",
+        "tf_valid": true,
+        "confidence": 0.99,
+        "source": "rgbd_full_frame_color_search",
+        "pointcloud_ref": null,
+        "mask_ref": null,
+        "metadata": {
+          "arm_name": "right",
+          "query": "红色的快递盒",
+          "reason": "target_visible",
+          "candidate_id": "color[red]#2",
+          "identity_source": "visual_frame_candidate",
+          "slot_coordinates_used": true,
+          "mujoco_object_id_used": false
+        },
+        "mujoco_object_id": null,
+        "physical_verification": false
+      },
+      "resolution": {
+        "query": "红色的快递盒",
+        "requested_color": "red",
+        "outcome": "authorized",
+        "reason": "target_visible",
+        "selection_reason": "unique candidate at legacy registered slot; not valid as unknown-slot evidence",
+        "selected_object_id": "thesis_item_01",
+        "selected_candidate_id": "color[red]#2",
+        "selected_perception_track_id": "track_5d7084e94ef8_color[red]#2",
+        "candidates": [
+          {
+            "candidate_id": "color[red]#2",
+            "color": "red",
+            "confidence": 0.99,
+            "depth_m": 0.735,
+            "pose_xyzyaw": [
+              0.9160508982709413,
+              0.5360092223325708,
+              0.7842304621799447,
+              0.0
+            ],
+            "visible": true,
+            "pixel_count": 655,
+            "bbox_px": [
+              229,
+              182,
+              248,
+              225
+            ]
+          }
+        ],
+        "region": {
+          "expected_px": [
+            240,
+            203
+          ],
+          "expected_depth_m": 0.735,
+          "observed_depth_m": 0.735,
+          "state": "target",
+          "detail": "target-colour pixels present at the registered slot"
+        },
+        "frame_sha256": "5d7084e94ef8144ab69e89614ce7e2e19a08a285f3490e9414b83c2c8eec74b9",
+        "model_output": {
+          "extractor": "saturated_hue_blob_segmenter_v1",
+          "frame_sha256": "5d7084e94ef8144ab69e89614ce7e2e19a08a285f3490e9414b83c2c8eec74b9",
+          "color_masks": {
+            "red": 4713,
+            "blue": 0,
+            "green": 0,
+            "yellow": 0,
+            "magenta": 0
+          },
+          "candidate_count": 1,
+          "max_aspect_ratio": 4.0,
+          "slot_verdict": "target",
+          "depth_valid_fraction": 0.805716,
+          "pose_source": "image_depth_backprojection_map_frame",
+          "yaw_source": "registered_slot_geometry_not_perception",
+          "identity_source": "visual_frame_candidate",
+          "mujoco_object_id_used": false,
+          "legacy_slot_binding": true
+        },
+        "selection_basis": "image_derived_candidates_not_oracle_object_id",
+        "physical_verification": false
+      }
+    },
+    {
+      "case": "anchored_occluded",
+      "mode": "region_anchored_diagnostics",
+      "edit": "grey occluder painted 0.25 m in front of the look-at anchor",
+      "outcome": "failed",
+      "reason": "target_occluded",
+      "selection_reason": "nearer surface occludes the registered slot",
+      "selected_object_id": null,
+      "slot_verdict": "occluded",
+      "candidate_count": 0,
+      "frame_sha256": "e743d3b14d967847a2c5c09fcb7d630b2a3d5b67b754fbbeed920ed50bcf64a0",
+      "depth_valid_fraction": 0.805716,
+      "resolution": {
+        "query": "红色的快递盒",
+        "requested_color": "red",
+        "outcome": "failed",
+        "reason": "target_occluded",
+        "selection_reason": "nearer surface occludes the registered slot",
+        "selected_object_id": null,
+        "selected_candidate_id": null,
+        "selected_perception_track_id": null,
+        "candidates": [],
+        "region": {
+          "expected_px": [
+            240,
+            203
+          ],
+          "expected_depth_m": 0.735,
+          "observed_depth_m": 0.485,
+          "state": "occluded",
+          "detail": "nearer surface occludes the registered slot"
+        },
+        "frame_sha256": "e743d3b14d967847a2c5c09fcb7d630b2a3d5b67b754fbbeed920ed50bcf64a0",
+        "model_output": {
+          "extractor": "saturated_hue_blob_segmenter_v1",
+          "frame_sha256": "e743d3b14d967847a2c5c09fcb7d630b2a3d5b67b754fbbeed920ed50bcf64a0",
+          "color_masks": {
+            "red": 4058,
+            "blue": 0,
+            "green": 0,
+            "yellow": 0,
+            "magenta": 0
+          },
+          "candidate_count": 0,
+          "max_aspect_ratio": 4.0,
+          "slot_verdict": "occluded",
+          "depth_valid_fraction": 0.805716,
+          "pose_source": "image_depth_backprojection_map_frame",
+          "yaw_source": "registered_slot_geometry_not_perception"
+        },
+        "selection_basis": "image_derived_candidates_not_oracle_object_id",
+        "physical_verification": false
+      }
+    },
+    {
+      "case": "anchored_empty",
+      "mode": "region_anchored_diagnostics",
+      "edit": "look-at anchor cleared to plain background 0.35 m behind the object",
+      "outcome": "failed",
+      "reason": "empty_slot",
+      "selection_reason": "background surface seen where the object should be",
+      "selected_object_id": null,
+      "slot_verdict": "empty",
+      "candidate_count": 0,
+      "frame_sha256": "cd2385b6127d0e9047124bc46a53ba97e1de0df33967ce15fa9951c8494f6084",
+      "depth_valid_fraction": 0.805716,
+      "resolution": {
+        "query": "红色的快递盒",
+        "requested_color": "red",
+        "outcome": "failed",
+        "reason": "empty_slot",
+        "selection_reason": "background surface seen where the object should be",
+        "selected_object_id": null,
+        "selected_candidate_id": null,
+        "selected_perception_track_id": null,
+        "candidates": [],
+        "region": {
+          "expected_px": [
+            240,
+            203
+          ],
+          "expected_depth_m": 0.735,
+          "observed_depth_m": 1.085,
+          "state": "empty",
+          "detail": "background surface seen where the object should be"
+        },
+        "frame_sha256": "cd2385b6127d0e9047124bc46a53ba97e1de0df33967ce15fa9951c8494f6084",
+        "model_output": {
+          "extractor": "saturated_hue_blob_segmenter_v1",
+          "frame_sha256": "cd2385b6127d0e9047124bc46a53ba97e1de0df33967ce15fa9951c8494f6084",
+          "color_masks": {
+            "red": 4058,
+            "blue": 0,
+            "green": 0,
+            "yellow": 0,
+            "magenta": 0
+          },
+          "candidate_count": 0,
+          "max_aspect_ratio": 4.0,
+          "slot_verdict": "empty",
+          "depth_valid_fraction": 0.805716,
+          "pose_source": "image_depth_backprojection_map_frame",
+          "yaw_source": "registered_slot_geometry_not_perception"
+        },
+        "selection_basis": "image_derived_candidates_not_oracle_object_id",
+        "physical_verification": false
+      }
+    }
+  ],
+  "expected": {
+    "full_visible": "target_visible",
+    "full_wrong_class": "wrong_class",
+    "full_ambiguous": "ambiguous_candidates",
+    "full_absent": "target_absent",
+    "anchored_visible": "target_visible",
+    "anchored_occluded": "target_occluded",
+    "anchored_empty": "empty_slot"
+  },
+  "localization_tf_fail_closed": {
+    "case": "localization_tf_fail_closed",
+    "mode": "pose_acquisition",
+    "camera_frame": "thesis_head_color_optical_frame",
+    "current_map_to_camera": "resolved",
+    "unavailable_transform": "refused",
+    "unavailable_detail": "ExtrapolationException",
+    "passed": true
+  },
+  "invalid_depth_fail_closed": {
+    "case": "invalid_depth_fail_closed",
+    "mode": "active_search_depth_gate",
+    "live_depth_valid_fraction": 0.805716,
+    "depth_invalid_variant_fraction": 0.0,
+    "live_frame_decision": "found",
+    "depth_invalid_variant_decision": "invalid_depth",
+    "passed": true
+  },
+  "full_frame_mode": "authorizes only from image-derived candidates; no look-at prior",
+  "anchored_mode": "occluded/empty diagnostics at a caller-supplied anchor; never authorizes",
+  "passed": true
+}

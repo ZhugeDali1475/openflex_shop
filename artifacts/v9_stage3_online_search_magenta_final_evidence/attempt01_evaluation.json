@@ -1,0 +1,8 @@
+{
+  "evidence_layer": "simulation_evaluation",
+  "request_id": "v9_known_map_search_1796180782",
+  "attempt": 1,
+  "mujoco_object_id": null,
+  "physical_verification": false,
+  "source": "not_available"
+}

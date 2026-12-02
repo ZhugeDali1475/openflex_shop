@@ -75,7 +75,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(str(sim_share / "launch/mujoco_core.launch.py")),
         launch_arguments={
             "scene_model_path": scene_model,
-            "experiment_config": str(sim_share / "config/mujoco_v9_nav2.yaml"),
+            "experiment_config": LaunchConfiguration("experiment_config"),
             "initial_base_x": LaunchConfiguration("sim_initial_base_x"),
             "initial_base_y": LaunchConfiguration("sim_initial_base_y"),
             "initial_base_yaw": LaunchConfiguration("sim_initial_base_yaw"),
@@ -260,6 +260,13 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        DeclareLaunchArgument("experiment_config",
+                              default_value=str(sim_share / "config/mujoco_v9_nav2.yaml"),
+                              description="MuJoCo bridge runtime profile; the nav-only "
+                                          "default keeps the red test item out of the "
+                                          "localization path, while a known-map search "
+                                          "run points this at the scene's runtime.yaml so "
+                                          "the item sits at its shelf nominal."),
         DeclareLaunchArgument("scene_model_path", default_value=str(scene_default)),
         DeclareLaunchArgument("map_yaml", default_value=str(map_default)),
         DeclareLaunchArgument("pcd_path", default_value=str(pcd_default)),

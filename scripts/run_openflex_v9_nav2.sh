@@ -42,6 +42,12 @@ fi
 if [[ -n "${OPENFLEX_KNOWN_MAP_PCD:-}" ]]; then
     args+=("pcd_path:=${OPENFLEX_KNOWN_MAP_PCD}")
 fi
+if [[ -n "${OPENFLEX_V9_EXPERIMENT_CONFIG:-}" ]]; then
+    # Known-map search runs place the red test item at its scene nominal via the
+    # scene's runtime.yaml; the default keeps the nav-only item-out-of-the-loop
+    # profile so a plain navigation run is unaffected.
+    args+=("experiment_config:=${OPENFLEX_V9_EXPERIMENT_CONFIG}")
+fi
 args+=(
     "enable_viewer:=${OPENFLEX_V9_NAV2_VIEWER:-false}"
     "sim_initial_base_x:=${OPENFLEX_V9_SIM_INITIAL_BASE_X:-0.0}"
