@@ -1,0 +1,110 @@
+{
+  "scope": "E1_G3_REPRODUCIBILITY_ACCEPTANCE_NOT_RESULTS",
+  "determinism_run_a_vs_run_b": {
+    "trials_a": 36,
+    "trials_b": 36,
+    "trials_shared": 36,
+    "trials_only_a": [],
+    "trials_only_b": [],
+    "outcome_mismatches": [
+      "E1_hierarchical_whole_body_ik-0501",
+      "E1_hierarchical_whole_body_ik-0661"
+    ],
+    "byte_identical": false,
+    "outcome_identical": false,
+    "note": "run_a and run_b share the protocol seed; differences are solver stochasticity"
+  },
+  "success_gate_stability": {
+    "run_a_success_conditions": [
+      [
+        "middle",
+        "near",
+        "left",
+        "none"
+      ]
+    ],
+    "run_b_success_conditions": [
+      [
+        "middle",
+        "near",
+        "left",
+        "none"
+      ]
+    ],
+    "identical": true
+  },
+  "seed_effect_rep1_vs_rep2": {
+    "rep1_trials": 36,
+    "rep2_trials": 36,
+    "shared_scenarios": 36,
+    "outcome_mismatches": [
+      "19777714b2785248",
+      "36052109dd10dd80",
+      "54956b298ad0e697"
+    ],
+    "repetitions_produce_variation": true,
+    "seeds_rep1": [
+      20261123
+    ],
+    "seeds_rep2": [
+      20261124
+    ],
+    "note": "rep seeds differ by design (base+rep-1), but the runner does not inject the seed into MoveIt; variation is solver stochasticity"
+  },
+  "resume": {
+    "partial_trials": 36,
+    "full_trials": 72,
+    "full_lines": 72,
+    "duplicate_trial_ids": 0,
+    "rows_preserved": 36,
+    "rows_preserved_identical": 36,
+    "rows_added": [
+      "E1_hierarchical_whole_body_ik-0022",
+      "E1_hierarchical_whole_body_ik-0062",
+      "E1_hierarchical_whole_body_ik-0102",
+      "E1_hierarchical_whole_body_ik-0142",
+      "E1_hierarchical_whole_body_ik-0182",
+      "E1_hierarchical_whole_body_ik-0222",
+      "E1_hierarchical_whole_body_ik-0262",
+      "E1_hierarchical_whole_body_ik-0302",
+      "E1_hierarchical_whole_body_ik-0342",
+      "E1_hierarchical_whole_body_ik-0382",
+      "E1_hierarchical_whole_body_ik-0422",
+      "E1_hierarchical_whole_body_ik-0462",
+      "E1_hierarchical_whole_body_ik-0502",
+      "E1_hierarchical_whole_body_ik-0542",
+      "E1_hierarchical_whole_body_ik-0582",
+      "E1_hierarchical_whole_body_ik-0622",
+      "E1_hierarchical_whole_body_ik-0662",
+      "E1_hierarchical_whole_body_ik-0702",
+      "E1_hierarchical_whole_body_ik-0742",
+      "E1_hierarchical_whole_body_ik-0782",
+      "E1_hierarchical_whole_body_ik-0822",
+      "E1_hierarchical_whole_body_ik-0862",
+      "E1_hierarchical_whole_body_ik-0902",
+      "E1_hierarchical_whole_body_ik-0942",
+      "E1_hierarchical_whole_body_ik-0982",
+      "E1_hierarchical_whole_body_ik-1022",
+      "E1_hierarchical_whole_body_ik-1062",
+      "E1_hierarchical_whole_body_ik-1102",
+      "E1_hierarchical_whole_body_ik-1142",
+      "E1_hierarchical_whole_body_ik-1182",
+      "E1_hierarchical_whole_body_ik-1222",
+      "E1_hierarchical_whole_body_ik-1262",
+      "E1_hierarchical_whole_body_ik-1302",
+      "E1_hierarchical_whole_body_ik-1342",
+      "E1_hierarchical_whole_body_ik-1382",
+      "E1_hierarchical_whole_body_ik-1422"
+    ],
+    "sound": true
+  },
+  "verdict": {
+    "byte_reproducible": false,
+    "outcome_reproducible_same_seed": false,
+    "success_gate_reproducible": true,
+    "resume_sound": true,
+    "repetitions_produce_variation": true,
+    "protocol_seed_controls_solving": false,
+    "interpretation": "solver is stochastic (OMPL/KDL random restarts) independently of the protocol seed; the collision-free success gate is nevertheless stable across independent runs, so repetition statistics are meaningful but NOT common-random-numbers matched across methods"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "scope": "E1_G4_FEASIBILITY_GATE_NOT_RESULTS",
+  "methods": {
+    "hierarchical_routed": {
+      "present": true,
+      "conditions": 36,
+      "reachable": 24,
+      "constrained_ok": 2,
+      "planned_ok": 2,
+      "blocked_by_collision_scene": 22,
+      "genuine_collision_free_solution_exists": true,
+      "constrained_ok_conditions": [
+        {
+          "index": 13,
+          "height": "middle",
+          "depth": "near",
+          "side": "left",
+          "obstacle": "none"
+        },
+        {
+          "index": 15,
+          "height": "middle",
+          "depth": "near",
+          "side": "right",
+          "obstacle": "none"
+        }
+      ]
+    },
+    "hierarchical_no_route": {
+      "present": true,
+      "conditions": 36,
+      "reachable": 24,
+      "constrained_ok": 2,
+      "planned_ok": 1,
+      "blocked_by_collision_scene": 22,
+      "genuine_collision_free_solution_exists": true,
+      "constrained_ok_conditions": [
+        {
+          "index": 13,
+          "height": "middle",
+          "depth": "near",
+          "side": "left",
+          "obstacle": "none"
+        },
+        {
+          "index": 15,
+          "height": "middle",
+          "depth": "near",
+          "side": "right",
+          "obstacle": "none"
+        }
+      ]
+    },
+    "hierarchical_no_analytic_correction": {
+      "present": true,
+      "conditions": 36,
+      "reachable": 0,
+      "constrained_ok": 0,
+      "planned_ok": 0,
+      "blocked_by_collision_scene": 0,
+      "genuine_collision_free_solution_exists": false,
+      "constrained_ok_conditions": []
+    },
+    "direct_full_space": {
+      "present": true,
+      "conditions": 36,
+      "reachable": 10,
+      "constrained_ok": 0,
+      "planned_ok": 1,
+      "blocked_by_collision_scene": 10,
+      "genuine_collision_free_solution_exists": true,
+      "constrained_ok_conditions": []
+    }
+  },
+  "verdict": {
+    "any_method_has_collision_free_solution": true,
+    "interpretation": "low E1 success is a hard-task result, not degenerate geometry"
+  }
+}

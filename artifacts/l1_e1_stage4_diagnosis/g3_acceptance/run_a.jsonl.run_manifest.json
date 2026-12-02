@@ -1,0 +1,15 @@
+{
+  "git_revision": "1f5c7892dcd186958f3d7cd7a4424fc53e82b400",
+  "frozen_manifest_sha256": "291c2d8b66843726b3625028dce26c3c6deeaf7047f8bf9b66212d58de6a37c2",
+  "protocol_manifest_sha256": "28de42722629159c4eab74331fec3eca444acaba7c7597ec2a13bcb1102b6cb5",
+  "scene_state_sha256": "cf0861163d4530c69d2cde5caee9f526f6bd05721a12213587b62a1adb57fc08",
+  "geometry_sha256": "9d94f556c40546a632705818862da0bf4b430792d8105a62a7289180b27ab170",
+  "sim_moveit_launch_sha256": "932dc43c89c732d1947e08c1b8b618bcd0dfd3e6a26dcaaa718a2289a577a1e9",
+  "scene_xml_sha256": "6db3a9bfad3fa6f937856521ece259e06fe1efc578db858251cb630a82257995",
+  "mujoco_v9_config_sha256": "d6dfa6ce6bc1a2c244539998e1441559b54cc529fdac01287a38b09bb082666f",
+  "openflex_kinematics_so_sha256": "7e9d16d348dcca129c27d510c2aa8be828a6e8745a5a5b65aaacebdbef22bee8",
+  "scope": "E1_FORMAL_RUN_VERSION_MANIFEST",
+  "method": "hierarchical_routed",
+  "repetitions": 1,
+  "output": "artifacts/l1_e1_stage4_diagnosis/g3_acceptance/run_a.jsonl"
+}
