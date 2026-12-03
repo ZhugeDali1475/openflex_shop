@@ -1,0 +1,12 @@
+{
+  "scope": "stage7_carry_deliver",
+  "phase": "deliver",
+  "mode": "execute",
+  "physical_verification": false,
+  "object_memory_used": false,
+  "fail_closed": true,
+  "failure_reasons": [
+    "probe_exception:Value 'trajectory_msgs.msg.JointTrajectoryPoint(positions=[-0.46282201475785295, 1.93364540790721, 0.022325575446505583, -0.3343521065863137, 0.7278710990646454, 1.4900221001671543, 0.5191967132569509, -1.2752171190645745], velocities=[0.0, -0.0, 0.0, -0.0, 0.0, -0.0, 0.0, 0.0], accelerations=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], effort=[], time_from_start=builtin_interfaces.msg.Duration(sec=0, nanosec=0))' is expected to be a dictionary but is a JointTrajectoryPoint"
+  ],
+  "error": "Value 'trajectory_msgs.msg.JointTrajectoryPoint(positions=[-0.46282201475785295, 1.93364540790721, 0.022325575446505583, -0.3343521065863137, 0.7278710990646454, 1.4900221001671543, 0.5191967132569509, -1.2752171190645745], velocities=[0.0, -0.0, 0.0, -0.0, 0.0, -0.0, 0.0, 0.0], accelerations=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], effort=[], time_from_start=builtin_interfaces.msg.Duration(sec=0, nanosec=0))' is expected to be a dictionary but is a JointTrajectoryPoint"
+}

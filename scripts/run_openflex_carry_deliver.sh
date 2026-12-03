@@ -125,12 +125,14 @@ sleep 5
 echo "=== running carry/deliver probe (mode=${mode}, phase=${phase}) ==="
 python3 "${root}/scripts/probe_openflex_carry_deliver.py" \
   --shelf-scene "${shelf}" \
+  --scene-model "${scene}" \
+  --scene-config "${bridge_params}" \
   --color red \
   --obstacle-margin "${obstacle_margin}" \
   --grasp-point "${grasp_point}" \
   --output "${outdir}" "${extra[@]}" || echo "probe exit $?"
 
 echo "=== result ==="
-python3 -c "import json,sys; d=json.load(open('${outdir}/result.json')); print({k:d.get(k) for k in ('carry_success','fail_closed','failure_reasons','arrival_error_xy_m','arrival_error_yaw_rad','attachment_retained','safety_stop')})" 2>/dev/null || head -c 600 "${outdir}/result.json" 2>/dev/null || true
+python3 -c "import json,sys; d=json.load(open('${outdir}/result.json')); print({k:d.get(k) for k in ('carry_success','deliver_success','fail_closed','failure_reasons','arrival_error_xy_m','arrival_error_yaw_rad','attachment_retained','release_status','independent_release_verified','safety_stop')})" 2>/dev/null || head -c 600 "${outdir}/result.json" 2>/dev/null || true
 echo
 echo "=== done: ${outdir} ==="
