@@ -594,6 +594,18 @@ thesis 观察位，逐站同步 RGB-D；在线取得 `found`（红，vp00）、�
 > 连续 6 次重跑 **6/6** 全链路通过（另规范运行 1/1），零安全停。结果见
 > `artifacts/stage6_visual_grasp_execute/STAGE6_VISUAL_GRASP_EXECUTE_RESULTS_CN.md`。下一步进入
 > 阶段 7：携物导航与交付。**
+>
+> **阶段 7（携物导航与交付，7a + 7b）已完成（2026-12-03，仅仿真）：复用阶段 6 已验证抓取，
+> 经仲裁器请求 `MOVEIT→NAV2→PLACE→MOVEIT→HOLD`，用确定性携物导航基线（
+> `sim_navigation_baseline_not_nav2`，**非 Nav2**）到达已知交付台语义目标 `(-1.30, 3.60, π)`
+> （7a 到达误差 `0.020 m / 0.022 rad`），随后复用已逐采样审计（对照精确冻结 v9 MuJoCo 模型、含
+> 交付台）的 `preplace`+`place` 关节轨迹执行，经 `FixedPlaceControl` 在 `PLACE` 模式完成实际位姿释放，
+> 稳定 0.5 s 后以空夹爪逆序原路撤回，并由 `PlaceStatus.verified` + 独立 `object_settled_on_surface`
+> 验证释放（接触/静置/无附着/夹爪张开）。规范成功：`artifacts/stage7_carry_deliver/20261203_exec_deliver_run3`
+> （`deliver_success=true`、`fail_closed=false`、零安全停）。分母：7a `1/3`、7b `1/3`，失败与工具缺陷均
+> 计入并如实记录。判据 6 满足（交付路径由已知地图目标与冻结交付台几何生成，不读商品真值坐标）。
+> 全部 `physical_verification=false`。结果见
+> `artifacts/stage7_carry_deliver/STAGE7_CARRY_DELIVER_RESULTS_CN.md`。下一步进入阶段 8：端到端已知地图闭环。**
 
 known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得为让 group-1 通过而降低 inflation、关闭碰撞或改动冻结几何。
 
@@ -622,7 +634,7 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 | C1：L1 核心方法实验 | 阶段 4 | **已完成**（1440/1440 校验通过） | 36 条条件、4 种方法、10 重复、plan-only、统一初态/预算；修正后首轮与正式 1440 结果均已冻结归因 | 已完成；结论：`no_route` 10/360 > `routed` 5/360，`no_analytic_correction`/`direct_full_space` 0/360 |
 | C2：未知地图/frontier | 不属于正式范围 | 移出 | mapping/frontier 契约和历史审计只作调试/追溯，不进入当前成绩或分母 | 不得重新接入当前主线，除非另立范围和协议 |
 | D：视觉抓取候选与执行 | 阶段 5–6 | **阶段 5（plan-only）与阶段 6（执行抓取 + 独立附着验证）均已完成（在线，仅仿真）** | 阶段 5：在线红色候选生成不含 `object_id` 的 plan-only 请求，目标体积 + 21 货架障碍装入真实 MoveIt 并回读一致、实测状态有效；阶段 6：静止操作位下经 IK → 连续路径 → `plan_only=False` 执行四段运动全 `ok`，独立 `GraspStatus`/诊断位姿验证附着（`independent_grasp_verified=true`），修复预抓取扫物与抬升擦货架两处根因后连续 6 次重跑 6/6、零安全停；候选为显式几何后端（非学习模型）；证据 `artifacts/stage5_visual_grasp_online/...`、`artifacts/stage6_visual_grasp_execute/STAGE6_VISUAL_GRASP_EXECUTE_RESULTS_CN.md` | 阶段 7：携物 Nav2 导航、预放置/释放/撤臂与独立释放验证 |
-| E：抓取—携物—交付闭环 | 阶段 7–8 | 未完成 | 只有控制仲裁和状态契约，尚无正式视觉抓取/携物/放置批次 | 完成抓取、附着、Nav2 携物、释放、撤臂和独立终态验证 |
+| E：抓取—携物—交付闭环 | 阶段 7–8 | **阶段 7（7a+7b）已完成（仅仿真）；阶段 8 未完成** | 阶段 7：复用阶段 6 抓取 → 确定性携物导航**基线**（`sim_navigation_baseline_not_nav2`，非 Nav2）到已知交付台 → 已逐采样审计的 `preplace`/`place` 执行 → `PLACE` 实际位姿释放 → 空夹爪逆序原路撤臂 → 独立 `PlaceStatus`+`object_settled_on_surface` 释放验证（`artifacts/stage7_carry_deliver/20261203_exec_deliver_run3`；7a/7b 分母各 `1/3`，失败计入）。阶段 8：随机槽位/观察顺序/多失败的端到端闭环 | 完成阶段 8 端到端批次：随机槽位/观察顺序/缺失/错类/遮挡/歧义/无效深度/不可达抓取/导航失败/放置失败，全部计入分母 |
 | F：正式批次和论文证据 | 阶段 9 | 未开始 | 统计契约要求失败计入分母，并禁止合并 L1/L2 或纯视觉/Oracle 结果 | 完成正式批次、失败归因、统计和论文证据包 |
 
 ## 14. 已合并的契约和证据清单
