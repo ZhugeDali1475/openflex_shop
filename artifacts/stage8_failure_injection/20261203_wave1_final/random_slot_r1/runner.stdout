@@ -1,0 +1,13 @@
+derived scene: object_nominal_pose=0.9475000000000001,0.5299999999999999,0.943
+derived observation viewpoint: pickup_y=0.6
+{"frozen_config": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1_final/_scenes/random_slot_1/runtime.yaml", "output": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1_final/random_slot_r1/bridge_params.yaml", "inactive_arm_park_positions": [-0.726, -3.121, -1.42, 0.15, 0.0, 0.0, 0.0]}
+=== pre-flight cleanup ===
+=== launching v9 MuJoCo bridge from /home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1_final/_scenes/random_slot_1 at home (0.0, 3.6, -1.5707963267948966) ===
+=== launching move_group ===
+=== launching velocity_arbiter + sim_navigation baseline ===
+=== running matrix probe (mode=execute, injection=injection.json) ===
+/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1_final/random_slot_r1/result.json
+=== result ===
+{'category': 'random_slot', 'observed_reason': None, 'expected_reasons': [], 'attribution_ok': True, 'end_to_end_success': True, 'fail_closed': False, 'failure_reasons': []}
+
+=== done: /home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1_final/random_slot_r1 ===

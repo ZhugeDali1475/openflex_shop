@@ -1,0 +1,382 @@
+{
+  "scope": "stage8_end_to_end_known_map_closed_loop",
+  "mode": "execute",
+  "physical_verification": false,
+  "object_memory_used": false,
+  "navigation_regime": "frozen_e1_truth_map_stack_plus_deterministic_baseline_NOT_nav2",
+  "localization_gate": "ground_truth_map_tf_under_e1_stack_no_lio_icp_gate",
+  "home_xy_yaw": [
+    0.0,
+    3.6,
+    -1.5707963267948966
+  ],
+  "pickup_viewpoint_xy_yaw": [
+    0.25,
+    0.6,
+    0.0
+  ],
+  "delivery_xy_yaw": [
+    -1.3,
+    3.6,
+    3.141592653589793
+  ],
+  "approach": {
+    "viewpoint_map": [
+      0.25,
+      0.6,
+      0.0
+    ],
+    "nav2_mode_request": {
+      "accepted": true,
+      "current_mode": 1,
+      "epoch": 1,
+      "message": "accepted"
+    },
+    "waypoints": [
+      [
+        0.25,
+        2.7,
+        0.0
+      ],
+      [
+        0.25,
+        0.6,
+        0.0
+      ]
+    ],
+    "waypoint_results": [
+      {
+        "index": 0,
+        "waypoint": [
+          0.25,
+          2.7,
+          0.0
+        ],
+        "status": 4,
+        "ok": true,
+        "arrived_xy_yaw": [
+          0.24930794593442696,
+          2.7018518005231456,
+          -0.0024156660981010693
+        ],
+        "safety_stop": null,
+        "control_mode": {
+          "mode": 1,
+          "epoch": 1,
+          "owner": "nav2",
+          "inputs_healthy": true,
+          "age_sec": 0.06914167501963675
+        }
+      },
+      {
+        "index": 1,
+        "waypoint": [
+          0.25,
+          0.6,
+          0.0
+        ],
+        "status": 4,
+        "ok": true,
+        "arrived_xy_yaw": [
+          0.25000464073005024,
+          0.6019224885555859,
+          -0.002415666096949478
+        ],
+        "safety_stop": null,
+        "control_mode": {
+          "mode": 1,
+          "epoch": 1,
+          "owner": "nav2",
+          "inputs_healthy": true,
+          "age_sec": 0.006764299003407359
+        }
+      }
+    ],
+    "arrival_xy_yaw": [
+      0.25000464073005024,
+      0.6019224885555859,
+      -0.002415666096949478
+    ],
+    "arrival_error_xy_m": 0.001922494156749095,
+    "arrival_error_yaw_rad": 0.002415666096949478,
+    "safety_stop": null,
+    "control_mode_after_approach": {
+      "mode": 1,
+      "epoch": 1,
+      "owner": "nav2",
+      "inputs_healthy": true,
+      "age_sec": 0.006772503023967147
+    },
+    "approach_ok": true,
+    "start_xy_yaw": null
+  },
+  "search_leg": {
+    "viewpoints_visited": [
+      [
+        0.25,
+        0.6,
+        0.0
+      ]
+    ],
+    "detection": {
+      "query": "红色的快递盒",
+      "requested_color": "red",
+      "outcome": "failed",
+      "reason": "target_occluded",
+      "selection_reason": "nearer surface occludes the registered slot",
+      "selected_object_id": null,
+      "selected_candidate_id": null,
+      "selected_perception_track_id": null,
+      "candidates": [],
+      "region": {
+        "expected_px": [
+          186,
+          231
+        ],
+        "expected_depth_m": 0.446,
+        "observed_depth_m": 0.196,
+        "state": "occluded",
+        "detail": "nearer surface occludes the registered slot"
+      },
+      "frame_sha256": "eb4593c95f90a8fa59b813e4242c78f7bd602820a78d6828a460cc424cf62022",
+      "model_output": {
+        "extractor": "saturated_hue_blob_segmenter_v1",
+        "frame_sha256": "eb4593c95f90a8fa59b813e4242c78f7bd602820a78d6828a460cc424cf62022",
+        "color_masks": {
+          "red": 3963,
+          "blue": 0,
+          "green": 0,
+          "yellow": 0,
+          "magenta": 0
+        },
+        "candidate_count": 0,
+        "max_aspect_ratio": 4.0,
+        "slot_verdict": "occluded",
+        "depth_valid_fraction": 0.837526,
+        "pose_source": "image_depth_backprojection_map_frame",
+        "yaw_source": "registered_slot_geometry_not_perception"
+      },
+      "selection_basis": "image_derived_candidates_not_oracle_object_id",
+      "physical_verification": false
+    },
+    "unique_candidate_authorized": false,
+    "independent_grasp_verified": false
+  },
+  "closed_loop": {
+    "scope": "stage7_carry_deliver",
+    "phase": "deliver",
+    "mode": "execute",
+    "physical_verification": false,
+    "object_memory_used": false,
+    "carry": {
+      "scope": "stage7_carry_deliver",
+      "phase": "deliver",
+      "mode": "execute",
+      "physical_verification": false,
+      "object_memory_used": false,
+      "carry_waypoints": null,
+      "waypoint_results": [],
+      "arrival_error_xy_m": null,
+      "arrival_error_yaw_rad": null,
+      "attachment_retained": false,
+      "control_authority_ok": false,
+      "safety_stop": null,
+      "carry_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "upstream_grasp_not_independently_verified"
+      ],
+      "grasp": {
+        "scope": "stage6_visual_grasp_execution_and_independent_attachment",
+        "mode": "execute",
+        "trajectory_execution": false,
+        "robot_motion_executed": false,
+        "grasp_execution_authorized": false,
+        "object_memory_used": false,
+        "physical_verification": false,
+        "color": "red",
+        "obstacle_margin_m": 0.006,
+        "phases": [],
+        "fail_closed": true,
+        "failure_reasons": [
+          "detection:target_occluded"
+        ],
+        "detection": {
+          "query": "红色的快递盒",
+          "requested_color": "red",
+          "outcome": "failed",
+          "reason": "target_occluded",
+          "selection_reason": "nearer surface occludes the registered slot",
+          "selected_object_id": null,
+          "selected_candidate_id": null,
+          "selected_perception_track_id": null,
+          "candidates": [],
+          "region": {
+            "expected_px": [
+              186,
+              231
+            ],
+            "expected_depth_m": 0.446,
+            "observed_depth_m": 0.196,
+            "state": "occluded",
+            "detail": "nearer surface occludes the registered slot"
+          },
+          "frame_sha256": "eb4593c95f90a8fa59b813e4242c78f7bd602820a78d6828a460cc424cf62022",
+          "model_output": {
+            "extractor": "saturated_hue_blob_segmenter_v1",
+            "frame_sha256": "eb4593c95f90a8fa59b813e4242c78f7bd602820a78d6828a460cc424cf62022",
+            "color_masks": {
+              "red": 3963,
+              "blue": 0,
+              "green": 0,
+              "yellow": 0,
+              "magenta": 0
+            },
+            "candidate_count": 0,
+            "max_aspect_ratio": 4.0,
+            "slot_verdict": "occluded",
+            "depth_valid_fraction": 0.837526,
+            "pose_source": "image_depth_backprojection_map_frame",
+            "yaw_source": "registered_slot_geometry_not_perception"
+          },
+          "selection_basis": "image_derived_candidates_not_oracle_object_id",
+          "physical_verification": false
+        },
+        "map_to_odom": {
+          "parent": "map",
+          "child": "odom",
+          "translation_xyz": [
+            0.0,
+            0.0,
+            0.17
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "map_to_base_link": {
+          "parent": "map",
+          "child": "base_link",
+          "translation_xyz": [
+            0.25000464073005024,
+            0.6019224885555859,
+            0.17
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            -0.001207832754798071,
+            0.9999992705697522
+          ]
+        }
+      }
+    },
+    "moveit_mode_request": null,
+    "preplace_executed": false,
+    "place_executed": false,
+    "place_path_phases": [],
+    "place_mode_request": null,
+    "release_requested": false,
+    "delivery_target_map": null,
+    "place_status": null,
+    "release_status": null,
+    "retreat_mode_request": null,
+    "retreat_strategy": null,
+    "retreat_executed": false,
+    "retreat_phases": [],
+    "independent_release_verified": false,
+    "deliver_success": false,
+    "fail_closed": true,
+    "failure_reasons": [
+      "upstream_carry_not_successful"
+    ],
+    "evaluation": {
+      "physical_verification": false,
+      "backend": "MuJoCo_actual_pose_release_with_contact_settling_NOT_PHYSICAL"
+    }
+  },
+  "place_planning_attempts": [],
+  "grasp_attempts": [
+    {
+      "attempt": 0,
+      "nudge_xy": [
+        0.0,
+        0.0
+      ],
+      "selected_candidate": null,
+      "selected_orientation": null,
+      "failure_reasons": [
+        "detection:target_occluded"
+      ],
+      "independent_grasp_verified": false,
+      "attached_arm": null
+    }
+  ],
+  "end_to_end_success": false,
+  "fail_closed": true,
+  "failure_reasons": [
+    "closed_loop:upstream_carry_not_successful"
+  ],
+  "evaluation": {
+    "physical_verification": false,
+    "backend": "MuJoCo_integration_of_stages_6_and_7_NOT_PHYSICAL",
+    "object_id": null
+  },
+  "matrix": {
+    "scope": "stage8_failure_injection_matrix",
+    "category": "occluded",
+    "cell_id": "occluded#1",
+    "repeat": 1,
+    "mechanism": "perception_edit",
+    "expected_reasons": [
+      "target_occluded"
+    ],
+    "observed_reason": "target_occluded",
+    "failure_reasons": [
+      "closed_loop:upstream_carry_not_successful"
+    ],
+    "end_to_end_success": false,
+    "fail_closed": true,
+    "outcome": "fail_closed",
+    "physical_verification": false,
+    "perception_injection": {
+      "category": "occluded",
+      "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+      "source": "image_derived_candidate_not_registered_slot",
+      "edit": "grey occluder painted 0.25 m in front of the image-derived target anchor",
+      "base_outcome": "authorized",
+      "base_reason": "target_visible",
+      "expected_reasons": [
+        "target_occluded"
+      ],
+      "expected_point_map": [
+        0.9490877730687787,
+        0.5304725113681583,
+        1.021689806813234
+      ],
+      "observed_reason": "target_occluded",
+      "observed_outcome": "failed",
+      "passed": true
+    },
+    "attribution_ok": true
+  },
+  "shelf_scene_sha256": "9c6083e952e5f040a637572fc34f353f0fe88f35af56c9590a34e74bb85f495c",
+  "probe_source_sha256": "dad46732f72ed9a4c5d608d1555122ce2a7ec730d375ee50f32d2325df24a646",
+  "injection": {
+    "category": "occluded",
+    "cell_id": "occluded#1",
+    "repeat": 1,
+    "kind": "perception_edit",
+    "mechanism": "perception_edit",
+    "color": "red",
+    "expected_reasons": [
+      "target_occluded"
+    ],
+    "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+    "edit": "occluded"
+  },
+  "scene_model_sha256": "6db3a9bfad3fa6f937856521ece259e06fe1efc578db858251cb630a82257995"
+}

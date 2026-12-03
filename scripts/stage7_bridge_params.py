@@ -28,7 +28,7 @@ STAGE7_LEFT_ARM_PARK = [-0.726, -3.121, -1.420, 0.150, 0.0, 0.0, 0.0]
 BRIDGE_NODE = "openflex_thesis_mujoco_bridge"
 
 
-def build(frozen_config: Path, park):
+def build(frozen_config: Path, park, object_nominal_pose=None, pickup_pose=None):
     document = yaml.safe_load(frozen_config.read_text())
     if not isinstance(document, dict):
         raise ValueError("frozen experiment config must be a mapping")
@@ -36,6 +36,26 @@ def build(frozen_config: Path, park):
     parameters = bridge.setdefault("ros__parameters", {})
     parameters["inactive_arm_park_positions"] = list(park)
     parameters["hold_left_arm_park"] = True
+    if object_nominal_pose is not None:
+        # A derived (non-frozen) scene moves ``thesis_object``; the scene
+        # registry refuses a config whose nominal pose disagrees with the
+        # generated MJCF.  Override only x/y/z and keep the frozen yaw unless
+        # the caller supplies a 4-tuple, so the derived config stays consistent
+        # with the derived scene without editing any frozen asset.
+        current = list(parameters.get("object_nominal_pose") or [0.0, 0.0, 0.0, 0.0])
+        pose = [float(value) for value in object_nominal_pose]
+        if len(pose) == 3:
+            pose = pose + [float(current[3])]
+        parameters["object_nominal_pose"] = pose
+    if pickup_pose is not None:
+        # Keep the derived mission's configured observation pose in front of the
+        # derived slot.  The scene registry treats this as "configured-only,
+        # path not validated", so this is for a self-consistent derived config,
+        # not for a new navigation claim.
+        mission = document.setdefault("thesis_mujoco_mission_client", {})
+        mission_parameters = mission.setdefault("ros__parameters", {})
+        mission_parameters["pickup_observation_pose"] = [float(value) for value in pickup_pose]
+        mission_parameters["pickup_navigation_pose"] = [float(value) for value in pickup_pose]
     return document
 
 
@@ -44,9 +64,14 @@ def main():
     parser.add_argument("--frozen-config", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--park", type=float, nargs=7, default=STAGE7_LEFT_ARM_PARK)
+    parser.add_argument("--object-nominal-pose", type=float, nargs="+", default=None,
+                        help="derived scene object pose (x y z [yaw]); frozen yaw kept if 3 values")
+    parser.add_argument("--pickup-pose", type=float, nargs=3, default=None,
+                        help="derived pickup observation pose (x y yaw)")
     arguments = parser.parse_args()
     frozen = arguments.frozen_config.expanduser().resolve(strict=True)
-    document = build(frozen, arguments.park)
+    document = build(frozen, arguments.park, arguments.object_nominal_pose,
+                     arguments.pickup_pose)
     output = arguments.output.expanduser().resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(yaml.safe_dump(document, sort_keys=False))

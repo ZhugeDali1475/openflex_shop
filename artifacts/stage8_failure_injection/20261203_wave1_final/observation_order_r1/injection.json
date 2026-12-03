@@ -1,0 +1,11 @@
+{
+  "category": "observation_order",
+  "cell_id": "observation_order#1",
+  "repeat": 1,
+  "kind": "approach_order",
+  "mechanism": "approach_order",
+  "color": "red",
+  "expected_reasons": [],
+  "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+  "pre_row_offset_m": 0.8
+}

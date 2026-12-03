@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-11-16T15:57:02.926913+08:00",
+  "asset": "retail_fixture_single_red_runtime_20261116_left_v9",
+  "scope": "versioned_runtime_profile_for_isolated_MuJoCo_competition_half_NOT_PHYSICAL",
+  "parent_assets": {
+    "verified_baseline": "retail_fixture_single_red_runtime_20261113_v7",
+    "rejected_candidate": "retail_fixture_single_red_runtime_20261116_left_v8"
+  },
+  "self_sha256": {
+    "scene.xml": "6db3a9bfad3fa6f937856521ece259e06fe1efc578db858251cb630a82257995",
+    "shelf_scene.yaml": "9c6083e952e5f040a637572fc34f353f0fe88f35af56c9590a34e74bb85f495c",
+    "profile_audit.json": "66adecc9de1ce354bf894e0218a26bd239e306f2d377a2e7f4ab6dfe1ebb42a5",
+    "runtime.yaml": "44f372b5f08bb9ba584cfc96cab90b483e0fe2901816db0fbff8ab949fbe8e5d"
+  },
+  "left_delivery_pose": [
+    -1.3,
+    3.6,
+    3.141592653589793
+  ],
+  "left_delivery_route_waypoints": [
+    0.2,
+    2.5,
+    0.0,
+    -1.3,
+    2.8,
+    0.0,
+    -1.3,
+    2.8,
+    3.141592653589793
+  ],
+  "rationale": [
+    "v8's left route (-2.4,2.5)->(-2.4,2.9,pi/2) was rejected at runtime: offline_geometry_preflight robot_environment_contact base_link vs counter_top_left_leg_2, distance -0.0027 m.",
+    "This asset restores the v7 left route, which completed the 2026-11-13 phase-1 carry-navigation and placement.",
+    "profile_audit.json is the v7 geometry-derived candidate, now consistent with delivery_pose."
+  ],
+  "topology": {
+    "shelves": [
+      "shelf_group_1",
+      "thesis_shelf"
+    ],
+    "delivery_tables": [
+      "thesis_delivery_table",
+      "counter_top_right"
+    ],
+    "active_objects": [
+      "thesis_item_01"
+    ],
+    "only_destination_in_scope": "sim_delivery_top_left"
+  },
+  "execution_enabled": false
+}

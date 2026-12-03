@@ -1,0 +1,58 @@
+{
+  "scope": "stage8_failure_injection_scene_derivation_NOT_FROZEN_ASSET",
+  "case": "random_slot",
+  "frozen_source_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+  "frozen_scene_sha256": "6db3a9bfad3fa6f937856521ece259e06fe1efc578db858251cb630a82257995",
+  "derived_scene_sha256": "46701014092c1a93e1b2807ab8412ce44dd721bd8a27792a91a5b46edb8cdeb2",
+  "object_body": "thesis_object",
+  "old_position_world_m": [
+    0.9475,
+    0.53,
+    0.943
+  ],
+  "new_position_world_m": [
+    0.9475000000000001,
+    0.5299999999999999,
+    1.343
+  ],
+  "slot": {
+    "kind": "registered_slot",
+    "slot_id": "sim_shelf2_neg_L3_slot1"
+  },
+  "source_product": {
+    "slot_id": "sim_shelf2_neg_L3_slot1",
+    "shelf_id": "shelf_group_2",
+    "face": "neg",
+    "level": 3,
+    "support_bounds": {
+      "min": [
+        0.7975000000000001,
+        0.2499999999999999,
+        1.24
+      ],
+      "max": [
+        1.0975000000000001,
+        2.11,
+        1.26
+      ]
+    },
+    "world_mesh_bounds": {
+      "min": [
+        0.8389579999670985,
+        0.4864434996177989,
+        1.261
+      ],
+      "max": [
+        1.0560420000329016,
+        0.5735565003822009,
+        1.518416013955075
+      ]
+    }
+  },
+  "validation": {
+    "ok": true,
+    "errors": []
+  },
+  "frozen_assets_modified": false,
+  "physical_verification": false
+}

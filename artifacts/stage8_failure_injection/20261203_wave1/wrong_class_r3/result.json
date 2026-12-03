@@ -1,0 +1,414 @@
+{
+  "scope": "stage8_end_to_end_known_map_closed_loop",
+  "mode": "execute",
+  "physical_verification": false,
+  "object_memory_used": false,
+  "navigation_regime": "frozen_e1_truth_map_stack_plus_deterministic_baseline_NOT_nav2",
+  "localization_gate": "ground_truth_map_tf_under_e1_stack_no_lio_icp_gate",
+  "home_xy_yaw": [
+    0.0,
+    3.6,
+    -1.5707963267948966
+  ],
+  "pickup_viewpoint_xy_yaw": [
+    0.25,
+    0.6,
+    0.0
+  ],
+  "delivery_xy_yaw": [
+    -1.3,
+    3.6,
+    3.141592653589793
+  ],
+  "approach": {
+    "viewpoint_map": [
+      0.25,
+      0.6,
+      0.0
+    ],
+    "nav2_mode_request": {
+      "accepted": true,
+      "current_mode": 1,
+      "epoch": 1,
+      "message": "accepted"
+    },
+    "waypoints": [
+      [
+        0.25,
+        2.7,
+        0.0
+      ],
+      [
+        0.25,
+        0.6,
+        0.0
+      ]
+    ],
+    "waypoint_results": [
+      {
+        "index": 0,
+        "waypoint": [
+          0.25,
+          2.7,
+          0.0
+        ],
+        "status": 4,
+        "ok": true,
+        "arrived_xy_yaw": [
+          0.24931284860335412,
+          2.7018381339976942,
+          -0.00236216186520739
+        ],
+        "safety_stop": null,
+        "control_mode": {
+          "mode": 1,
+          "epoch": 1,
+          "owner": "nav2",
+          "inputs_healthy": true,
+          "age_sec": 0.012752104899846017
+        }
+      },
+      {
+        "index": 1,
+        "waypoint": [
+          0.25,
+          0.6,
+          0.0
+        ],
+        "status": 4,
+        "ok": true,
+        "arrived_xy_yaw": [
+          0.25000465837305375,
+          0.6019735199621377,
+          -0.002362161864042146
+        ],
+        "safety_stop": null,
+        "control_mode": {
+          "mode": 1,
+          "epoch": 1,
+          "owner": "nav2",
+          "inputs_healthy": true,
+          "age_sec": 0.0011954299407079816
+        }
+      }
+    ],
+    "arrival_xy_yaw": [
+      0.25000465837305375,
+      0.6019735199621377,
+      -0.002362161864042146
+    ],
+    "arrival_error_xy_m": 0.00197352546003223,
+    "arrival_error_yaw_rad": 0.002362161864042146,
+    "safety_stop": null,
+    "control_mode_after_approach": {
+      "mode": 1,
+      "epoch": 1,
+      "owner": "nav2",
+      "inputs_healthy": true,
+      "age_sec": 0.001210175920277834
+    },
+    "approach_ok": true,
+    "start_xy_yaw": null
+  },
+  "search_leg": {
+    "viewpoints_visited": [
+      [
+        0.25,
+        0.6,
+        0.0
+      ]
+    ],
+    "detection": {
+      "query": "红色的快递盒",
+      "requested_color": "red",
+      "outcome": "failed",
+      "reason": "wrong_class",
+      "selection_reason": "visible object(s) of colour ['blue'] but requested red",
+      "selected_object_id": null,
+      "selected_candidate_id": null,
+      "selected_perception_track_id": null,
+      "candidates": [
+        {
+          "candidate_id": "color[blue]#0",
+          "color": "blue",
+          "confidence": 0.99,
+          "depth_m": 0.446,
+          "pose_xyzyaw": [
+            0.9490892216020475,
+            0.5313878254031991,
+            1.0352108721761026,
+            0.0
+          ],
+          "visible": true,
+          "pixel_count": 884,
+          "bbox_px": [
+            170,
+            214,
+            203,
+            239
+          ]
+        }
+      ],
+      "region": {
+        "expected_px": null,
+        "expected_depth_m": null,
+        "observed_depth_m": null,
+        "state": "unknown",
+        "detail": "no registered slot supplied"
+      },
+      "frame_sha256": "2e288791e5f2660a17add46ed95bb8841e1bc769782dd36e633bf673265b196b",
+      "model_output": {
+        "extractor": "saturated_hue_blob_segmenter_v1",
+        "frame_sha256": "2e288791e5f2660a17add46ed95bb8841e1bc769782dd36e633bf673265b196b",
+        "color_masks": {
+          "red": 3963,
+          "blue": 884,
+          "green": 0,
+          "yellow": 0,
+          "magenta": 0
+        },
+        "candidate_count": 1,
+        "max_aspect_ratio": 4.0,
+        "slot_verdict": "unknown",
+        "depth_valid_fraction": 0.837552,
+        "pose_source": "image_depth_backprojection_map_frame",
+        "yaw_source": "unobserved_default_zero_not_object_orientation"
+      },
+      "selection_basis": "image_derived_candidates_not_oracle_object_id",
+      "physical_verification": false
+    },
+    "unique_candidate_authorized": false,
+    "independent_grasp_verified": false
+  },
+  "closed_loop": {
+    "scope": "stage7_carry_deliver",
+    "phase": "deliver",
+    "mode": "execute",
+    "physical_verification": false,
+    "object_memory_used": false,
+    "carry": {
+      "scope": "stage7_carry_deliver",
+      "phase": "deliver",
+      "mode": "execute",
+      "physical_verification": false,
+      "object_memory_used": false,
+      "carry_waypoints": null,
+      "waypoint_results": [],
+      "arrival_error_xy_m": null,
+      "arrival_error_yaw_rad": null,
+      "attachment_retained": false,
+      "control_authority_ok": false,
+      "safety_stop": null,
+      "carry_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "upstream_grasp_not_independently_verified"
+      ],
+      "grasp": {
+        "scope": "stage6_visual_grasp_execution_and_independent_attachment",
+        "mode": "execute",
+        "trajectory_execution": false,
+        "robot_motion_executed": false,
+        "grasp_execution_authorized": false,
+        "object_memory_used": false,
+        "physical_verification": false,
+        "color": "red",
+        "obstacle_margin_m": 0.006,
+        "phases": [],
+        "fail_closed": true,
+        "failure_reasons": [
+          "detection:wrong_class"
+        ],
+        "detection": {
+          "query": "红色的快递盒",
+          "requested_color": "red",
+          "outcome": "failed",
+          "reason": "wrong_class",
+          "selection_reason": "visible object(s) of colour ['blue'] but requested red",
+          "selected_object_id": null,
+          "selected_candidate_id": null,
+          "selected_perception_track_id": null,
+          "candidates": [
+            {
+              "candidate_id": "color[blue]#0",
+              "color": "blue",
+              "confidence": 0.99,
+              "depth_m": 0.446,
+              "pose_xyzyaw": [
+                0.9490892216020475,
+                0.5313878254031991,
+                1.0352108721761026,
+                0.0
+              ],
+              "visible": true,
+              "pixel_count": 884,
+              "bbox_px": [
+                170,
+                214,
+                203,
+                239
+              ]
+            }
+          ],
+          "region": {
+            "expected_px": null,
+            "expected_depth_m": null,
+            "observed_depth_m": null,
+            "state": "unknown",
+            "detail": "no registered slot supplied"
+          },
+          "frame_sha256": "2e288791e5f2660a17add46ed95bb8841e1bc769782dd36e633bf673265b196b",
+          "model_output": {
+            "extractor": "saturated_hue_blob_segmenter_v1",
+            "frame_sha256": "2e288791e5f2660a17add46ed95bb8841e1bc769782dd36e633bf673265b196b",
+            "color_masks": {
+              "red": 3963,
+              "blue": 884,
+              "green": 0,
+              "yellow": 0,
+              "magenta": 0
+            },
+            "candidate_count": 1,
+            "max_aspect_ratio": 4.0,
+            "slot_verdict": "unknown",
+            "depth_valid_fraction": 0.837552,
+            "pose_source": "image_depth_backprojection_map_frame",
+            "yaw_source": "unobserved_default_zero_not_object_orientation"
+          },
+          "selection_basis": "image_derived_candidates_not_oracle_object_id",
+          "physical_verification": false
+        },
+        "map_to_odom": {
+          "parent": "map",
+          "child": "odom",
+          "translation_xyz": [
+            0.0,
+            0.0,
+            0.17
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "map_to_base_link": {
+          "parent": "map",
+          "child": "base_link",
+          "translation_xyz": [
+            0.25000465837305375,
+            0.6019735199621377,
+            0.17
+          ],
+          "quaternion_xyzw": [
+            0.0,
+            0.0,
+            -0.0011810806574291913,
+            0.999999302523997
+          ]
+        }
+      }
+    },
+    "moveit_mode_request": null,
+    "preplace_executed": false,
+    "place_executed": false,
+    "place_path_phases": [],
+    "place_mode_request": null,
+    "release_requested": false,
+    "delivery_target_map": null,
+    "place_status": null,
+    "release_status": null,
+    "retreat_mode_request": null,
+    "retreat_strategy": null,
+    "retreat_executed": false,
+    "retreat_phases": [],
+    "independent_release_verified": false,
+    "deliver_success": false,
+    "fail_closed": true,
+    "failure_reasons": [
+      "upstream_carry_not_successful"
+    ],
+    "evaluation": {
+      "physical_verification": false,
+      "backend": "MuJoCo_actual_pose_release_with_contact_settling_NOT_PHYSICAL"
+    }
+  },
+  "place_planning_attempts": [],
+  "grasp_attempts": [
+    {
+      "attempt": 0,
+      "nudge_xy": [
+        0.0,
+        0.0
+      ],
+      "selected_candidate": null,
+      "selected_orientation": null,
+      "failure_reasons": [
+        "detection:wrong_class"
+      ],
+      "independent_grasp_verified": false,
+      "attached_arm": null
+    }
+  ],
+  "end_to_end_success": false,
+  "fail_closed": true,
+  "failure_reasons": [
+    "closed_loop:upstream_carry_not_successful"
+  ],
+  "evaluation": {
+    "physical_verification": false,
+    "backend": "MuJoCo_integration_of_stages_6_and_7_NOT_PHYSICAL",
+    "object_id": null
+  },
+  "matrix": {
+    "scope": "stage8_failure_injection_matrix",
+    "category": "wrong_class",
+    "cell_id": "wrong_class#3",
+    "repeat": 3,
+    "mechanism": "perception_edit",
+    "expected_reasons": [
+      "wrong_class"
+    ],
+    "observed_reason": "wrong_class",
+    "failure_reasons": [
+      "closed_loop:upstream_carry_not_successful"
+    ],
+    "end_to_end_success": false,
+    "fail_closed": true,
+    "outcome": "fail_closed",
+    "physical_verification": false,
+    "perception_injection": {
+      "category": "wrong_class",
+      "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+      "source": "image_derived_candidate_not_registered_slot",
+      "edit": "blue patch painted over the image-derived target (wrong colour class)",
+      "base_outcome": "authorized",
+      "base_reason": "target_visible",
+      "expected_reasons": [
+        "wrong_class"
+      ],
+      "expected_point_map": null,
+      "observed_reason": "wrong_class",
+      "observed_outcome": "failed",
+      "passed": true
+    },
+    "attribution_ok": true
+  },
+  "shelf_scene_sha256": "9c6083e952e5f040a637572fc34f353f0fe88f35af56c9590a34e74bb85f495c",
+  "probe_source_sha256": "693ea8b988ddc9e92a3f9d1a272e74f41261aa8df6e8200cd237467f6f90bccc",
+  "injection": {
+    "category": "wrong_class",
+    "cell_id": "wrong_class#3",
+    "repeat": 3,
+    "kind": "perception_edit",
+    "mechanism": "perception_edit",
+    "color": "red",
+    "expected_reasons": [
+      "wrong_class"
+    ],
+    "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+    "edit": "wrong_class"
+  },
+  "scene_model_sha256": "6db3a9bfad3fa6f937856521ece259e06fe1efc578db858251cb630a82257995"
+}

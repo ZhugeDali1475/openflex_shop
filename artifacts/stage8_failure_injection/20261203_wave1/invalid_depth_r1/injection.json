@@ -1,0 +1,16 @@
+{
+  "category": "invalid_depth",
+  "cell_id": "invalid_depth#1",
+  "repeat": 1,
+  "kind": "perception_edit",
+  "mechanism": "perception_edit",
+  "color": "red",
+  "expected_reasons": [
+    "below_confidence",
+    "not_authorizable",
+    "target_absent",
+    "invalid_depth"
+  ],
+  "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+  "edit": "invalid_depth"
+}

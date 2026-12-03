@@ -1,0 +1,318 @@
+calibrated: false
+frame_id: map
+collision_objects:
+- id: shelf_group_2_back_geom
+  shape: box
+  dimensions:
+  - 0.005
+  - 1.86
+  - 1.65
+  position:
+  - 1.1
+  - 1.18
+  - 0.825
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L0_neg_body
+  shape: box
+  dimensions:
+  - 0.4
+  - 1.86
+  - 0.02
+  position:
+  - 0.8975000000000001
+  - 1.18
+  - 0.05
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L0_neg_face
+  shape: box
+  dimensions:
+  - 0.004
+  - 1.86
+  - 0.02
+  position:
+  - 0.6985000000000001
+  - 1.18
+  - 0.05
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L0_pos_body
+  shape: box
+  dimensions:
+  - 0.4
+  - 1.86
+  - 0.02
+  position:
+  - 1.3025000000000002
+  - 1.18
+  - 0.05
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L0_pos_face
+  shape: box
+  dimensions:
+  - 0.004
+  - 1.86
+  - 0.02
+  position:
+  - 1.5015
+  - 1.18
+  - 0.05
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L1_neg_body
+  shape: box
+  dimensions:
+  - 0.3
+  - 1.86
+  - 0.02
+  position:
+  - 0.9475000000000001
+  - 1.18
+  - 0.45
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L1_neg_face
+  shape: box
+  dimensions:
+  - 0.004
+  - 1.86
+  - 0.02
+  position:
+  - 0.7985000000000001
+  - 1.18
+  - 0.45
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L1_pos_body
+  shape: box
+  dimensions:
+  - 0.3
+  - 1.86
+  - 0.02
+  position:
+  - 1.2525000000000002
+  - 1.18
+  - 0.45
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L1_pos_face
+  shape: box
+  dimensions:
+  - 0.004
+  - 1.86
+  - 0.02
+  position:
+  - 1.4015
+  - 1.18
+  - 0.45
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L2_neg_body
+  shape: box
+  dimensions:
+  - 0.3
+  - 1.86
+  - 0.02
+  position:
+  - 0.9475000000000001
+  - 1.18
+  - 0.85
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L2_neg_face
+  shape: box
+  dimensions:
+  - 0.004
+  - 1.86
+  - 0.02
+  position:
+  - 0.7985000000000001
+  - 1.18
+  - 0.85
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L2_pos_body
+  shape: box
+  dimensions:
+  - 0.3
+  - 1.86
+  - 0.02
+  position:
+  - 1.2525000000000002
+  - 1.18
+  - 0.85
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L2_pos_face
+  shape: box
+  dimensions:
+  - 0.004
+  - 1.86
+  - 0.02
+  position:
+  - 1.4015
+  - 1.18
+  - 0.85
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L3_neg_body
+  shape: box
+  dimensions:
+  - 0.3
+  - 1.86
+  - 0.02
+  position:
+  - 0.9475000000000001
+  - 1.18
+  - 1.25
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L3_neg_face
+  shape: box
+  dimensions:
+  - 0.004
+  - 1.86
+  - 0.02
+  position:
+  - 0.7985000000000001
+  - 1.18
+  - 1.25
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L3_pos_body
+  shape: box
+  dimensions:
+  - 0.3
+  - 1.86
+  - 0.02
+  position:
+  - 1.2525000000000002
+  - 1.18
+  - 1.25
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L3_pos_face
+  shape: box
+  dimensions:
+  - 0.004
+  - 1.86
+  - 0.02
+  position:
+  - 1.4015
+  - 1.18
+  - 1.25
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L4_neg_body
+  shape: box
+  dimensions:
+  - 0.3
+  - 1.86
+  - 0.02
+  position:
+  - 0.9475000000000001
+  - 1.18
+  - 1.65
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L4_neg_face
+  shape: box
+  dimensions:
+  - 0.004
+  - 1.86
+  - 0.02
+  position:
+  - 0.7985000000000001
+  - 1.18
+  - 1.65
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L4_pos_body
+  shape: box
+  dimensions:
+  - 0.3
+  - 1.86
+  - 0.02
+  position:
+  - 1.2525000000000002
+  - 1.18
+  - 1.65
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+- id: shelf_group_2_shelf_L4_pos_face
+  shape: box
+  dimensions:
+  - 0.004
+  - 1.86
+  - 0.02
+  position:
+  - 1.4015
+  - 1.18
+  - 1.65
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0

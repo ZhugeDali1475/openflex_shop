@@ -1,0 +1,13 @@
+{
+  "category": "occluded",
+  "cell_id": "occluded#3",
+  "repeat": 3,
+  "kind": "perception_edit",
+  "mechanism": "perception_edit",
+  "color": "red",
+  "expected_reasons": [
+    "target_occluded"
+  ],
+  "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+  "edit": "occluded"
+}

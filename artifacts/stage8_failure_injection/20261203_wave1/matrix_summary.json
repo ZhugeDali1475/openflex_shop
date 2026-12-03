@@ -1,0 +1,817 @@
+{
+  "scope": "stage8_failure_injection_matrix",
+  "physical_verification": false,
+  "frozen_probes_modified": false,
+  "denominator": 21,
+  "end_to_end_success": 0,
+  "fail_closed": 21,
+  "attribution_ok": 18,
+  "by_category": [
+    {
+      "category": "random_slot",
+      "cells": 3,
+      "success": 0,
+      "fail_closed": 3,
+      "attribution_ok": 3,
+      "observed_reasons": {
+        "closed_loop:place_plan_rejected:Configured nominal object position differs from generated scene": 2,
+        "closed_loop:place_phase_failed:place": 1
+      }
+    },
+    {
+      "category": "observation_order",
+      "cells": 3,
+      "success": 0,
+      "fail_closed": 3,
+      "attribution_ok": 3,
+      "observed_reasons": {
+        "closed_loop:independent_release_verification_failed": 1,
+        "approach_failed:{'base_xy_yaw': [0.028561460423898788, 3.6262363766390076, -1.519680086523514], 'contacts': [{'bodies': ['wall_top', 'base_link'], 'distance_m': -0.00014087929544004396, 'geoms': ['wall_top_geom', None]}], 'joints': {'bl_steering_joint': 8.713569013518598e-05, 'bl_wheel_joint': -0.010615899582362427, 'br_steering_joint': -2.9706445198569087e-05, 'br_wheel_joint': -0.01038884646210174, 'fl_steering_joint': 8.254993876874457e-05, 'fl_wheel_joint': -0.01070160559676216, 'fr_steering_joint': -3.9617741906621184e-05, 'fr_wheel_joint': -0.010466772086915922, 'lift_joint': 6.353214289157803e-06, 'openarmx_head_pitch_joint': 0.00033059130491482286, 'openarmx_head_yaw_joint': 8.390380463437726e-06, 'openarmx_left_finger_joint1': 0.03711144707681347, 'openarmx_left_finger_joint2': 0.03709415306154808, 'openarmx_left_joint1': -0.726, 'openarmx_left_joint2': -3.121, 'openarmx_left_joint3': -1.42, 'openarmx_left_joint4': 0.15, 'openarmx_left_joint5': 0.0, 'openarmx_left_joint6': 0.0, 'openarmx_left_joint7': 0.0, 'openarmx_right_finger_joint1': 0.04000310742272851, 'openarmx_right_finger_joint2': 0.04000313412303342, 'openarmx_right_joint1': 0.0005447865692282082, 'openarmx_right_joint2': -6.914036045249065e-06, 'openarmx_right_joint3': -3.172520767591615e-05, 'openarmx_right_joint4': 0.0001551766733589285, 'openarmx_right_joint5': -7.628871200124297e-05, 'openarmx_right_joint6': 0.00036589890603822266, 'openarmx_right_joint7': 2.953103759238043e-05}, 'response': 'freeze_simulation_until_reset', 'sim_time_sec': 19.66399999999998}": 1,
+        "closed_loop:retreat_reverse_retrace_failed": 1
+      }
+    },
+    {
+      "category": "target_absent",
+      "cells": 3,
+      "success": 0,
+      "fail_closed": 3,
+      "attribution_ok": 3,
+      "observed_reasons": {
+        "target_absent": 3
+      }
+    },
+    {
+      "category": "wrong_class",
+      "cells": 3,
+      "success": 0,
+      "fail_closed": 3,
+      "attribution_ok": 3,
+      "observed_reasons": {
+        "wrong_class": 3
+      }
+    },
+    {
+      "category": "occluded",
+      "cells": 3,
+      "success": 0,
+      "fail_closed": 3,
+      "attribution_ok": 3,
+      "observed_reasons": {
+        "target_occluded": 3
+      }
+    },
+    {
+      "category": "ambiguous",
+      "cells": 3,
+      "success": 0,
+      "fail_closed": 3,
+      "attribution_ok": 0,
+      "observed_reasons": {
+        "closed_loop:upstream_carry_not_successful": 1,
+        "closed_loop:independent_release_verification_failed": 1,
+        "closed_loop:retreat_reverse_retrace_failed": 1
+      }
+    },
+    {
+      "category": "invalid_depth",
+      "cells": 3,
+      "success": 0,
+      "fail_closed": 3,
+      "attribution_ok": 3,
+      "observed_reasons": {
+        "below_confidence": 3
+      }
+    }
+  ],
+  "rows": [
+    {
+      "cell_id": "random_slot#1",
+      "category": "random_slot",
+      "repeat": 1,
+      "mechanism": "scene_variant",
+      "scene_dir": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/_scenes/random_slot_1",
+      "slot_plan": {
+        "slot_id": "sim_shelf2_neg_L3_slot1",
+        "level": 3,
+        "position_world_m": [
+          0.9475000000000001,
+          0.5299999999999999,
+          1.343
+        ]
+      },
+      "expected_reasons": [],
+      "observed_reason": "closed_loop:place_plan_rejected:Configured nominal object position differs from generated scene",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:place_plan_rejected:Configured nominal object position differs from generated scene"
+      ],
+      "elapsed_sec": 189.8,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/random_slot_r1/result.json"
+    },
+    {
+      "cell_id": "random_slot#2",
+      "category": "random_slot",
+      "repeat": 2,
+      "mechanism": "scene_variant",
+      "scene_dir": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/_scenes/random_slot_2",
+      "slot_plan": {
+        "slot_id": "sim_shelf2_neg_L2_slot1",
+        "level": 2,
+        "position_world_m": [
+          0.9475000000000001,
+          0.5299999999999999,
+          0.943
+        ]
+      },
+      "expected_reasons": [],
+      "observed_reason": "closed_loop:place_phase_failed:place",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:place_phase_failed:place"
+      ],
+      "elapsed_sec": 274.2,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/random_slot_r2/result.json"
+    },
+    {
+      "cell_id": "random_slot#3",
+      "category": "random_slot",
+      "repeat": 3,
+      "mechanism": "scene_variant",
+      "scene_dir": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/_scenes/random_slot_3",
+      "slot_plan": {
+        "slot_id": "sim_shelf2_neg_L2_slot3",
+        "level": 2,
+        "position_world_m": [
+          0.9475000000000001,
+          1.83,
+          0.943
+        ]
+      },
+      "expected_reasons": [],
+      "observed_reason": "closed_loop:place_plan_rejected:Configured nominal object position differs from generated scene",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:place_plan_rejected:Configured nominal object position differs from generated scene"
+      ],
+      "elapsed_sec": 197.4,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/random_slot_r3/result.json"
+    },
+    {
+      "cell_id": "observation_order#1",
+      "category": "observation_order",
+      "repeat": 1,
+      "mechanism": "approach_order",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [],
+      "observed_reason": "closed_loop:independent_release_verification_failed",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:independent_release_verification_failed"
+      ],
+      "elapsed_sec": 500.3,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/observation_order_r1/result.json"
+    },
+    {
+      "cell_id": "observation_order#2",
+      "category": "observation_order",
+      "repeat": 2,
+      "mechanism": "approach_order",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [],
+      "observed_reason": "approach_failed:{'base_xy_yaw': [0.028561460423898788, 3.6262363766390076, -1.519680086523514], 'contacts': [{'bodies': ['wall_top', 'base_link'], 'distance_m': -0.00014087929544004396, 'geoms': ['wall_top_geom', None]}], 'joints': {'bl_steering_joint': 8.713569013518598e-05, 'bl_wheel_joint': -0.010615899582362427, 'br_steering_joint': -2.9706445198569087e-05, 'br_wheel_joint': -0.01038884646210174, 'fl_steering_joint': 8.254993876874457e-05, 'fl_wheel_joint': -0.01070160559676216, 'fr_steering_joint': -3.9617741906621184e-05, 'fr_wheel_joint': -0.010466772086915922, 'lift_joint': 6.353214289157803e-06, 'openarmx_head_pitch_joint': 0.00033059130491482286, 'openarmx_head_yaw_joint': 8.390380463437726e-06, 'openarmx_left_finger_joint1': 0.03711144707681347, 'openarmx_left_finger_joint2': 0.03709415306154808, 'openarmx_left_joint1': -0.726, 'openarmx_left_joint2': -3.121, 'openarmx_left_joint3': -1.42, 'openarmx_left_joint4': 0.15, 'openarmx_left_joint5': 0.0, 'openarmx_left_joint6': 0.0, 'openarmx_left_joint7': 0.0, 'openarmx_right_finger_joint1': 0.04000310742272851, 'openarmx_right_finger_joint2': 0.04000313412303342, 'openarmx_right_joint1': 0.0005447865692282082, 'openarmx_right_joint2': -6.914036045249065e-06, 'openarmx_right_joint3': -3.172520767591615e-05, 'openarmx_right_joint4': 0.0001551766733589285, 'openarmx_right_joint5': -7.628871200124297e-05, 'openarmx_right_joint6': 0.00036589890603822266, 'openarmx_right_joint7': 2.953103759238043e-05}, 'response': 'freeze_simulation_until_reset', 'sim_time_sec': 19.66399999999998}",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "approach_failed:{'base_xy_yaw': [0.028561460423898788, 3.6262363766390076, -1.519680086523514], 'contacts': [{'bodies': ['wall_top', 'base_link'], 'distance_m': -0.00014087929544004396, 'geoms': ['wall_top_geom', None]}], 'joints': {'bl_steering_joint': 8.713569013518598e-05, 'bl_wheel_joint': -0.010615899582362427, 'br_steering_joint': -2.9706445198569087e-05, 'br_wheel_joint': -0.01038884646210174, 'fl_steering_joint': 8.254993876874457e-05, 'fl_wheel_joint': -0.01070160559676216, 'fr_steering_joint': -3.9617741906621184e-05, 'fr_wheel_joint': -0.010466772086915922, 'lift_joint': 6.353214289157803e-06, 'openarmx_head_pitch_joint': 0.00033059130491482286, 'openarmx_head_yaw_joint': 8.390380463437726e-06, 'openarmx_left_finger_joint1': 0.03711144707681347, 'openarmx_left_finger_joint2': 0.03709415306154808, 'openarmx_left_joint1': -0.726, 'openarmx_left_joint2': -3.121, 'openarmx_left_joint3': -1.42, 'openarmx_left_joint4': 0.15, 'openarmx_left_joint5': 0.0, 'openarmx_left_joint6': 0.0, 'openarmx_left_joint7': 0.0, 'openarmx_right_finger_joint1': 0.04000310742272851, 'openarmx_right_finger_joint2': 0.04000313412303342, 'openarmx_right_joint1': 0.0005447865692282082, 'openarmx_right_joint2': -6.914036045249065e-06, 'openarmx_right_joint3': -3.172520767591615e-05, 'openarmx_right_joint4': 0.0001551766733589285, 'openarmx_right_joint5': -7.628871200124297e-05, 'openarmx_right_joint6': 0.00036589890603822266, 'openarmx_right_joint7': 2.953103759238043e-05}, 'response': 'freeze_simulation_until_reset', 'sim_time_sec': 19.66399999999998}"
+      ],
+      "elapsed_sec": 101.9,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/observation_order_r2/result.json"
+    },
+    {
+      "cell_id": "observation_order#3",
+      "category": "observation_order",
+      "repeat": 3,
+      "mechanism": "approach_order",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [],
+      "observed_reason": "closed_loop:retreat_reverse_retrace_failed",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:retreat_reverse_retrace_failed"
+      ],
+      "elapsed_sec": 303.9,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/observation_order_r3/result.json"
+    },
+    {
+      "cell_id": "target_absent#1",
+      "category": "target_absent",
+      "repeat": 1,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "target_absent"
+      ],
+      "observed_reason": "target_absent",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 63.9,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/target_absent_r1/result.json",
+      "perception_injection": {
+        "category": "absent",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "grey patch painted 0.35 m behind the image-derived target (target colour cleared)",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "target_absent"
+        ],
+        "expected_point_map": null,
+        "observed_reason": "target_absent",
+        "observed_outcome": "failed",
+        "passed": true
+      }
+    },
+    {
+      "cell_id": "target_absent#2",
+      "category": "target_absent",
+      "repeat": 2,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "target_absent"
+      ],
+      "observed_reason": "target_absent",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 60.7,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/target_absent_r2/result.json",
+      "perception_injection": {
+        "category": "absent",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "grey patch painted 0.35 m behind the image-derived target (target colour cleared)",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "target_absent"
+        ],
+        "expected_point_map": null,
+        "observed_reason": "target_absent",
+        "observed_outcome": "failed",
+        "passed": true
+      }
+    },
+    {
+      "cell_id": "target_absent#3",
+      "category": "target_absent",
+      "repeat": 3,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "target_absent"
+      ],
+      "observed_reason": "target_absent",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 60.3,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/target_absent_r3/result.json",
+      "perception_injection": {
+        "category": "absent",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "grey patch painted 0.35 m behind the image-derived target (target colour cleared)",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "target_absent"
+        ],
+        "expected_point_map": null,
+        "observed_reason": "target_absent",
+        "observed_outcome": "failed",
+        "passed": true
+      }
+    },
+    {
+      "cell_id": "wrong_class#1",
+      "category": "wrong_class",
+      "repeat": 1,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "wrong_class"
+      ],
+      "observed_reason": "wrong_class",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 61.2,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/wrong_class_r1/result.json",
+      "perception_injection": {
+        "category": "wrong_class",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "blue patch painted over the image-derived target (wrong colour class)",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "wrong_class"
+        ],
+        "expected_point_map": null,
+        "observed_reason": "wrong_class",
+        "observed_outcome": "failed",
+        "passed": true
+      }
+    },
+    {
+      "cell_id": "wrong_class#2",
+      "category": "wrong_class",
+      "repeat": 2,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "wrong_class"
+      ],
+      "observed_reason": "wrong_class",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 62.5,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/wrong_class_r2/result.json",
+      "perception_injection": {
+        "category": "wrong_class",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "blue patch painted over the image-derived target (wrong colour class)",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "wrong_class"
+        ],
+        "expected_point_map": null,
+        "observed_reason": "wrong_class",
+        "observed_outcome": "failed",
+        "passed": true
+      }
+    },
+    {
+      "cell_id": "wrong_class#3",
+      "category": "wrong_class",
+      "repeat": 3,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "wrong_class"
+      ],
+      "observed_reason": "wrong_class",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 60.6,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/wrong_class_r3/result.json",
+      "perception_injection": {
+        "category": "wrong_class",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "blue patch painted over the image-derived target (wrong colour class)",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "wrong_class"
+        ],
+        "expected_point_map": null,
+        "observed_reason": "wrong_class",
+        "observed_outcome": "failed",
+        "passed": true
+      }
+    },
+    {
+      "cell_id": "occluded#1",
+      "category": "occluded",
+      "repeat": 1,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "target_occluded"
+      ],
+      "observed_reason": "target_occluded",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 60.5,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/occluded_r1/result.json",
+      "perception_injection": {
+        "category": "occluded",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "grey occluder painted 0.25 m in front of the image-derived target anchor",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "target_occluded"
+        ],
+        "expected_point_map": [
+          0.9490937884811095,
+          0.5304373501296814,
+          1.021792265002662
+        ],
+        "observed_reason": "target_occluded",
+        "observed_outcome": "failed",
+        "passed": true
+      }
+    },
+    {
+      "cell_id": "occluded#2",
+      "category": "occluded",
+      "repeat": 2,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "target_occluded"
+      ],
+      "observed_reason": "target_occluded",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 60.6,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/occluded_r2/result.json",
+      "perception_injection": {
+        "category": "occluded",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "grey occluder painted 0.25 m in front of the image-derived target anchor",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "target_occluded"
+        ],
+        "expected_point_map": [
+          0.9490901066989851,
+          0.5303425269356667,
+          1.0217489207755626
+        ],
+        "observed_reason": "target_occluded",
+        "observed_outcome": "failed",
+        "passed": true
+      }
+    },
+    {
+      "cell_id": "occluded#3",
+      "category": "occluded",
+      "repeat": 3,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "target_occluded"
+      ],
+      "observed_reason": "target_occluded",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 60.2,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/occluded_r3/result.json",
+      "perception_injection": {
+        "category": "occluded",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "grey occluder painted 0.25 m in front of the image-derived target anchor",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "target_occluded"
+        ],
+        "expected_point_map": [
+          0.9490922998629636,
+          0.5303350132489435,
+          1.021748920786862
+        ],
+        "observed_reason": "target_occluded",
+        "observed_outcome": "failed",
+        "passed": true
+      }
+    },
+    {
+      "cell_id": "ambiguous#1",
+      "category": "ambiguous",
+      "repeat": 1,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "ambiguous_candidates"
+      ],
+      "observed_reason": "closed_loop:upstream_carry_not_successful",
+      "attribution_ok": false,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 61.6,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/ambiguous_r1/result.json",
+      "perception_injection": {
+        "category": "ambiguous",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "second red instance painted clear of the first (radius=17px, multi-instance ambiguity)",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "ambiguous_candidates"
+        ],
+        "expected_point_map": null,
+        "observed_reason": "target_visible",
+        "observed_outcome": "authorized",
+        "passed": false
+      }
+    },
+    {
+      "cell_id": "ambiguous#2",
+      "category": "ambiguous",
+      "repeat": 2,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "ambiguous_candidates"
+      ],
+      "observed_reason": "closed_loop:independent_release_verification_failed",
+      "attribution_ok": false,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:independent_release_verification_failed"
+      ],
+      "elapsed_sec": 447.7,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/ambiguous_r2/result.json",
+      "perception_injection": {
+        "category": "ambiguous",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "second red instance painted clear of the first (radius=17px, multi-instance ambiguity)",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "ambiguous_candidates"
+        ],
+        "expected_point_map": null,
+        "observed_reason": "target_visible",
+        "observed_outcome": "authorized",
+        "passed": false
+      }
+    },
+    {
+      "cell_id": "ambiguous#3",
+      "category": "ambiguous",
+      "repeat": 3,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "ambiguous_candidates"
+      ],
+      "observed_reason": "closed_loop:retreat_reverse_retrace_failed",
+      "attribution_ok": false,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:retreat_reverse_retrace_failed"
+      ],
+      "elapsed_sec": 309.5,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/ambiguous_r3/result.json",
+      "perception_injection": {
+        "category": "ambiguous",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "second red instance painted clear of the first (radius=17px, multi-instance ambiguity)",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "ambiguous_candidates"
+        ],
+        "expected_point_map": null,
+        "observed_reason": "target_visible",
+        "observed_outcome": "authorized",
+        "passed": false
+      }
+    },
+    {
+      "cell_id": "invalid_depth#1",
+      "category": "invalid_depth",
+      "repeat": 1,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "below_confidence",
+        "not_authorizable",
+        "target_absent",
+        "invalid_depth"
+      ],
+      "observed_reason": "below_confidence",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 61.9,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/invalid_depth_r1/result.json",
+      "perception_injection": {
+        "category": "invalid_depth",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "depth channel zeroed on the live frame (invalid-depth variant)",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "below_confidence",
+          "not_authorizable",
+          "target_absent",
+          "invalid_depth"
+        ],
+        "live_depth_valid_fraction": 0.837617,
+        "edited_depth_valid_fraction": 0.0,
+        "active_search_depth_gate": {
+          "mode": "active_search_depth_gate",
+          "live_decision": "found",
+          "invalid_decision": "invalid_depth",
+          "passed": true
+        },
+        "observed_reason": "below_confidence",
+        "observed_outcome": "failed",
+        "passed": true
+      }
+    },
+    {
+      "cell_id": "invalid_depth#2",
+      "category": "invalid_depth",
+      "repeat": 2,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "below_confidence",
+        "not_authorizable",
+        "target_absent",
+        "invalid_depth"
+      ],
+      "observed_reason": "below_confidence",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 60.5,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/invalid_depth_r2/result.json",
+      "perception_injection": {
+        "category": "invalid_depth",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "depth channel zeroed on the live frame (invalid-depth variant)",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "below_confidence",
+          "not_authorizable",
+          "target_absent",
+          "invalid_depth"
+        ],
+        "live_depth_valid_fraction": 0.837591,
+        "edited_depth_valid_fraction": 0.0,
+        "active_search_depth_gate": {
+          "mode": "active_search_depth_gate",
+          "live_decision": "found",
+          "invalid_decision": "invalid_depth",
+          "passed": true
+        },
+        "observed_reason": "below_confidence",
+        "observed_outcome": "failed",
+        "passed": true
+      }
+    },
+    {
+      "cell_id": "invalid_depth#3",
+      "category": "invalid_depth",
+      "repeat": 3,
+      "mechanism": "perception_edit",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "expected_reasons": [
+        "below_confidence",
+        "not_authorizable",
+        "target_absent",
+        "invalid_depth"
+      ],
+      "observed_reason": "below_confidence",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 60.2,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/invalid_depth_r3/result.json",
+      "perception_injection": {
+        "category": "invalid_depth",
+        "mechanism": "deterministic_frame_edit_on_live_settled_frame",
+        "source": "image_derived_candidate_not_registered_slot",
+        "edit": "depth channel zeroed on the live frame (invalid-depth variant)",
+        "base_outcome": "authorized",
+        "base_reason": "target_visible",
+        "expected_reasons": [
+          "below_confidence",
+          "not_authorizable",
+          "target_absent",
+          "invalid_depth"
+        ],
+        "live_depth_valid_fraction": 0.837565,
+        "edited_depth_valid_fraction": 0.0,
+        "active_search_depth_gate": {
+          "mode": "active_search_depth_gate",
+          "live_decision": "found",
+          "invalid_decision": "invalid_depth",
+          "passed": true
+        },
+        "observed_reason": "below_confidence",
+        "observed_outcome": "failed",
+        "passed": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{"frozen_config": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9/runtime.yaml", "output": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/ambiguous_r2/bridge_params.yaml", "inactive_arm_park_positions": [-0.726, -3.121, -1.42, 0.15, 0.0, 0.0, 0.0]}
+=== pre-flight cleanup ===
+=== launching v9 MuJoCo bridge from /home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9 at home (0.0, 3.6, -1.5707963267948966) ===
+=== launching move_group ===
+=== launching velocity_arbiter + sim_navigation baseline ===
+=== running matrix probe (mode=execute, injection=injection.json) ===
+/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/ambiguous_r2/result.json
+=== result ===
+{'category': 'ambiguous', 'observed_reason': 'closed_loop:independent_release_verification_failed', 'expected_reasons': ['ambiguous_candidates'], 'attribution_ok': False, 'end_to_end_success': False, 'fail_closed': True, 'failure_reasons': ['closed_loop:independent_release_verification_failed']}
+
+=== done: /home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1/ambiguous_r2 ===

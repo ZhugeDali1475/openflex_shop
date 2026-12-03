@@ -1,0 +1,13 @@
+{
+  "category": "wrong_class",
+  "cell_id": "wrong_class#3",
+  "repeat": 3,
+  "kind": "perception_edit",
+  "mechanism": "perception_edit",
+  "color": "red",
+  "expected_reasons": [
+    "wrong_class"
+  ],
+  "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+  "edit": "wrong_class"
+}

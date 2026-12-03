@@ -1,0 +1,21 @@
+{
+  "category": "random_slot",
+  "cell_id": "random_slot#2",
+  "repeat": 2,
+  "kind": "scene_variant",
+  "mechanism": "scene_variant",
+  "color": "red",
+  "expected_reasons": [],
+  "scene_dir": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave1_final/_scenes/random_slot_2",
+  "pickup_y": 1.9,
+  "slot_plan": {
+    "slot_id": "sim_shelf2_neg_L2_slot3",
+    "level": 2,
+    "position_world_m": [
+      0.9475000000000001,
+      1.83,
+      0.943
+    ],
+    "pickup_y": 1.9
+  }
+}
