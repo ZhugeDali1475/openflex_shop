@@ -1,0 +1,3 @@
+# Raw point-cloud dumps are kept in the working tree only; the hashed,
+# human-readable evidence lives in each run's result.json.
+*.npy
