@@ -1,0 +1,2 @@
+phase,base_x,base_y,base_yaw,offset_x,offset_y,offset_yaw,feasible,orientation_total,attempt_total,feasible_attempts,feasible_orientation_count,ik_success_count,state_invalid_count,mujoco_contact_count,base_navigation_contact,best_orientation_label,best_seed_role,best_joint_margin_rad,best_manipulability_min_sv,best_tcp_error_m
+coarse,0.25,0.6,0.0,0.0,0.0,0.0,True,5,10,3,2,10,0,0,False,yaw_-10.0deg,primary,0.04856470368586496,0.17544428280440322,1.5599891554598127e-06

@@ -1,0 +1,2453 @@
+{
+  "coarse": {
+    "exact_recommended": {
+      "attempt_total": 10,
+      "base_navigation_contact": false,
+      "base_xyyaw": [
+        0.15,
+        0.7,
+        -0.087266463
+      ],
+      "best": {
+        "condition_number": 24.632425580617515,
+        "joint_margin_rad": 0.11192553713577508,
+        "lift_seed": -0.4194505438672631,
+        "manipulability_min_sv": 0.07603191162291746,
+        "offset_yaw_deg": -10.0,
+        "orientation_label": "yaw_-10.0deg",
+        "seed_name": "grasp",
+        "seed_role": "alternate",
+        "tcp_angle_error_deg": 9.999962937732157,
+        "tcp_error_m": 7.852755673764474e-07,
+        "translational_min_sv": 0.08025048361062988
+      },
+      "failure_histogram": {
+        "joint_limit_margin": 7
+      },
+      "feasible": true,
+      "feasible_attempts": 3,
+      "feasible_orientation_count": 2,
+      "ik_success_count": 10,
+      "mujoco_contact_count": 0,
+      "offset_from_center": [
+        -0.1,
+        0.1,
+        -0.087266463
+      ],
+      "orientation_total": 5,
+      "scene_audit": {
+        "applied_ids": [
+          "base_pose_shelf_00",
+          "base_pose_shelf_01",
+          "base_pose_shelf_02",
+          "base_pose_shelf_03",
+          "base_pose_shelf_04",
+          "base_pose_shelf_05",
+          "base_pose_shelf_06",
+          "base_pose_shelf_07",
+          "base_pose_shelf_08",
+          "base_pose_shelf_09",
+          "base_pose_shelf_10",
+          "base_pose_shelf_11",
+          "base_pose_shelf_12",
+          "base_pose_shelf_13",
+          "base_pose_shelf_14",
+          "base_pose_shelf_15",
+          "base_pose_shelf_16",
+          "base_pose_shelf_17",
+          "base_pose_shelf_18",
+          "base_pose_shelf_19",
+          "base_pose_shelf_20",
+          "openflex_grasp_safety_floor"
+        ],
+        "applied_obstacles": [
+          {
+            "id": "base_pose_shelf_00",
+            "max_xyz": [
+              1.1085,
+              2.1159999999999997,
+              1.656
+            ],
+            "min_xyz": [
+              1.0915000000000001,
+              0.24399999999999988,
+              -0.006
+            ]
+          },
+          {
+            "id": "base_pose_shelf_01",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              0.6915,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_02",
+            "max_xyz": [
+              0.7065000000000001,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              0.6905000000000001,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_03",
+            "max_xyz": [
+              1.5085000000000002,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_04",
+            "max_xyz": [
+              1.5095,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              1.4935,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_05",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_06",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_07",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_08",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_09",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_10",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_11",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_12",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_13",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_14",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_15",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_16",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_17",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_18",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_19",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_20",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              1.634
+            ]
+          }
+        ],
+        "readback_ids": [
+          "base_pose_shelf_00",
+          "base_pose_shelf_01",
+          "base_pose_shelf_02",
+          "base_pose_shelf_03",
+          "base_pose_shelf_04",
+          "base_pose_shelf_05",
+          "base_pose_shelf_06",
+          "base_pose_shelf_07",
+          "base_pose_shelf_08",
+          "base_pose_shelf_09",
+          "base_pose_shelf_10",
+          "base_pose_shelf_11",
+          "base_pose_shelf_12",
+          "base_pose_shelf_13",
+          "base_pose_shelf_14",
+          "base_pose_shelf_15",
+          "base_pose_shelf_16",
+          "base_pose_shelf_17",
+          "base_pose_shelf_18",
+          "base_pose_shelf_19",
+          "base_pose_shelf_20",
+          "openflex_grasp_safety_floor"
+        ]
+      },
+      "state_invalid_count": 0,
+      "task": "pickup",
+      "task_orientation_feasible": true
+    },
+    "exact_recommended_base_xyyaw": [
+      0.15,
+      0.7,
+      -0.087266463
+    ],
+    "exact_recommended_pocket": {
+      "center_feasible": true,
+      "feasible_fraction": 0.7142857142857143,
+      "feasible_neighbours": 5,
+      "isolated": false,
+      "neighbours": 7
+    },
+    "exact_recommended_tolerance": {
+      "all_feasible": true,
+      "axis": {
+        "x_minus": 0.0,
+        "x_plus": 0.15,
+        "y_minus": 0.0,
+        "y_plus": 0.0,
+        "yaw_minus": 0.0,
+        "yaw_plus": 0.043633232
+      },
+      "center_feasible": true,
+      "center_xyyaw": [
+        0.15,
+        0.7,
+        -0.087266463
+      ],
+      "dx_m": 0.1,
+      "dy_m": 0.0,
+      "dyaw_deg": 0.0,
+      "dyaw_rad": 0.0,
+      "sampled_poses_in_box": 3
+    },
+    "failure_histogram": {
+      "ik_no_solution_code_-31": 572,
+      "joint_limit_margin": 410,
+      "mujoco_environment_contact": 150
+    },
+    "feasible_base_fraction": 0.376,
+    "feasible_bases": 47,
+    "grid": {
+      "center_xyyaw": [
+        0.25,
+        0.6,
+        0.0
+      ],
+      "pose_count": 125,
+      "span_x_m": 0.1,
+      "span_y_m": 0.1,
+      "span_yaw_deg": 5.0,
+      "span_yaw_rad": 0.08726646259971647,
+      "step_x_m": 0.05,
+      "step_y_m": 0.05,
+      "step_yaw_deg": 2.5,
+      "step_yaw_rad": 0.04363323129985824
+    },
+    "nominal": {
+      "attempt_total": 10,
+      "base_navigation_contact": false,
+      "base_xyyaw": [
+        0.25,
+        0.6,
+        0.0
+      ],
+      "best": {
+        "condition_number": 10.50448150186958,
+        "joint_margin_rad": 0.04856470368586496,
+        "lift_seed": -0.5143013807547338,
+        "manipulability_min_sv": 0.17544428280440338,
+        "offset_yaw_deg": -10.0,
+        "orientation_label": "yaw_-10.0deg",
+        "seed_name": "pregrasp",
+        "seed_role": "primary",
+        "tcp_angle_error_deg": 10.00000659136528,
+        "tcp_error_m": 1.5599891554598127e-06,
+        "translational_min_sv": 0.2325476096016035
+      },
+      "failure_histogram": {
+        "joint_limit_margin": 7
+      },
+      "feasible": true,
+      "feasible_attempts": 3,
+      "feasible_orientation_count": 2,
+      "ik_success_count": 10,
+      "mujoco_contact_count": 0,
+      "offset_from_center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "orientation_total": 5,
+      "scene_audit": {
+        "applied_ids": [
+          "base_pose_shelf_00",
+          "base_pose_shelf_01",
+          "base_pose_shelf_02",
+          "base_pose_shelf_03",
+          "base_pose_shelf_04",
+          "base_pose_shelf_05",
+          "base_pose_shelf_06",
+          "base_pose_shelf_07",
+          "base_pose_shelf_08",
+          "base_pose_shelf_09",
+          "base_pose_shelf_10",
+          "base_pose_shelf_11",
+          "base_pose_shelf_12",
+          "base_pose_shelf_13",
+          "base_pose_shelf_14",
+          "base_pose_shelf_15",
+          "base_pose_shelf_16",
+          "base_pose_shelf_17",
+          "base_pose_shelf_18",
+          "base_pose_shelf_19",
+          "base_pose_shelf_20",
+          "openflex_grasp_safety_floor"
+        ],
+        "applied_obstacles": [
+          {
+            "id": "base_pose_shelf_00",
+            "max_xyz": [
+              1.1085,
+              2.1159999999999997,
+              1.656
+            ],
+            "min_xyz": [
+              1.0915000000000001,
+              0.24399999999999988,
+              -0.006
+            ]
+          },
+          {
+            "id": "base_pose_shelf_01",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              0.6915,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_02",
+            "max_xyz": [
+              0.7065000000000001,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              0.6905000000000001,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_03",
+            "max_xyz": [
+              1.5085000000000002,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_04",
+            "max_xyz": [
+              1.5095,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              1.4935,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_05",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_06",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_07",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_08",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_09",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_10",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_11",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_12",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_13",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_14",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_15",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_16",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_17",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_18",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_19",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_20",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              1.634
+            ]
+          }
+        ],
+        "readback_ids": [
+          "base_pose_shelf_00",
+          "base_pose_shelf_01",
+          "base_pose_shelf_02",
+          "base_pose_shelf_03",
+          "base_pose_shelf_04",
+          "base_pose_shelf_05",
+          "base_pose_shelf_06",
+          "base_pose_shelf_07",
+          "base_pose_shelf_08",
+          "base_pose_shelf_09",
+          "base_pose_shelf_10",
+          "base_pose_shelf_11",
+          "base_pose_shelf_12",
+          "base_pose_shelf_13",
+          "base_pose_shelf_14",
+          "base_pose_shelf_15",
+          "base_pose_shelf_16",
+          "base_pose_shelf_17",
+          "base_pose_shelf_18",
+          "base_pose_shelf_19",
+          "base_pose_shelf_20",
+          "openflex_grasp_safety_floor"
+        ]
+      },
+      "state_invalid_count": 0,
+      "task": "pickup",
+      "task_orientation_feasible": false
+    },
+    "nominal_feasible": true,
+    "nominal_pocket": {
+      "center_feasible": true,
+      "feasible_fraction": 0.5,
+      "feasible_neighbours": 13,
+      "isolated": false,
+      "neighbours": 26
+    },
+    "nominal_task_orientation_feasible": false,
+    "nominal_tolerance": {
+      "all_feasible": true,
+      "axis": {
+        "x_minus": 0.04999999999999999,
+        "x_plus": 0.04999999999999999,
+        "y_minus": 0.0,
+        "y_plus": 0.09999999999999998,
+        "yaw_minus": 0.0,
+        "yaw_plus": 0.087266463
+      },
+      "center_feasible": true,
+      "center_xyyaw": [
+        0.25,
+        0.6,
+        0.0
+      ],
+      "dx_m": 0.05,
+      "dy_m": 0.0,
+      "dyaw_deg": 0.0,
+      "dyaw_rad": 0.0,
+      "sampled_poses_in_box": 3
+    },
+    "nominal_xyyaw": [
+      0.25,
+      0.6,
+      0.0
+    ],
+    "recommended": {
+      "attempt_total": 10,
+      "base_navigation_contact": false,
+      "base_xyyaw": [
+        0.25,
+        0.7,
+        0.087266463
+      ],
+      "best": {
+        "condition_number": 9.645192999424664,
+        "joint_margin_rad": 0.14971725264327795,
+        "lift_seed": -0.4194505438672631,
+        "manipulability_min_sv": 0.19076675921670427,
+        "offset_yaw_deg": -10.0,
+        "orientation_label": "yaw_-10.0deg",
+        "seed_name": "grasp",
+        "seed_role": "alternate",
+        "tcp_angle_error_deg": 9.999952220984554,
+        "tcp_error_m": 1.3562214986887942e-06,
+        "translational_min_sv": 0.2570065741786612
+      },
+      "failure_histogram": {
+        "joint_limit_margin": 4
+      },
+      "feasible": true,
+      "feasible_attempts": 6,
+      "feasible_orientation_count": 4,
+      "ik_success_count": 10,
+      "mujoco_contact_count": 0,
+      "offset_from_center": [
+        0.0,
+        0.1,
+        0.087266463
+      ],
+      "orientation_total": 5,
+      "scene_audit": {
+        "applied_ids": [
+          "base_pose_shelf_00",
+          "base_pose_shelf_01",
+          "base_pose_shelf_02",
+          "base_pose_shelf_03",
+          "base_pose_shelf_04",
+          "base_pose_shelf_05",
+          "base_pose_shelf_06",
+          "base_pose_shelf_07",
+          "base_pose_shelf_08",
+          "base_pose_shelf_09",
+          "base_pose_shelf_10",
+          "base_pose_shelf_11",
+          "base_pose_shelf_12",
+          "base_pose_shelf_13",
+          "base_pose_shelf_14",
+          "base_pose_shelf_15",
+          "base_pose_shelf_16",
+          "base_pose_shelf_17",
+          "base_pose_shelf_18",
+          "base_pose_shelf_19",
+          "base_pose_shelf_20",
+          "openflex_grasp_safety_floor"
+        ],
+        "applied_obstacles": [
+          {
+            "id": "base_pose_shelf_00",
+            "max_xyz": [
+              1.1085,
+              2.1159999999999997,
+              1.656
+            ],
+            "min_xyz": [
+              1.0915000000000001,
+              0.24399999999999988,
+              -0.006
+            ]
+          },
+          {
+            "id": "base_pose_shelf_01",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              0.6915,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_02",
+            "max_xyz": [
+              0.7065000000000001,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              0.6905000000000001,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_03",
+            "max_xyz": [
+              1.5085000000000002,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_04",
+            "max_xyz": [
+              1.5095,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              1.4935,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_05",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_06",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_07",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_08",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_09",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_10",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_11",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_12",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_13",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_14",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_15",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_16",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_17",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_18",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_19",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_20",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              1.634
+            ]
+          }
+        ],
+        "readback_ids": [
+          "base_pose_shelf_00",
+          "base_pose_shelf_01",
+          "base_pose_shelf_02",
+          "base_pose_shelf_03",
+          "base_pose_shelf_04",
+          "base_pose_shelf_05",
+          "base_pose_shelf_06",
+          "base_pose_shelf_07",
+          "base_pose_shelf_08",
+          "base_pose_shelf_09",
+          "base_pose_shelf_10",
+          "base_pose_shelf_11",
+          "base_pose_shelf_12",
+          "base_pose_shelf_13",
+          "base_pose_shelf_14",
+          "base_pose_shelf_15",
+          "base_pose_shelf_16",
+          "base_pose_shelf_17",
+          "base_pose_shelf_18",
+          "base_pose_shelf_19",
+          "base_pose_shelf_20",
+          "openflex_grasp_safety_floor"
+        ]
+      },
+      "state_invalid_count": 0,
+      "task": "pickup",
+      "task_orientation_feasible": false
+    },
+    "recommended_base_xyyaw": [
+      0.25,
+      0.7,
+      0.087266463
+    ],
+    "recommended_pocket": {
+      "center_feasible": true,
+      "feasible_fraction": 1.0,
+      "feasible_neighbours": 11,
+      "isolated": false,
+      "neighbours": 11
+    },
+    "recommended_task_orientation_feasible": false,
+    "recommended_tolerance": {
+      "all_feasible": true,
+      "axis": {
+        "x_minus": 0.1,
+        "x_plus": 0.04999999999999999,
+        "y_minus": 0.1499999999999999,
+        "y_plus": 0.0,
+        "yaw_minus": 0.174532926,
+        "yaw_plus": 0.0
+      },
+      "center_feasible": true,
+      "center_xyyaw": [
+        0.25,
+        0.7,
+        0.087266463
+      ],
+      "dx_m": 0.05,
+      "dy_m": 0.1,
+      "dyaw_deg": 2.4999999828193884,
+      "dyaw_rad": 0.043633231,
+      "sampled_poses_in_box": 18
+    },
+    "sampled_bases": 125,
+    "task": "pickup",
+    "task_orientation_feasible_bases": 2,
+    "task_orientation_feasible_fraction": 0.016
+  },
+  "fine": {
+    "exact_recommended": {
+      "attempt_total": 10,
+      "base_navigation_contact": false,
+      "base_xyyaw": [
+        0.24,
+        0.7,
+        0.095993109
+      ],
+      "best": {
+        "condition_number": 9.721345215087249,
+        "joint_margin_rad": 0.1782426320811853,
+        "lift_seed": -0.4194505438672631,
+        "manipulability_min_sv": 0.18948512173171692,
+        "offset_yaw_deg": -10.0,
+        "orientation_label": "yaw_-10.0deg",
+        "seed_name": "grasp",
+        "seed_role": "alternate",
+        "tcp_angle_error_deg": 9.999951709691649,
+        "tcp_error_m": 1.3939066649260568e-06,
+        "translational_min_sv": 0.254562771452957
+      },
+      "failure_histogram": {
+        "joint_limit_margin": 3
+      },
+      "feasible": true,
+      "feasible_attempts": 7,
+      "feasible_orientation_count": 4,
+      "ik_success_count": 10,
+      "mujoco_contact_count": 0,
+      "offset_from_center": [
+        -0.01,
+        0.0,
+        0.008726646
+      ],
+      "orientation_total": 5,
+      "scene_audit": {
+        "applied_ids": [
+          "base_pose_shelf_00",
+          "base_pose_shelf_01",
+          "base_pose_shelf_02",
+          "base_pose_shelf_03",
+          "base_pose_shelf_04",
+          "base_pose_shelf_05",
+          "base_pose_shelf_06",
+          "base_pose_shelf_07",
+          "base_pose_shelf_08",
+          "base_pose_shelf_09",
+          "base_pose_shelf_10",
+          "base_pose_shelf_11",
+          "base_pose_shelf_12",
+          "base_pose_shelf_13",
+          "base_pose_shelf_14",
+          "base_pose_shelf_15",
+          "base_pose_shelf_16",
+          "base_pose_shelf_17",
+          "base_pose_shelf_18",
+          "base_pose_shelf_19",
+          "base_pose_shelf_20",
+          "openflex_grasp_safety_floor"
+        ],
+        "applied_obstacles": [
+          {
+            "id": "base_pose_shelf_00",
+            "max_xyz": [
+              1.1085,
+              2.1159999999999997,
+              1.656
+            ],
+            "min_xyz": [
+              1.0915000000000001,
+              0.24399999999999988,
+              -0.006
+            ]
+          },
+          {
+            "id": "base_pose_shelf_01",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              0.6915,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_02",
+            "max_xyz": [
+              0.7065000000000001,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              0.6905000000000001,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_03",
+            "max_xyz": [
+              1.5085000000000002,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_04",
+            "max_xyz": [
+              1.5095,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              1.4935,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_05",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_06",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_07",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_08",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_09",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_10",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_11",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_12",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_13",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_14",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_15",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_16",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_17",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_18",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_19",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_20",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              1.634
+            ]
+          }
+        ],
+        "readback_ids": [
+          "base_pose_shelf_00",
+          "base_pose_shelf_01",
+          "base_pose_shelf_02",
+          "base_pose_shelf_03",
+          "base_pose_shelf_04",
+          "base_pose_shelf_05",
+          "base_pose_shelf_06",
+          "base_pose_shelf_07",
+          "base_pose_shelf_08",
+          "base_pose_shelf_09",
+          "base_pose_shelf_10",
+          "base_pose_shelf_11",
+          "base_pose_shelf_12",
+          "base_pose_shelf_13",
+          "base_pose_shelf_14",
+          "base_pose_shelf_15",
+          "base_pose_shelf_16",
+          "base_pose_shelf_17",
+          "base_pose_shelf_18",
+          "base_pose_shelf_19",
+          "base_pose_shelf_20",
+          "openflex_grasp_safety_floor"
+        ]
+      },
+      "state_invalid_count": 0,
+      "task": "pickup",
+      "task_orientation_feasible": true
+    },
+    "exact_recommended_base_xyyaw": [
+      0.24,
+      0.7,
+      0.095993109
+    ],
+    "exact_recommended_pocket": {
+      "center_feasible": true,
+      "feasible_fraction": 1.0,
+      "feasible_neighbours": 26,
+      "isolated": false,
+      "neighbours": 26
+    },
+    "exact_recommended_tolerance": {
+      "all_feasible": true,
+      "axis": {
+        "x_minus": 0.009999999999999981,
+        "x_plus": 0.030000000000000027,
+        "y_minus": 0.019999999999999907,
+        "y_plus": 0.020000000000000018,
+        "yaw_minus": 0.026179939,
+        "yaw_plus": 0.008726647000000004
+      },
+      "center_feasible": true,
+      "center_xyyaw": [
+        0.24,
+        0.7,
+        0.095993109
+      ],
+      "dx_m": 0.02,
+      "dy_m": 0.02,
+      "dyaw_deg": 1.0000000275052232,
+      "dyaw_rad": 0.017453293,
+      "sampled_poses_in_box": 80
+    },
+    "failure_histogram": {
+      "joint_limit_margin": 595
+    },
+    "feasible_base_fraction": 1.0,
+    "feasible_bases": 125,
+    "grid": {
+      "center_xyyaw": [
+        0.25,
+        0.7,
+        0.087266463
+      ],
+      "pose_count": 125,
+      "span_x_m": 0.02,
+      "span_y_m": 0.02,
+      "span_yaw_deg": 1.0,
+      "span_yaw_rad": 0.017453292519943295,
+      "step_x_m": 0.01,
+      "step_y_m": 0.01,
+      "step_yaw_deg": 0.5,
+      "step_yaw_rad": 0.008726646259971648
+    },
+    "nominal": {
+      "attempt_total": 10,
+      "base_navigation_contact": false,
+      "base_xyyaw": [
+        0.25,
+        0.7,
+        0.087266463
+      ],
+      "best": {
+        "condition_number": 9.645192999424664,
+        "joint_margin_rad": 0.14971725264327795,
+        "lift_seed": -0.4194505438672631,
+        "manipulability_min_sv": 0.19076675921670427,
+        "offset_yaw_deg": -10.0,
+        "orientation_label": "yaw_-10.0deg",
+        "seed_name": "grasp",
+        "seed_role": "alternate",
+        "tcp_angle_error_deg": 9.999952220984554,
+        "tcp_error_m": 1.3562214986887942e-06,
+        "translational_min_sv": 0.2570065741786612
+      },
+      "failure_histogram": {
+        "joint_limit_margin": 4
+      },
+      "feasible": true,
+      "feasible_attempts": 6,
+      "feasible_orientation_count": 4,
+      "ik_success_count": 10,
+      "mujoco_contact_count": 0,
+      "offset_from_center": [
+        0.0,
+        0.1,
+        0.087266463
+      ],
+      "orientation_total": 5,
+      "scene_audit": {
+        "applied_ids": [
+          "base_pose_shelf_00",
+          "base_pose_shelf_01",
+          "base_pose_shelf_02",
+          "base_pose_shelf_03",
+          "base_pose_shelf_04",
+          "base_pose_shelf_05",
+          "base_pose_shelf_06",
+          "base_pose_shelf_07",
+          "base_pose_shelf_08",
+          "base_pose_shelf_09",
+          "base_pose_shelf_10",
+          "base_pose_shelf_11",
+          "base_pose_shelf_12",
+          "base_pose_shelf_13",
+          "base_pose_shelf_14",
+          "base_pose_shelf_15",
+          "base_pose_shelf_16",
+          "base_pose_shelf_17",
+          "base_pose_shelf_18",
+          "base_pose_shelf_19",
+          "base_pose_shelf_20",
+          "openflex_grasp_safety_floor"
+        ],
+        "applied_obstacles": [
+          {
+            "id": "base_pose_shelf_00",
+            "max_xyz": [
+              1.1085,
+              2.1159999999999997,
+              1.656
+            ],
+            "min_xyz": [
+              1.0915000000000001,
+              0.24399999999999988,
+              -0.006
+            ]
+          },
+          {
+            "id": "base_pose_shelf_01",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              0.6915,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_02",
+            "max_xyz": [
+              0.7065000000000001,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              0.6905000000000001,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_03",
+            "max_xyz": [
+              1.5085000000000002,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_04",
+            "max_xyz": [
+              1.5095,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              1.4935,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_05",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_06",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_07",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_08",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_09",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_10",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_11",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_12",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_13",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_14",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_15",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_16",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_17",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_18",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_19",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_20",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              1.634
+            ]
+          }
+        ],
+        "readback_ids": [
+          "base_pose_shelf_00",
+          "base_pose_shelf_01",
+          "base_pose_shelf_02",
+          "base_pose_shelf_03",
+          "base_pose_shelf_04",
+          "base_pose_shelf_05",
+          "base_pose_shelf_06",
+          "base_pose_shelf_07",
+          "base_pose_shelf_08",
+          "base_pose_shelf_09",
+          "base_pose_shelf_10",
+          "base_pose_shelf_11",
+          "base_pose_shelf_12",
+          "base_pose_shelf_13",
+          "base_pose_shelf_14",
+          "base_pose_shelf_15",
+          "base_pose_shelf_16",
+          "base_pose_shelf_17",
+          "base_pose_shelf_18",
+          "base_pose_shelf_19",
+          "base_pose_shelf_20",
+          "openflex_grasp_safety_floor"
+        ]
+      },
+      "state_invalid_count": 0,
+      "task": "pickup",
+      "task_orientation_feasible": false
+    },
+    "nominal_feasible": true,
+    "nominal_pocket": {
+      "center_feasible": true,
+      "feasible_fraction": 1.0,
+      "feasible_neighbours": 26,
+      "isolated": false,
+      "neighbours": 26
+    },
+    "nominal_task_orientation_feasible": false,
+    "nominal_tolerance": {
+      "all_feasible": true,
+      "axis": {
+        "x_minus": 0.01999999999999999,
+        "x_plus": 0.020000000000000018,
+        "y_minus": 0.019999999999999907,
+        "y_plus": 0.020000000000000018,
+        "yaw_minus": 0.01745329300000001,
+        "yaw_plus": 0.017453292999999995
+      },
+      "center_feasible": true,
+      "center_xyyaw": [
+        0.25,
+        0.7,
+        0.087266463
+      ],
+      "dx_m": 0.02,
+      "dy_m": 0.02,
+      "dyaw_deg": 1.0000000275052232,
+      "dyaw_rad": 0.017453293,
+      "sampled_poses_in_box": 125
+    },
+    "nominal_xyyaw": [
+      0.25,
+      0.7,
+      0.087266463
+    ],
+    "recommended": {
+      "attempt_total": 10,
+      "base_navigation_contact": false,
+      "base_xyyaw": [
+        0.23,
+        0.72,
+        0.104719756
+      ],
+      "best": {
+        "condition_number": 9.791768425602209,
+        "joint_margin_rad": 0.17811893158555048,
+        "lift_seed": -0.4194505438672631,
+        "manipulability_min_sv": 0.18844677906725785,
+        "offset_yaw_deg": -10.0,
+        "orientation_label": "yaw_-10.0deg",
+        "seed_name": "grasp",
+        "seed_role": "alternate",
+        "tcp_angle_error_deg": 9.999906582932393,
+        "tcp_error_m": 1.950718638910619e-06,
+        "translational_min_sv": 0.2529123877794014
+      },
+      "failure_histogram": {
+        "joint_limit_margin": 5
+      },
+      "feasible": true,
+      "feasible_attempts": 5,
+      "feasible_orientation_count": 5,
+      "ik_success_count": 10,
+      "mujoco_contact_count": 0,
+      "offset_from_center": [
+        -0.02,
+        0.02,
+        0.017453293
+      ],
+      "orientation_total": 5,
+      "scene_audit": {
+        "applied_ids": [
+          "base_pose_shelf_00",
+          "base_pose_shelf_01",
+          "base_pose_shelf_02",
+          "base_pose_shelf_03",
+          "base_pose_shelf_04",
+          "base_pose_shelf_05",
+          "base_pose_shelf_06",
+          "base_pose_shelf_07",
+          "base_pose_shelf_08",
+          "base_pose_shelf_09",
+          "base_pose_shelf_10",
+          "base_pose_shelf_11",
+          "base_pose_shelf_12",
+          "base_pose_shelf_13",
+          "base_pose_shelf_14",
+          "base_pose_shelf_15",
+          "base_pose_shelf_16",
+          "base_pose_shelf_17",
+          "base_pose_shelf_18",
+          "base_pose_shelf_19",
+          "base_pose_shelf_20",
+          "openflex_grasp_safety_floor"
+        ],
+        "applied_obstacles": [
+          {
+            "id": "base_pose_shelf_00",
+            "max_xyz": [
+              1.1085,
+              2.1159999999999997,
+              1.656
+            ],
+            "min_xyz": [
+              1.0915000000000001,
+              0.24399999999999988,
+              -0.006
+            ]
+          },
+          {
+            "id": "base_pose_shelf_01",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              0.6915,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_02",
+            "max_xyz": [
+              0.7065000000000001,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              0.6905000000000001,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_03",
+            "max_xyz": [
+              1.5085000000000002,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_04",
+            "max_xyz": [
+              1.5095,
+              2.1159999999999997,
+              0.066
+            ],
+            "min_xyz": [
+              1.4935,
+              0.24399999999999988,
+              0.034
+            ]
+          },
+          {
+            "id": "base_pose_shelf_05",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_06",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_07",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_08",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              0.466
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              0.434
+            ]
+          },
+          {
+            "id": "base_pose_shelf_09",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_10",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_11",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_12",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              0.866
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              0.834
+            ]
+          },
+          {
+            "id": "base_pose_shelf_13",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_14",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_15",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_16",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              1.266
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              1.234
+            ]
+          },
+          {
+            "id": "base_pose_shelf_17",
+            "max_xyz": [
+              1.1035000000000001,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              0.7915000000000001,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_18",
+            "max_xyz": [
+              0.8065000000000001,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              0.7905000000000001,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_19",
+            "max_xyz": [
+              1.4085,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              1.0965000000000003,
+              0.24399999999999988,
+              1.634
+            ]
+          },
+          {
+            "id": "base_pose_shelf_20",
+            "max_xyz": [
+              1.4095,
+              2.1159999999999997,
+              1.666
+            ],
+            "min_xyz": [
+              1.3935,
+              0.24399999999999988,
+              1.634
+            ]
+          }
+        ],
+        "readback_ids": [
+          "base_pose_shelf_00",
+          "base_pose_shelf_01",
+          "base_pose_shelf_02",
+          "base_pose_shelf_03",
+          "base_pose_shelf_04",
+          "base_pose_shelf_05",
+          "base_pose_shelf_06",
+          "base_pose_shelf_07",
+          "base_pose_shelf_08",
+          "base_pose_shelf_09",
+          "base_pose_shelf_10",
+          "base_pose_shelf_11",
+          "base_pose_shelf_12",
+          "base_pose_shelf_13",
+          "base_pose_shelf_14",
+          "base_pose_shelf_15",
+          "base_pose_shelf_16",
+          "base_pose_shelf_17",
+          "base_pose_shelf_18",
+          "base_pose_shelf_19",
+          "base_pose_shelf_20",
+          "openflex_grasp_safety_floor"
+        ]
+      },
+      "state_invalid_count": 0,
+      "task": "pickup",
+      "task_orientation_feasible": false
+    },
+    "recommended_base_xyyaw": [
+      0.23,
+      0.72,
+      0.104719756
+    ],
+    "recommended_pocket": {
+      "center_feasible": true,
+      "feasible_fraction": 1.0,
+      "feasible_neighbours": 7,
+      "isolated": false,
+      "neighbours": 7
+    },
+    "recommended_task_orientation_feasible": false,
+    "recommended_tolerance": {
+      "all_feasible": true,
+      "axis": {
+        "x_minus": 0.0,
+        "x_plus": 0.04000000000000001,
+        "y_minus": 0.039999999999999925,
+        "y_plus": 0.0,
+        "yaw_minus": 0.034906586,
+        "yaw_plus": 0.0
+      },
+      "center_feasible": true,
+      "center_xyyaw": [
+        0.23,
+        0.72,
+        0.104719756
+      ],
+      "dx_m": 0.02,
+      "dy_m": 0.02,
+      "dyaw_deg": 1.0000000275052232,
+      "dyaw_rad": 0.017453293,
+      "sampled_poses_in_box": 27
+    },
+    "sampled_bases": 125,
+    "task": "pickup",
+    "task_orientation_feasible_bases": 22,
+    "task_orientation_feasible_fraction": 0.176
+  },
+  "task": "pickup"
+}
