@@ -237,3 +237,70 @@ def test_navigation_tolerance_flags_adjustment_for_fragmented_station():
     tolerance = mc.navigation_tolerance(plan, default_xy=0.025)
     assert tolerance["xy_tolerance_m"] == pytest.approx(0.025)
     assert tolerance["expect_adjustment"] is True
+
+
+def test_bypass_route_counts_the_leg_from_the_measured_start():
+    # The first leg is the one the row-alignment guard is actually judging, so it
+    # must appear in ``segments``; computing geometry from waypoints alone would
+    # hide it and under-report the path length.
+    plan = mc.plan_shelf_bypass_route([0.0, 3.6, -math.pi / 2.0],
+                                      [-1.3, 3.55, 3.2288],
+                                      turn_row_y=2.70)
+    assert plan["ok"] is True
+    assert plan["reason"] is None
+    assert plan["segment_count"] == len(plan["segments"]) == 4
+    first = plan["segments"][0]
+    assert first["kind"] == "translate"
+    assert first["translation_m"] == pytest.approx(0.90)
+    assert first["from_xyyaw"] == pytest.approx([0.0, 3.6, -math.pi / 2.0])
+    assert plan["path_length_m"] == pytest.approx(0.90 + 1.30 + 0.85)
+    assert plan["path_length_m"] == pytest.approx(
+        sum(segment["translation_m"] for segment in plan["segments"]))
+
+
+def test_bypass_route_drops_degenerate_stops():
+    # Already on the corridor row and already facing the goal yaw: the first two
+    # raw points ask the base to do nothing and must not become waypoints.
+    start = [0.0, 2.70, 3.2288]
+    plan = mc.plan_shelf_bypass_route(start, [-1.3, 3.55, 3.2288],
+                                      turn_row_y=2.70)
+    assert plan["ok"] is True
+    assert all(point != list(start) for point in plan["route"])
+    assert plan["segment_count"] == 2
+    assert [segment["kind"] for segment in plan["segments"]] == [
+        "translate", "translate"]
+    assert plan["path_length_m"] == pytest.approx(1.30 + 0.85)
+
+
+def test_bypass_route_refuses_an_unaligned_start_heading():
+    # Facing +x is 90 deg off the row axis: the base would have to rotate next to
+    # the shop wall, which Stage 7a run 2 already showed grazes it.
+    plan = mc.plan_shelf_bypass_route([0.0, 3.6, 0.0], [-1.3, 3.55, 3.2288],
+                                      turn_row_y=2.70)
+    assert plan["ok"] is False
+    assert plan["reason"] == "start_heading_not_row_aligned"
+    assert plan["row_alignment_rad"] > plan["row_alignment_tolerance_rad"]
+
+
+def test_bypass_route_accepts_clearing_the_row_from_below():
+    # The same geometry must work when the base approaches the corridor row from
+    # the other side: leg 1 then points +y instead of -y, and that heading is
+    # just as admissible.
+    plan = mc.plan_shelf_bypass_route([0.0, 1.80, math.pi / 2.0],
+                                      [-1.3, 3.55, 0.0], turn_row_y=2.70)
+    assert plan["ok"] is True
+    assert plan["row_alignment_rad"] == pytest.approx(0.0, abs=1e-12)
+    assert plan["segments"][0]["kind"] == "translate"
+    assert plan["segments"][0]["translation_m"] == pytest.approx(0.90)
+    assert plan["segments"][0]["to_xyyaw"][1] == pytest.approx(2.70)
+
+
+def test_bypass_route_exempts_a_start_already_on_the_row():
+    # No leg 1 exists, so no heading requirement applies; judging the start yaw
+    # here would reject a perfectly drivable sideways shift.
+    plan = mc.plan_shelf_bypass_route([0.0, 2.70, math.pi], [-1.3, 2.70, math.pi],
+                                      turn_row_y=2.70)
+    assert plan["ok"] is True
+    assert plan["segment_count"] == 1
+    assert plan["segments"][0]["translation_m"] == pytest.approx(1.30)
+    assert plan["path_length_m"] == pytest.approx(1.30)

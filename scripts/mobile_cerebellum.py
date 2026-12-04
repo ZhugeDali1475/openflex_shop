@@ -42,6 +42,13 @@ OUTCOME_ADJUST_LIMIT = "adjust_limit_exceeded"
 OUTCOME_ADJUST_REJECTED = "adjust_rejected"
 OUTCOME_STOPPED = "stopped"
 OUTCOME_RETREATED = "retreated"
+OUTCOME_ROUTE_INVALID = "route_invalid"
+
+# Clearing the shelf row is a pure translation *towards the corridor row*, so it
+# is only admissible when the base already faces that way.  A small tolerance
+# absorbs the previous waypoint's residual yaw without hiding a genuinely
+# sideways sweep next to the wall.
+ROW_ALIGNMENT_TOLERANCE_RAD = math.radians(5.0)
 
 NAVIGATION_STATUS_MAP = {
     4: OUTCOME_ARRIVED,          # GoalStatus.STATUS_SUCCEEDED
@@ -402,4 +409,113 @@ def navigation_tolerance(plan: Mapping, default_xy: float = 0.03,
         "yaw_tolerance_rad": float(default_yaw_rad),
         "station_quality": plan.get("station_quality"),
         "expect_adjustment": plan.get("station_quality") in ("fragmented", "isolated"),
+    }
+
+
+# ---------------------------------------------------------------------------
+# P1 route planning: multi-segment navigation around the frozen shelf block
+# ---------------------------------------------------------------------------
+def segment_geometry(start: Sequence[float], end: Sequence[float]) -> dict:
+    """Describe one route leg: pure rotation, pure translation, or both."""
+    sx, sy, syaw = validate_xyyaw(start)
+    ex, ey, eyaw = validate_xyyaw(end)
+    translation = math.hypot(ex - sx, ey - sy)
+    dyaw = normalize_angle(eyaw - syaw)
+    if translation <= 1.0e-9:
+        kind = "rotate"
+    elif abs(dyaw) <= 1.0e-9:
+        kind = "translate"
+    else:
+        kind = "translate+rotate"
+    return {
+        "from_xyyaw": [sx, sy, syaw],
+        "to_xyyaw": [ex, ey, eyaw],
+        "translation_m": translation,
+        "dyaw_rad": dyaw,
+        "dyaw_deg": math.degrees(dyaw),
+        "kind": kind,
+    }
+
+
+def plan_shelf_bypass_route(start_xyyaw: Sequence[float],
+                            goal_xyyaw: Sequence[float],
+                            turn_row_y: float,
+                            row_alignment_tolerance_rad: float =
+                            ROW_ALIGNMENT_TOLERANCE_RAD) -> dict:
+    """Two-row detour: never drive point-to-point through a shelf row.
+
+    The straight line between a pick-up station and a delivery station crosses
+    the frozen shelf block, so the base first clears its own row, turns on a
+    corridor row, translates sideways along it, and only then approaches the
+    goal.  Leg 1 is a *pure translation onto the corridor row*, which is only
+    admissible when the start heading already points along that leg: rotating on
+    the spot next to the shop wall grazes it (Stage 7a run 2), so a heading that
+    does not point at the row is a named refusal rather than a silent in-place
+    turn.  A base already standing on the row has no leg 1 and is exempt.
+
+    Degenerate legs (zero length and zero rotation) are dropped so the returned
+    route only asks the base to do something.
+    """
+    start = validate_xyyaw(start_xyyaw)
+    goal = validate_xyyaw(goal_xyyaw)
+    row = float(turn_row_y)
+    if not math.isfinite(row):
+        raise ValueError("turn_row_y must be finite")
+    if row_alignment_tolerance_rad < 0.0:
+        raise ValueError("row alignment tolerance must be non-negative")
+    # Leg 1 is a pure translation from the measured pose onto the corridor row,
+    # so the start heading has to *point along that leg*.  Comparing against a
+    # bare +-90 deg would accept a heading that points away from the row, and
+    # would also reject a base that already sits on the row (where leg 1 has zero
+    # length and no heading requirement exists at all).
+    row_delta = row - start[1]
+    needs_clearance = abs(row_delta) > 1.0e-9
+    required_yaw = math.pi / 2.0 if row_delta > 0.0 else -math.pi / 2.0
+    alignment = (abs(normalize_angle(start[2] - required_yaw))
+                 if needs_clearance else 0.0)
+    aligned = alignment <= row_alignment_tolerance_rad + 1.0e-12
+    raw = [
+        [start[0], row, start[2]],   # 1. clear the shelf row, keep heading
+        [start[0], row, goal[2]],    # 2. turn on the corridor row
+        [goal[0], row, goal[2]],     # 3. translate sideways on the corridor
+        [goal[0], goal[1], goal[2]],  # 4. approach the station
+    ]
+    # A waypoint identical to the previous *stop* asks the base to do nothing,
+    # so it is dropped.  The comparison starts from the measured pose, not from
+    # the first waypoint: a base that already sits on the corridor row must not
+    # be sent a goal equal to where it already is.
+    route: list[list[float]] = []
+    previous_stop = list(start)
+    for point in raw:
+        if all(abs(value - before) <= 1.0e-9
+               for value, before in zip(point, previous_stop)):
+            previous_stop = point
+            continue
+        route.append(point)
+        previous_stop = point
+    # The start pose is a real stop: leg 1 runs from where the base *is* to the
+    # first corridor waypoint.  Building the geometry from ``route`` alone would
+    # silently drop that leg from ``segments`` and from ``path_length_m`` while
+    # the alignment guard above is checking exactly that leg's heading.
+    stops = [list(start)] + route
+    segments = []
+    for a, b in zip(stops, stops[1:]):
+        leg = segment_geometry(a, b)
+        if leg["translation_m"] <= 1.0e-9 and abs(leg["dyaw_rad"]) <= 1.0e-9:
+            continue
+        segments.append(leg)
+    return {
+        "ok": bool(aligned and segments),
+        "reason": (None if aligned and segments else
+                   "start_heading_not_row_aligned" if not aligned else
+                   "route_has_no_motion"),
+        "row_alignment_rad": alignment,
+        "row_alignment_tolerance_rad": row_alignment_tolerance_rad,
+        "turn_row_y": row,
+        "start_xyyaw": list(start),
+        "goal_xyyaw": list(goal),
+        "route": route,
+        "segment_count": len(segments),
+        "segments": segments,
+        "path_length_m": sum(segment["translation_m"] for segment in segments),
     }

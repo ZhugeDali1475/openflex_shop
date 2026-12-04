@@ -32,9 +32,20 @@ from nav_msgs.msg import Odometry
 import rclpy
 from rclpy.action import ActionClient
 from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from std_msgs.msg import String
 
 import mobile_cerebellum as mc
+
+try:  # resolved in the sourced ROS environment
+    from openflex_thesis_msgs.msg import ControlMode
+    from openflex_thesis_msgs.srv import SetControlMode
+except ImportError:  # pragma: no cover - ROS-free import stays possible
+    ControlMode = None
+    SetControlMode = None
+
+MODE_HOLD = 0
+MODE_NAV2 = 1
 
 
 class MobileCerebellum:
@@ -42,6 +53,8 @@ class MobileCerebellum:
                  odometry_topic: str = "/swerve_drive_controller/odom",
                  command_topic: str = "/thesis/nav_cmd_vel",
                  diagnostic_topic: str = "/thesis_sim/diagnostic_state",
+                 mode_topic: str = "/thesis/control_mode",
+                 mode_service: str = "/thesis/set_control_mode",
                  spin: Callable[[float], None] | None = None) -> None:
         self.node = node
         self.nav = ActionClient(node, NavigateToPose, action_name)
@@ -50,6 +63,16 @@ class MobileCerebellum:
         node.create_subscription(Odometry, odometry_topic, self._on_odometry, 20)
         node.create_subscription(String, diagnostic_topic, self._on_diagnostic, 10)
         self.command = node.create_publisher(Twist, command_topic, 10)
+        self.set_mode_client = None
+        self.mode_topic = mode_topic
+        if ControlMode is not None:
+            mode_qos = QoSProfile(
+                depth=1, reliability=ReliabilityPolicy.RELIABLE,
+                durability=DurabilityPolicy.TRANSIENT_LOCAL)
+            node.create_subscription(ControlMode, mode_topic,
+                                     self._on_control_mode, mode_qos)
+        if SetControlMode is not None:
+            self.set_mode_client = node.create_client(SetControlMode, mode_service)
 
     # -- plumbing -----------------------------------------------------------
     def _default_spin(self, timeout: float) -> None:
@@ -60,6 +83,9 @@ class MobileCerebellum:
 
     def _on_diagnostic(self, message: String) -> None:
         self.samples["diagnostic"] = (message, time.monotonic())
+
+    def _on_control_mode(self, message) -> None:
+        self.samples["control_mode"] = (message, time.monotonic())
 
     def _sample(self, name: str, max_age: float = 1.0):
         entry = self.samples.get(name)
@@ -95,6 +121,65 @@ class MobileCerebellum:
             return json.loads(message.data)
         except (TypeError, ValueError):
             return None
+
+    # -- control ownership --------------------------------------------------
+    def control_mode(self, max_age: float = 1.0) -> dict | None:
+        message = self._sample("control_mode", max_age)
+        if message is None:
+            return None
+        return {"mode": int(message.mode), "epoch": int(message.epoch),
+                "owner": str(message.owner),
+                "inputs_healthy": bool(message.inputs_healthy),
+                "age_sec": round(time.monotonic() - self.samples["control_mode"][1], 3)}
+
+    def set_mode(self, mode: int, reason: str, timeout_sec: float = 8.0) -> dict:
+        """Request a velocity-arbiter mode and wait until it is echoed back.
+
+        The arbiter only forwards ``/thesis/nav_cmd_vel`` while it owns NAV2, so
+        acquiring the mode is part of the mobile skill, not an optional extra.
+        """
+        if self.set_mode_client is None:
+            return {"accepted": False, "outcome": mc.OUTCOME_ADJUST_REJECTED,
+                    "message": "SetControlMode interface unavailable"}
+        if not self.set_mode_client.wait_for_service(timeout_sec=min(5.0, timeout_sec)):
+            return {"accepted": False, "outcome": mc.OUTCOME_NO_SERVER,
+                    "message": "set_control_mode service unavailable"}
+        request = SetControlMode.Request()
+        request.requested_mode = int(mode)
+        request.requester = "mobile_cerebellum"
+        request.reason = str(reason)
+        future = self.set_mode_client.call_async(request)
+        deadline = time.monotonic() + timeout_sec
+        while not future.done() and time.monotonic() < deadline:
+            self.spin(0.02)
+        if not future.done():
+            return {"accepted": False, "outcome": mc.OUTCOME_TIMEOUT,
+                    "message": "set_control_mode timeout"}
+        response = future.result()
+        accepted = bool(response.accepted and int(response.current_mode) == int(mode))
+        epoch = int(response.epoch)
+        if not accepted:
+            return {"accepted": False, "outcome": mc.OUTCOME_REJECTED,
+                    "message": str(response.message), "epoch": epoch}
+        # Echo + diagnostic acknowledgement: do not trust the service reply alone.
+        ack_deadline = time.monotonic() + 3.0
+        while time.monotonic() < ack_deadline:
+            self.spin(0.02)
+            echoed = self._sample("control_mode", 0.5)
+            healthy = True
+            diagnostic = self.diagnostic(0.5)
+            control_ack = (diagnostic or {}).get("control_ack") or {}
+            if control_ack:
+                healthy = bool(control_ack.get("fresh") and control_ack.get("inputs_healthy"))
+            if (echoed is not None and int(echoed.mode) == int(mode)
+                    and int(echoed.epoch) == epoch and healthy):
+                return {"accepted": True, "outcome": None, "mode": int(mode),
+                        "epoch": epoch, "message": str(response.message)}
+        return {"accepted": False, "outcome": mc.OUTCOME_REJECTED,
+                "message": "mode not acknowledged by arbiter echo", "epoch": epoch}
+
+    def hold(self, reason: str = "mobile_cerebellum release", timeout_sec: float = 5.0) -> dict:
+        return self.set_mode(MODE_HOLD, reason, timeout_sec=timeout_sec)
 
     # -- actions ------------------------------------------------------------
     def stop(self, settle_sec: float = 1.5) -> dict:
@@ -171,13 +256,14 @@ class MobileCerebellum:
                     "detail": f"unexpected attached_arm={attached}"}
         return None
 
-    def navigate_to_task_pose(self, target_xyyaw: Sequence[float],
+    def _navigate_impl(self, target_xyyaw: Sequence[float],
                               timeout_sec: float = 60.0,
                               xy_tolerance_m: float = 0.02,
                               yaw_tolerance_rad: float = 0.03,
                               stop_first: bool = True,
                               allow_attached: bool = False,
-                              confirm_window: bool = True) -> dict:
+                              confirm_window: bool = True,
+                              acquire_control: bool = True) -> dict:
         """Navigate, then confirm the *measured* pose is inside the task window."""
         target = mc.validate_xyyaw(target_xyyaw)
         started = time.monotonic()
@@ -188,6 +274,8 @@ class MobileCerebellum:
             "measured_xyyaw": None, "error": None, "action_status": None,
             "stopped_before": None, "detail": None, "attempts": [],
             "elapsed_sec": None, "named_failures": [],
+            "control_mode_before": self.control_mode(1.0),
+            "control_acquired": None, "control_mode_after": None,
         }
         health = self._health(allow_attached)
         if health is not None:
@@ -195,6 +283,15 @@ class MobileCerebellum:
             report["named_failures"].append(health["outcome"])
             report["elapsed_sec"] = round(time.monotonic() - started, 3)
             return report
+        if acquire_control:
+            acquired = self.set_mode(MODE_NAV2, "navigate_to_task_pose")
+            report["control_acquired"] = acquired
+            if not acquired["accepted"]:
+                report.update(ok=False, outcome=acquired.get("outcome") or mc.OUTCOME_REJECTED,
+                              detail=f"control mode not acquired: {acquired.get('message')}")
+                report["named_failures"].append("control_mode_not_acquired")
+                report["elapsed_sec"] = round(time.monotonic() - started, 3)
+                return report
         if stop_first:
             stop = self.stop()
             report["stopped_before"] = stop
@@ -243,6 +340,127 @@ class MobileCerebellum:
         report["ok"] = bool(classification["inside_task_window"] or not confirm_window)
         if not report["ok"]:
             report["named_failures"].append(classification["outcome"])
+        report["elapsed_sec"] = round(time.monotonic() - started, 3)
+        return report
+
+    def navigate_to_task_pose(self, target_xyyaw: Sequence[float],
+                              timeout_sec: float = 60.0,
+                              xy_tolerance_m: float = 0.02,
+                              yaw_tolerance_rad: float = 0.03,
+                              stop_first: bool = True,
+                              allow_attached: bool = False,
+                              confirm_window: bool = True,
+                              acquire_control: bool = True,
+                              release_control: bool = True) -> dict:
+        """Public entry point: navigate, confirm, then hand the base back to HOLD."""
+        report = self._navigate_impl(
+            target_xyyaw, timeout_sec=timeout_sec,
+            xy_tolerance_m=xy_tolerance_m, yaw_tolerance_rad=yaw_tolerance_rad,
+            stop_first=stop_first, allow_attached=allow_attached,
+            confirm_window=confirm_window, acquire_control=acquire_control)
+        if release_control and report.get("control_acquired"):
+            report["control_release"] = self.hold()
+            report["control_mode_after"] = self.control_mode(1.0)
+        return report
+
+    def navigate_route(self, route: Sequence[Sequence[float]],
+                       timeout_sec: float = 60.0,
+                       waypoint_timeout_sec: float = 45.0,
+                       xy_tolerance_m: float = 0.02,
+                       yaw_tolerance_rad: float = 0.03,
+                       allow_attached: bool = False,
+                       release_control: bool = True) -> dict:
+        """Drive a multi-waypoint route, confirming only the final waypoint.
+
+        Intermediate legs are *transit*: the base is not supposed to manipulate
+        there, so a centimetre of slop on a corridor row is harmless and is not
+        judged against the task window.  Only the last leg is relocalised and
+        classified.  Control ownership is acquired once at the start and
+        released once at the end, so the arbiter sees a single NAV2 episode
+        instead of bouncing into HOLD at every waypoint.
+        """
+        points = [mc.validate_xyyaw(point) for point in route]
+        started = time.monotonic()
+        report = {
+            "ok": False, "outcome": None, "detail": None,
+            "route": [list(point) for point in points],
+            "waypoint_count": len(points), "segments": [],
+            "failed_segment": None,
+            "target_xyyaw": list(points[-1]) if points else None,
+            "measured_xyyaw": None, "error": None, "relocalization": None,
+            "tolerance": {"xy_tolerance_m": xy_tolerance_m,
+                          "yaw_tolerance_rad": yaw_tolerance_rad},
+            "control_mode_before": self.control_mode(1.0),
+            "control_acquired": None, "control_release": None,
+            "control_mode_after": None,
+            "named_failures": [], "elapsed_sec": None,
+        }
+        # A single waypoint is legal: when the base already stands on the corridor
+        # row the planned route reduces to one sideways shift, and rejecting it
+        # here would refuse a drivable route.  An empty route is still invalid.
+        if not points:
+            report.update(ok=False, outcome=mc.OUTCOME_ROUTE_INVALID,
+                          detail="route needs at least one waypoint")
+            report["named_failures"].append(mc.OUTCOME_ROUTE_INVALID)
+            report["elapsed_sec"] = round(time.monotonic() - started, 3)
+            return report
+
+        health = self._health(allow_attached)
+        if health is not None:
+            report.update(outcome=health["outcome"], detail=health["detail"])
+            report["named_failures"].append(health["outcome"])
+            report["elapsed_sec"] = round(time.monotonic() - started, 3)
+            return report
+
+        acquired = self.set_mode(MODE_NAV2, "navigate_route")
+        report["control_acquired"] = acquired
+        if not acquired["accepted"]:
+            report.update(
+                outcome=acquired.get("outcome") or mc.OUTCOME_REJECTED,
+                detail=f"control mode not acquired: {acquired.get('message')}")
+            report["named_failures"].append("control_mode_not_acquired")
+            report["elapsed_sec"] = round(time.monotonic() - started, 3)
+            return report
+
+        # ``route`` is the list of waypoints to visit and does *not* repeat the
+        # current pose, so every entry must be driven.  Slicing ``points[1:]``
+        # here silently dropped the first waypoint, which for the shelf bypass is
+        # the pure-translation leg onto the corridor row -- the very leg whose
+        # absence turns a two-step clearance into a turning descent past the wall.
+        succeeded = True
+        for index, point in enumerate(points):
+            final = index == len(points) - 1
+            leg = self._navigate_impl(
+                point,
+                timeout_sec=(timeout_sec if final else waypoint_timeout_sec),
+                xy_tolerance_m=xy_tolerance_m,
+                yaw_tolerance_rad=yaw_tolerance_rad,
+                stop_first=True, allow_attached=allow_attached,
+                confirm_window=final, acquire_control=False)
+            leg["index"] = index
+            leg["phase"] = "final" if final else "transit"
+            report["segments"].append(leg)
+            if not leg.get("ok"):
+                succeeded = False
+                report["failed_segment"] = index
+                report.update(outcome=leg.get("outcome"),
+                              detail=leg.get("detail"))
+                report["named_failures"].append(
+                    leg.get("outcome") or "route_segment_failed")
+                report["measured_xyyaw"] = leg.get("measured_xyyaw")
+                report["error"] = leg.get("error")
+                break
+            if final:
+                report["measured_xyyaw"] = leg.get("measured_xyyaw")
+                report["error"] = leg.get("error")
+                report["relocalization"] = leg.get("relocalization")
+        if succeeded:
+            report["ok"] = True
+            report["outcome"] = mc.OUTCOME_ARRIVED
+
+        if release_control:
+            report["control_release"] = self.hold()
+            report["control_mode_after"] = self.control_mode(1.0)
         report["elapsed_sec"] = round(time.monotonic() - started, 3)
         return report
 
