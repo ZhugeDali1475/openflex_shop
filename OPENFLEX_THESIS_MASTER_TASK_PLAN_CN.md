@@ -601,6 +601,16 @@ common-random-numbers 未实现（重复不共享随机流）。
 - 保持 `/navigate_to_pose` 兼容，baseline 与 Nav2 可互换。
 - **验收**：接口在 baseline 下跑通；失败语义表完整；ROS-free 契约测试通过。
 
+**P1 完成结果（2026-12-04，证据 `artifacts/stage8_5_success_rate/p1_mobile_cerebellum/run_{pickup,delivery}_20261204/`）。**
+
+- `navigate_route` 多段保持 NAV2 控制权、**仅末段释放 HOLD**；delivery 走 stage 7 安全折线
+  （先退 `y=2.70` 转向 → 沿 `y=2.70` 平移 → 上到 `y=3.55`），4 段全部 `arrived`，
+  `waypoint_count=4`、`failed_segment=null`。
+- pickup 残差 `7.2 mm / 0.45°`、delivery 残差 `7.08 mm / 0.457°`，均 `inside_window=true`、
+  `fail_closed=false`；控制权只获取一次并释放回 HOLD（`mode_after.mode=0`）。
+- 契约覆盖折线起点朝向：起点不在走廊行且朝向不对齐时返回 `start_heading_not_row_aligned`，
+  **不原地旋转**（stage 7a run 2 擦墙教训）；退化段剔除、单航点、`route` 不含起点等均有测试。
+
 #### P2：Nav2 approach A/B
 
 - 条件 A：确定性 baseline（现状）；条件 B：Nav2 + 真值 TF（隔离导航模块）；
@@ -610,6 +620,19 @@ common-random-numbers 未实现（重复不共享随机流）。
 - **验收**：A/B 同分母；Nav2 失败也有具名终态（`no_valid_path`/`goal_aborted` 等）；
   若终点误差超出 P0 容忍区间，进入 P3 docking。
 
+**P2 完成结果（2026-12-04，证据 `artifacts/stage8_5_success_rate/p2_nav2_ab/run_20261204_delivery_final/`）。**
+
+- 条件 A（确定性 baseline）：`3/3 arrived`，终点误差 `7.1–7.2 mm`、4 航点、约 `39 s`，全部
+  落在 P0 操作窗内。
+- 条件 C（Nav2 + 完整 v9 定位 FAST-LIO2/ICP）：`0/3`——三次都在**末段贴架站位**（`failed_segment=3`，
+  `y=3.55`）约 `174 s` 后 `navigation_cancelled`；前 3 段走廊与 `y=2.70` 绕架通行成功。
+  日志归因：ICP `Localization LOST (global_grid_candidate_ambiguity)` + 控制器
+  `Failed to make progress`，是定位在货架前退化，非起栈竞态（就绪门已排除）。
+- 结论：**完整 v9 Nav2 不能替代 baseline 完成贴架最终到达**；应按「Nav2 到 standoff + P3 微调」
+  拆分，而不是要求 Nav2 直接顶到 P0 贴架站位。
+- 条件 B（Nav2 + 真值 TF 隔离导航）**未测**：当前 `v9_nav2.launch.py` 把 LIO/ICP 与 Nav2 绑定、
+  真值 TF 开关硬编码为关，记为具名阻塞；若要判断纯导航器能力需新增真值 TF 变体。
+
 #### P3：到达后相对重定位 + 微调 + IK 恢复
 
 - 到达后不直接用导航位姿做 IK：先用头部相机/ICP 估计**相对货架位姿**。
@@ -618,6 +641,16 @@ common-random-numbers 未实现（重复不共享随机流）。
 - **恢复终态**：`recovered` / `recovery_exhausted` / `unsafe`；全部计入分母。
 - **验收**：注入基座扰动（`±2/±5/±10 cm`、`±1/±3/±5°`）测恢复率，给出“容忍曲线”；
   恢复失败必须具名。
+
+**P3 完成结果（2026-12-04，证据 `artifacts/stage8_5_success_rate/p3_adjust_recovery/`）。**
+
+- 343 个扰动 cell（`x,y ∈ ±2/5/10 cm`，`yaw ∈ ±1/3/5°`）全部计入分母，覆盖率 `1.00`。
+- 单步 10 cm 调姿：pickup `79.9%`、delivery `76.4%`；两步：两者均 `100%`（对角 14.1 cm
+  超过单步 10 cm 上限，必须两步）。
+- 残差稳健（P1 实测 `7.1 mm / 0.46°` 执行残差）：pickup 8 方向全可行 `100%`；delivery
+  全可行 `0%`、平均 `39.0%` 方向可行，与 `fragmented` 站位（细扫 51/125）一致。
+- 复算暴露并修复 `plan_recovery` 两处契约缺陷：修正量符号相对 `pose_error` 反向（会推离目标）、
+  目标系修正被按当前体坐标系执行（约 `10 cm×sin 5° ≈ 8.7 mm` 侧向偏差）；均有回归测试。
 
 #### P4：Wave 3 新矩阵
 
@@ -629,6 +662,16 @@ common-random-numbers 未实现（重复不共享随机流）。
   不覆盖旧结论。
 - **验收**：每类至少 3 次；`problems=[]`；6/6 冻结哈希钉通过；成功率相对 Wave 2 有提升，
   失败谱按阶段收窄。
+
+**P4 完成结果（2026-12-04，证据 `artifacts/stage8_5_success_rate/wave3/run_20261204_delivery/`）。**
+
+- 12 个 cell：`nav_backend_ab` 双臂各 3、`docking_error` 3、`base_pose_perturbation` 3；
+  `problems=[]`、6/6 冻结哈希钉、归因 `12/12`、分母 12。
+- `docking_error` `3/3 ik_recovered`；`base_pose_perturbation` `1/3`（对角 10+10 cm 与
+  10 cm+5° 超单步预算 → `docking_residual_exceeded`；单轴 10 cm 仍在预算内 `ik_recovered`）；
+  `nav_backend_ab` baseline `3/3 arrived`、Nav2 `0/3 navigation_cancelled`。
+- 子技能成功率 `7/12`，**不可与 Wave 1/2 端到端成功率合并或直接比较**；Wave 3 的价值是把失败谱
+  收窄到「哪一步、为什么」（末段贴架定位退化、单步 10 cm 预算边界）。
 
 **指标与阶段门槛（不预设虚假数字）。**
 
@@ -650,7 +693,9 @@ common-random-numbers 未实现（重复不共享随机流）。
 移动小脑 skill 与 ROS-free 测试、`scripts/run_nav_backend_ab.sh`，证据统一落在
 `artifacts/stage8_5_success_rate/<run>/`。
 
-**当前状态：P0 完成（证据见上）；P1 进行中；P2–P4 待做。**
+**当前状态：P0–P4 完成（证据见上）。** 下一步进入阶段 9（合并完整分母、统计与论文证据）；
+但在进入前需先决定 Nav2 是否采用——当前完整 v9 Nav2 在贴架末段不可达，建议采用
+「Nav2 到 standoff + P3 有界微调」的拆分，并把条件 B（真值 TF 隔离）作为待测项补齐。
 
 ### 阶段 9：论文统计和证据整理
 
@@ -858,12 +903,12 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 - 在定位门通过后验证冻结地图、PointCloud2 障碍层、速度仲裁和单观察位导航；**已完成**；
 - 通过单观察位后扩展到 12 个观察位；**thesis 六点已在最终配置下在线确认可达（6/6，证据 `artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json` 与 `..._confirm_...json`），group-1 六点经 2026-12-02 隔离探针确认为纯路线几何不可达并记为具名 route-unreachable 失败（证据 `artifacts/v9_group1_reachability_probe_20261202.{json,md}`），启动门已收紧为 route-reachable；阶段 2 十二点验收如实收口为 6/12**；
 - 在正式 Nav2 上完成已知地图红色商品搜索在线证据（**已完成**：在线 `found`（红 vp00）、终态 `not_found`（洋红 6/6）、逐位 `wrong_class`，加停稳真实帧的 `ambiguous`/`invalid_depth`（live 深度门）/定位失败（live TF）探针；证据 `artifacts/v9_stage3_online_search_evidence_20261202.md`）；
-- **阶段 4（C1/E1）、阶段 5（plan-only 抓取规划）、阶段 6（执行抓取与独立附着验证）与阶段 7（携物导航与交付，7a+7b）均已完成；阶段 8 端到端已知地图闭环 happy-path 首个贯通已完成（`2/15`，仅仿真）；阶段 8 Wave-1 失败注入矩阵已完成（21 格：成功 1、`fail_closed` 20、归因 21/21，证据 `artifacts/stage8_failure_injection/20261203_wave1_final/STAGE8_FAILURE_INJECTION_RESULTS_CN.md`）；阶段 8 Wave-2 失败注入矩阵已完成（9 格：成功 0、`fail_closed` 9、归因 9/9，证据 `artifacts/stage8_failure_injection/20261203_wave2_final/STAGE8_FAILURE_INJECTION_RESULTS_CN.md`）。当前第一优先级转为阶段 8.5（P0–P4：基座可行域图 → 移动小脑接口 → Nav2 approach A/B → 到达后微调与 IK 恢复 → Wave 3 新矩阵）；成功率与失败谱达标后再进入阶段 9（合并完整分母、统计与论文证据）**——失败、超时、碰撞或状态过期一律停稳并如实计入分母，不得凭请求返回值宣称抓取/交付成功（阶段 7 证据见 `artifacts/stage7_carry_deliver/STAGE7_CARRY_DELIVER_RESULTS_CN.md`，阶段 8 happy-path 证据见 `artifacts/stage8_end_to_end/STAGE8_END_TO_END_RESULTS_CN.md`，仅仿真）。**
+- **阶段 4（C1/E1）、阶段 5（plan-only 抓取规划）、阶段 6（执行抓取与独立附着验证）与阶段 7（携物导航与交付，7a+7b）均已完成；阶段 8 端到端已知地图闭环 happy-path 首个贯通已完成（`2/15`，仅仿真）；阶段 8 Wave-1 失败注入矩阵已完成（21 格：成功 1、`fail_closed` 20、归因 21/21，证据 `artifacts/stage8_failure_injection/20261203_wave1_final/STAGE8_FAILURE_INJECTION_RESULTS_CN.md`）；阶段 8 Wave-2 失败注入矩阵已完成（9 格：成功 0、`fail_closed` 9、归因 9/9，证据 `artifacts/stage8_failure_injection/20261203_wave2_final/STAGE8_FAILURE_INJECTION_RESULTS_CN.md`）。**阶段 8.5（P0–P4）已完成**：P0 基座可行域图、P1 移动小脑多段导航、P2 Nav2 approach A/B、P3 有界调姿/IK 恢复、P4 Wave 3 新矩阵（12 格：子技能成功 7、`fail_closed` 5、归因 12/12，`problems=[]`、6/6 冻结哈希钉，证据 `artifacts/stage8_5_success_rate/wave3/run_20261204_delivery/STAGE8_5_WAVE3_RESULTS_CN.md`）。P2 的诚实结论是：完整 v9 Nav2（条件 C）在贴架末段不可达（`navigation_cancelled`，ICP 定位退化），baseline 3/3 到达；建议采用「Nav2 到 standoff + P3 有界微调」，条件 B（真值 TF 隔离）待测。下一步进入阶段 9（合并完整分母、统计与论文证据）**——失败、超时、碰撞或状态过期一律停稳并如实计入分母，不得凭请求返回值宣称抓取/交付成功（阶段 7 证据见 `artifacts/stage7_carry_deliver/STAGE7_CARRY_DELIVER_RESULTS_CN.md`，阶段 8 happy-path 证据见 `artifacts/stage8_end_to_end/STAGE8_END_TO_END_RESULTS_CN.md`，仅仿真）。**
 
 ### 后续顺序
 
 1. ~~接通视觉目标到抓取后端的实际链路（阶段 5：由在线 `TargetObservation` 生成 plan-only 请求）~~ **已完成**；
-2. ~~执行抓取与独立附着验证（阶段 6）~~ **已完成**；~~携物导航、放置/释放和端到端闭环（阶段 7–8）~~ **阶段 7（7a+7b）与阶段 8 happy-path 首个贯通均已完成**；阶段 8 Wave-1 与 Wave-2 失败注入矩阵均已完成；**阶段 8.5（P0–P4 成功率提升）已启动**；完成后再进入阶段 9（合并完整分母、统计与论文证据）；
+2. ~~执行抓取与独立附着验证（阶段 6）~~ **已完成**；~~携物导航、放置/释放和端到端闭环（阶段 7–8）~~ **阶段 7（7a+7b）与阶段 8 happy-path 首个贯通均已完成**；阶段 8 Wave-1 与 Wave-2 失败注入矩阵均已完成；**阶段 8.5（P0–P4 成功率提升）已完成**（P0 可行域图、P1 多段导航、P2 Nav2 A/B、P3 调姿恢复、P4 Wave 3 矩阵）；完成后再进入阶段 9（合并完整分母、统计与论文证据）；
 3. 执行 E2 站位选择对照、正式统计和论文证据整理。
 
 ## 17. 历史来源
