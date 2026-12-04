@@ -51,9 +51,14 @@ from probe_openflex_end_to_end import (  # noqa: E402
     APPROACH_SEGMENT_TIMEOUT_SEC,
 )
 from openflex_end_to_end_injection import (  # noqa: E402
+    CATEGORY_EXPECTED_REASONS,
     EXPECTED_REASONS,
     approach_order_waypoints,
     edit_and_resolve,
+    grasp_root_cause,
+    reason_matches,
+    summarize_place_candidates,
+    unreachable_goal_waypoints,
 )
 
 
@@ -67,7 +72,8 @@ class EndToEndMatrixProbe(EndToEndProbe):
         # do not run the Stage-8 millimetre nudge retries (they would only
         # re-navigate and re-hit the same edit).  This patches only the Stage-8
         # module global in this process; the frozen Stage-6/7 probes are untouched.
-        if self.kind == 'perception_edit':
+        category = (self.injection or {}).get('category')
+        if self.kind == 'perception_edit' or category == 'unreachable_grasp':
             stage8_module.GRASP_NUDGES_XY = ((0.0, 0.0),)
 
     # -- perception injection ------------------------------------------------
@@ -88,11 +94,32 @@ class EndToEndMatrixProbe(EndToEndProbe):
 
     # -- approach-order variation -------------------------------------------
     def _approach_waypoints(self, pickup_xy_yaw, turn_row_y):
+        if self.kind == 'unreachable_goal':
+            return unreachable_goal_waypoints(self.injection['unreachable_goal'])
         if self.kind != 'approach_order':
             return super()._approach_waypoints(pickup_xy_yaw, turn_row_y)
         return approach_order_waypoints(
             pickup_xy_yaw, turn_row_y,
             self.injection.get('pre_row_offset_m', 0.8))
+
+    def _approach(self, pickup_xy_yaw, turn_row_y):
+        report = super()._approach(pickup_xy_yaw, turn_row_y)
+        if self.kind == 'unreachable_goal' and not report.get('approach_ok'):
+            # Normalise the injected cell's terminal while keeping the raw
+            # waypoint status/arrival/safety-stop evidence in the report.  A real
+            # MuJoCo safety stop wins over the timeout attribution, and an
+            # infrastructure failure (server unavailable / goal rejected) is
+            # never relabelled as the injected navigation failure.
+            failed = next((entry for entry in (report.get('waypoint_results') or [])
+                           if not entry.get('ok')), None)
+            raw_error = (failed or {}).get('error') or ''
+            if report.get('safety_stop') is not None:
+                report['error'] = 'mujoco_safety_stop'
+            elif 'server unavailable' in raw_error or 'goal rejected' in raw_error:
+                report['error'] = raw_error
+            elif not report.get('error'):
+                report['error'] = 'unreachable_goal'
+        return report
 
     def run(self, shelf_scene_path, color, execute, output,
             obstacle_margin_m=OBSTACLE_CLEARANCE_M, phase='deliver',
@@ -129,6 +156,14 @@ class EndToEndMatrixProbe(EndToEndProbe):
         reasons = list(report.get('failure_reasons') or [])
         if detection.get('outcome') == 'failed' and detection.get('reason'):
             return detection.get('reason'), reasons
+        if self.injection.get('category') == 'unreachable_grasp':
+            # The frozen Stage-6 probe refuses the high-shelf candidate with the
+            # real IK gate; the Stage-8 wrapper only propagates
+            # ``upstream_carry_not_successful``.  Attribute the root cause, not
+            # the propagation, while the full chain stays in ``failure_reasons``.
+            root = grasp_root_cause(report)
+            if root:
+                return root, reasons
         # An authorized detection (``target_visible``) is not a failure terminal;
         # fall through to the first *named* failure reason, keeping its stage
         # prefix (e.g. ``approach_failed:...`` / ``closed_loop:...``) so an
@@ -142,8 +177,10 @@ class EndToEndMatrixProbe(EndToEndProbe):
     def _matrix_block(self, report):
         reason, reasons = self._observed_reason(report)
         category = self.injection.get('category', 'unknown')
-        expected = list(self.injection.get('expected_reasons')
-                        or EXPECTED_REASONS.get(self.injection.get('edit'), []))
+        expected = list(
+            self.injection.get('expected_reasons')
+            or CATEGORY_EXPECTED_REASONS.get(category, [])
+            or EXPECTED_REASONS.get(self.injection.get('edit'), []))
         block = {
             'scope': 'stage8_failure_injection_matrix',
             'category': category,
@@ -162,12 +199,67 @@ class EndToEndMatrixProbe(EndToEndProbe):
         }
         if self.perception_injection is not None:
             block['perception_injection'] = self.perception_injection
-        # Attribution: a perception cell passes when it fail-closed on the
-        # expected named terminal; a condition cell records the observed
-        # terminal without forcing it.
+        closed = report.get('closed_loop') or {}
+        plan = closed.get('place_plan') or {}
+        if plan:
+            place = {
+                'place_paths_valid': plan.get('place_paths_valid'),
+                'blocked_at': plan.get('blocked_at'),
+                'release_rejected': plan.get('release_rejected'),
+                'release_center_map': plan.get('release_center_map'),
+                'destination_surface_geom': plan.get('destination_surface_geom'),
+                'probe_result_path': plan.get('probe_result_path'),
+            }
+            probe_path = plan.get('probe_result_path')
+            if probe_path and Path(probe_path).is_file():
+                place['candidates'] = summarize_place_candidates(
+                    json.loads(Path(probe_path).read_text()))
+            block['place_plan'] = place
+        if category == 'unreachable_grasp':
+            root = grasp_root_cause(report)
+            if root:
+                block['root_cause'] = root
+            block['grasp_attempts'] = [
+                {'attempt': attempt.get('attempt'),
+                 'failure_reasons': attempt.get('failure_reasons')}
+                for attempt in (report.get('grasp_attempts') or [])]
+        if category == 'navigation_failure':
+            approach = report.get('approach') or {}
+            failed = next((entry for entry in (approach.get('waypoint_results') or [])
+                           if not entry.get('ok')), None)
+            block['navigation'] = {
+                'goal_xy_yaw': self.injection.get('unreachable_goal'),
+                'timeout_sec': self.injection.get('nav_timeout_sec'),
+                'raw_waypoint_status': (failed or {}).get('status'),
+                'raw_waypoint_error': (failed or {}).get('error'),
+                'arrived_xy_yaw': (failed or {}).get('arrived_xy_yaw'),
+                'safety_stop': approach.get('safety_stop'),
+            }
+        if self.injection.get('blocker') is not None or self.injection.get('scene_dir'):
+            scene_dir = self.injection.get('scene_dir')
+            derivation_path = (Path(scene_dir) / 'derivation.json'
+                               if scene_dir else None)
+            if derivation_path is not None and derivation_path.is_file():
+                scene_sha = report.get('scene_model_sha256')
+                if scene_sha is None and getattr(self, 'scene_model', None) is not None:
+                    scene_sha = hashlib.sha256(
+                        Path(self.scene_model).read_bytes()).hexdigest()
+                variant = {
+                    'scene_dir': scene_dir,
+                    'derivation_path': str(derivation_path),
+                    'derivation_sha256': hashlib.sha256(
+                        derivation_path.read_bytes()).hexdigest(),
+                    'scene_model_sha256': scene_sha,
+                }
+                if self.injection.get('blocker') is not None:
+                    variant['blocker'] = self.injection.get('blocker')
+                block['scene_variant'] = variant
+        # Attribution: a forced-failure cell passes when it fail-closed on an
+        # expected named terminal (``*`` entries are named prefix families); a
+        # condition cell records the observed terminal without forcing it.
         if expected:
             block['attribution_ok'] = bool(
-                report.get('fail_closed') and reason in expected)
+                report.get('fail_closed') and reason_matches(reason, expected))
         else:
             # Condition cells (random slot / observation order) are allowed to
             # succeed; either a clean success or a named terminal is attributed.

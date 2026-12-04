@@ -1,0 +1,88 @@
+{
+  "status": "prepared_offline_not_execution_authorized",
+  "source_scene": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_20261113_v4/scene.xml",
+  "source_sha256": "0b707ae5c3ca5e510b0d419d04b0a0acbec4ef0e90463cb3eda83e263ad35831",
+  "runtime_scene": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261113_v6/scene.xml",
+  "runtime_scene_sha256": "6db3a9bfad3fa6f937856521ece259e06fe1efc578db858251cb630a82257995",
+  "runtime_config": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261113_v6/runtime.yaml",
+  "runtime_shelf_scene": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261113_v6/shelf_scene.yaml",
+  "runtime_shelf_scene_sha256": "9c6083e952e5f040a637572fc34f353f0fe88f35af56c9590a34e74bb85f495c",
+  "runtime_shelf_boxes": 21,
+  "robot_start_world_xyz_m": [
+    0.0,
+    3.6,
+    0.17
+  ],
+  "robot_start_yaw_rad": 4.71238898038469,
+  "object_world_xyzyaw": [
+    0.9475000000000001,
+    0.5299999999999999,
+    0.943,
+    3.141592653589793
+  ],
+  "pickup_observation_pose_xyyaw": [
+    0.0,
+    3.6,
+    4.71238898038469
+  ],
+  "pickup_navigation_candidate_xyyaw_unvalidated": [
+    0.2,
+    0.5299999999999999,
+    0.0
+  ],
+  "delivery_surface_world_center_xyz_m": [
+    -2.4,
+    3.6,
+    0.765
+  ],
+  "delivery_surface_half_size_m": [
+    0.6,
+    0.4,
+    0.015
+  ],
+  "delivery_navigation_candidate_xyyaw_unvalidated": [
+    -1.2999999999999998,
+    3.6,
+    3.141592653589793
+  ],
+  "release_object_center_z_m": 0.845,
+  "environment_roots": [
+    "divider_line",
+    "divider_black_1",
+    "divider_black_3",
+    "divider_black_5",
+    "divider_black_7",
+    "divider_black_9",
+    "divider_black_11",
+    "divider_black_13",
+    "divider_black_15",
+    "divider_black_17",
+    "divider_black_19",
+    "divider_black_21",
+    "divider_black_23",
+    "divider_black_25",
+    "divider_black_27",
+    "divider_black_29",
+    "boundary_top",
+    "boundary_left",
+    "boundary_right",
+    "wall_top",
+    "wall_left",
+    "wall_right",
+    "shelf_group_1",
+    "thesis_shelf",
+    "thesis_delivery_table",
+    "counter_top_right"
+  ],
+  "mujoco_compile": "passed",
+  "mujoco_forward_only": true,
+  "simulation_steps": 0,
+  "ros_accessed": false,
+  "execution_enabled": false,
+  "limitations": [
+    "Navigation candidates are geometric guesses, not full-robot collision-checked paths",
+    "No MoveIt planning-scene synchronization or grasp reachability was tested",
+    "The object identity is fixture metadata, not live visual recognition",
+    "The S0 UNKNOWN motion request still blocks starting or resetting the live simulator"
+  ]
+}

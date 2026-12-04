@@ -1,0 +1,77 @@
+{
+  "run_root": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2_final",
+  "recomputed": {
+    "denominator": 9,
+    "end_to_end_success": 0,
+    "fail_closed": 9,
+    "attribution_ok": 9,
+    "by_category": {
+      "navigation_failure": {
+        "cells": 3,
+        "success": 0,
+        "fail_closed": 3,
+        "attribution_ok": 3,
+        "observed_reasons": {
+          "approach_failed:mujoco_safety_stop": 3
+        }
+      },
+      "placement_failure": {
+        "cells": 3,
+        "success": 0,
+        "fail_closed": 3,
+        "attribution_ok": 3,
+        "observed_reasons": {
+          "closed_loop:place_plan_rejected:no_valid_base_and_ik_candidate": 3
+        }
+      },
+      "unreachable_grasp": {
+        "cells": 3,
+        "success": 0,
+        "fail_closed": 3,
+        "attribution_ok": 3,
+        "observed_reasons": {
+          "no_candidate_with_reachable_ik": 3
+        }
+      }
+    }
+  },
+  "summary_totals": {
+    "denominator": 9,
+    "end_to_end_success": 0,
+    "fail_closed": 9,
+    "attribution_ok": 9
+  },
+  "frozen_hash_pins": {
+    "scripts/probe_openflex_visual_grasp_execute.py": {
+      "expected": "5c8a506524df53bec93fd61b0480de8888e99df4a6f4ec327e6aadcda7419849",
+      "actual": "5c8a506524df53bec93fd61b0480de8888e99df4a6f4ec327e6aadcda7419849",
+      "ok": true
+    },
+    "scripts/probe_openflex_carry_deliver.py": {
+      "expected": "d46148ec3c0ee8aae352f3c88dd7baacbc1b725c61262d56fd68d6749b6e9d18",
+      "actual": "d46148ec3c0ee8aae352f3c88dd7baacbc1b725c61262d56fd68d6749b6e9d18",
+      "ok": true
+    },
+    "scripts/probe_openflex_place_trajectory.py": {
+      "expected": "f029f8f9a2713916d99ba2b6edb6fccad612e0e3f7e12cf6e1f18d78c166c61b",
+      "actual": "f029f8f9a2713916d99ba2b6edb6fccad612e0e3f7e12cf6e1f18d78c166c61b",
+      "ok": true
+    },
+    "scripts/probe_openflex_end_to_end.py": {
+      "expected": "440ea9422e230efffffe4011b299352d8b729105f5521969d639d132d99e0f9b",
+      "actual": "440ea9422e230efffffe4011b299352d8b729105f5521969d639d132d99e0f9b",
+      "ok": true
+    },
+    "local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9/scene.xml": {
+      "expected": "6db3a9bfad3fa6f937856521ece259e06fe1efc578db858251cb630a82257995",
+      "actual": "6db3a9bfad3fa6f937856521ece259e06fe1efc578db858251cb630a82257995",
+      "ok": true
+    },
+    "local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9/shelf_scene.yaml": {
+      "expected": "9c6083e952e5f040a637572fc34f353f0fe88f35af56c9590a34e74bb85f495c",
+      "actual": "9c6083e952e5f040a637572fc34f353f0fe88f35af56c9590a34e74bb85f495c",
+      "ok": true
+    }
+  },
+  "problems": []
+}

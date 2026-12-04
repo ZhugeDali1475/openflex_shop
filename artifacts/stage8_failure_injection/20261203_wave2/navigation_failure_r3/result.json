@@ -1,0 +1,313 @@
+{
+  "scope": "stage8_end_to_end_known_map_closed_loop",
+  "mode": "execute",
+  "physical_verification": false,
+  "object_memory_used": false,
+  "navigation_regime": "frozen_e1_truth_map_stack_plus_deterministic_baseline_NOT_nav2",
+  "localization_gate": "ground_truth_map_tf_under_e1_stack_no_lio_icp_gate",
+  "home_xy_yaw": [
+    0.0,
+    3.6,
+    -1.5707963267948966
+  ],
+  "pickup_viewpoint_xy_yaw": [
+    0.25,
+    0.6,
+    0.0
+  ],
+  "delivery_xy_yaw": [
+    -1.3,
+    3.6,
+    3.141592653589793
+  ],
+  "approach": {
+    "viewpoint_map": [
+      0.25,
+      0.6,
+      0.0
+    ],
+    "nav2_mode_request": {
+      "accepted": true,
+      "current_mode": 1,
+      "epoch": 1,
+      "message": "accepted"
+    },
+    "waypoints": [
+      [
+        2.9,
+        3.6,
+        0.0
+      ]
+    ],
+    "waypoint_results": [
+      {
+        "index": 0,
+        "waypoint": [
+          2.9,
+          3.6,
+          0.0
+        ],
+        "status": 6,
+        "ok": false,
+        "arrived_xy_yaw": [
+          1.1433575910418712,
+          3.6331114198761663,
+          -0.06851292825219865
+        ],
+        "safety_stop": {
+          "base_xy_yaw": [
+            1.1433575910418712,
+            3.6331114198761663,
+            -0.06851292825219864
+          ],
+          "contacts": [
+            {
+              "bodies": [
+                "wall_top",
+                "base_link"
+              ],
+              "distance_m": -4.147843836044274e-05,
+              "geoms": [
+                "wall_top_geom",
+                null
+              ]
+            }
+          ],
+          "joints": {
+            "bl_steering_joint": 3.887362875579327e-05,
+            "bl_wheel_joint": -0.006139487329474766,
+            "br_steering_joint": 3.894637349643872e-05,
+            "br_wheel_joint": 0.005768942011691508,
+            "fl_steering_joint": 3.865443910427955e-05,
+            "fl_wheel_joint": -0.006204770762545888,
+            "fr_steering_joint": 3.908418316856671e-05,
+            "fr_wheel_joint": 0.0058106796960269574,
+            "lift_joint": 8.555586196916656e-06,
+            "openarmx_head_pitch_joint": 0.0003115306988566098,
+            "openarmx_head_yaw_joint": 5.575369193695668e-06,
+            "openarmx_left_finger_joint1": 0.037107892722818496,
+            "openarmx_left_finger_joint2": 0.03709068929233462,
+            "openarmx_left_joint1": -0.726,
+            "openarmx_left_joint2": -3.121,
+            "openarmx_left_joint3": -1.42,
+            "openarmx_left_joint4": 0.15,
+            "openarmx_left_joint5": 0.0,
+            "openarmx_left_joint6": 0.0,
+            "openarmx_left_joint7": 0.0,
+            "openarmx_right_finger_joint1": 0.0400097665523694,
+            "openarmx_right_finger_joint2": 0.04000975433629366,
+            "openarmx_right_joint1": 0.0007373031850598173,
+            "openarmx_right_joint2": -1.5340046383930035e-06,
+            "openarmx_right_joint3": -1.7078761981644365e-05,
+            "openarmx_right_joint4": 0.00020360004034308937,
+            "openarmx_right_joint5": -1.2486366570771207e-05,
+            "openarmx_right_joint6": 3.1306518637281845e-05,
+            "openarmx_right_joint7": 3.803360446723562e-05
+          },
+          "response": "freeze_simulation_until_reset",
+          "sim_time_sec": 20.273999999999642
+        },
+        "control_mode": {
+          "mode": 1,
+          "epoch": 1,
+          "owner": "nav2",
+          "inputs_healthy": true,
+          "age_sec": 0.004660750040784478
+        }
+      }
+    ],
+    "arrival_xy_yaw": [
+      1.1433575910418712,
+      3.6331114198761663,
+      -0.06851292825219865
+    ],
+    "arrival_error_xy_m": 3.1619381193905975,
+    "arrival_error_yaw_rad": 0.06851292825219867,
+    "safety_stop": {
+      "base_xy_yaw": [
+        1.1433575910418712,
+        3.6331114198761663,
+        -0.06851292825219864
+      ],
+      "contacts": [
+        {
+          "bodies": [
+            "wall_top",
+            "base_link"
+          ],
+          "distance_m": -4.147843836044274e-05,
+          "geoms": [
+            "wall_top_geom",
+            null
+          ]
+        }
+      ],
+      "joints": {
+        "bl_steering_joint": 3.887362875579327e-05,
+        "bl_wheel_joint": -0.006139487329474766,
+        "br_steering_joint": 3.894637349643872e-05,
+        "br_wheel_joint": 0.005768942011691508,
+        "fl_steering_joint": 3.865443910427955e-05,
+        "fl_wheel_joint": -0.006204770762545888,
+        "fr_steering_joint": 3.908418316856671e-05,
+        "fr_wheel_joint": 0.0058106796960269574,
+        "lift_joint": 8.555586196916656e-06,
+        "openarmx_head_pitch_joint": 0.0003115306988566098,
+        "openarmx_head_yaw_joint": 5.575369193695668e-06,
+        "openarmx_left_finger_joint1": 0.037107892722818496,
+        "openarmx_left_finger_joint2": 0.03709068929233462,
+        "openarmx_left_joint1": -0.726,
+        "openarmx_left_joint2": -3.121,
+        "openarmx_left_joint3": -1.42,
+        "openarmx_left_joint4": 0.15,
+        "openarmx_left_joint5": 0.0,
+        "openarmx_left_joint6": 0.0,
+        "openarmx_left_joint7": 0.0,
+        "openarmx_right_finger_joint1": 0.0400097665523694,
+        "openarmx_right_finger_joint2": 0.04000975433629366,
+        "openarmx_right_joint1": 0.0007373031850598173,
+        "openarmx_right_joint2": -1.5340046383930035e-06,
+        "openarmx_right_joint3": -1.7078761981644365e-05,
+        "openarmx_right_joint4": 0.00020360004034308937,
+        "openarmx_right_joint5": -1.2486366570771207e-05,
+        "openarmx_right_joint6": 3.1306518637281845e-05,
+        "openarmx_right_joint7": 3.803360446723562e-05
+      },
+      "response": "freeze_simulation_until_reset",
+      "sim_time_sec": 20.273999999999642
+    },
+    "control_mode_after_approach": {
+      "mode": 1,
+      "epoch": 1,
+      "owner": "nav2",
+      "inputs_healthy": true,
+      "age_sec": 0.004672001930885017
+    },
+    "approach_ok": false,
+    "start_xy_yaw": null,
+    "error": "mujoco_safety_stop"
+  },
+  "search_leg": null,
+  "closed_loop": null,
+  "place_planning_attempts": [],
+  "grasp_attempts": [],
+  "end_to_end_success": false,
+  "fail_closed": true,
+  "failure_reasons": [
+    "approach_failed:mujoco_safety_stop"
+  ],
+  "evaluation": {
+    "physical_verification": false,
+    "backend": "MuJoCo_integration_of_stages_6_and_7_NOT_PHYSICAL"
+  },
+  "matrix": {
+    "scope": "stage8_failure_injection_matrix",
+    "category": "navigation_failure",
+    "cell_id": "navigation_failure#3",
+    "repeat": 3,
+    "mechanism": "unreachable_goal",
+    "expected_reasons": [
+      "approach_failed:unreachable_goal",
+      "approach_failed:mujoco_safety_stop"
+    ],
+    "observed_reason": "approach_failed:mujoco_safety_stop",
+    "failure_reasons": [
+      "approach_failed:mujoco_safety_stop"
+    ],
+    "end_to_end_success": false,
+    "fail_closed": true,
+    "outcome": "fail_closed",
+    "physical_verification": false,
+    "navigation": {
+      "goal_xy_yaw": [
+        2.9,
+        3.6,
+        0.0
+      ],
+      "timeout_sec": 12,
+      "raw_waypoint_status": 6,
+      "raw_waypoint_error": null,
+      "arrived_xy_yaw": [
+        1.1433575910418712,
+        3.6331114198761663,
+        -0.06851292825219865
+      ],
+      "safety_stop": {
+        "base_xy_yaw": [
+          1.1433575910418712,
+          3.6331114198761663,
+          -0.06851292825219864
+        ],
+        "contacts": [
+          {
+            "bodies": [
+              "wall_top",
+              "base_link"
+            ],
+            "distance_m": -4.147843836044274e-05,
+            "geoms": [
+              "wall_top_geom",
+              null
+            ]
+          }
+        ],
+        "joints": {
+          "bl_steering_joint": 3.887362875579327e-05,
+          "bl_wheel_joint": -0.006139487329474766,
+          "br_steering_joint": 3.894637349643872e-05,
+          "br_wheel_joint": 0.005768942011691508,
+          "fl_steering_joint": 3.865443910427955e-05,
+          "fl_wheel_joint": -0.006204770762545888,
+          "fr_steering_joint": 3.908418316856671e-05,
+          "fr_wheel_joint": 0.0058106796960269574,
+          "lift_joint": 8.555586196916656e-06,
+          "openarmx_head_pitch_joint": 0.0003115306988566098,
+          "openarmx_head_yaw_joint": 5.575369193695668e-06,
+          "openarmx_left_finger_joint1": 0.037107892722818496,
+          "openarmx_left_finger_joint2": 0.03709068929233462,
+          "openarmx_left_joint1": -0.726,
+          "openarmx_left_joint2": -3.121,
+          "openarmx_left_joint3": -1.42,
+          "openarmx_left_joint4": 0.15,
+          "openarmx_left_joint5": 0.0,
+          "openarmx_left_joint6": 0.0,
+          "openarmx_left_joint7": 0.0,
+          "openarmx_right_finger_joint1": 0.0400097665523694,
+          "openarmx_right_finger_joint2": 0.04000975433629366,
+          "openarmx_right_joint1": 0.0007373031850598173,
+          "openarmx_right_joint2": -1.5340046383930035e-06,
+          "openarmx_right_joint3": -1.7078761981644365e-05,
+          "openarmx_right_joint4": 0.00020360004034308937,
+          "openarmx_right_joint5": -1.2486366570771207e-05,
+          "openarmx_right_joint6": 3.1306518637281845e-05,
+          "openarmx_right_joint7": 3.803360446723562e-05
+        },
+        "response": "freeze_simulation_until_reset",
+        "sim_time_sec": 20.273999999999642
+      }
+    },
+    "attribution_ok": true
+  },
+  "shelf_scene_sha256": "9c6083e952e5f040a637572fc34f353f0fe88f35af56c9590a34e74bb85f495c",
+  "probe_source_sha256": "cce482ee8167e2c850a1a7a942af90ce9929ec835a6f419c1b918bee5de649d4",
+  "injection": {
+    "category": "navigation_failure",
+    "cell_id": "navigation_failure#3",
+    "repeat": 3,
+    "kind": "unreachable_goal",
+    "mechanism": "unreachable_goal",
+    "color": "red",
+    "expected_reasons": [
+      "approach_failed:unreachable_goal",
+      "approach_failed:mujoco_safety_stop"
+    ],
+    "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+    "unreachable_goal": [
+      2.9,
+      3.6,
+      0.0
+    ],
+    "nav_timeout_sec": 12
+  },
+  "scene_model_sha256": "6db3a9bfad3fa6f937856521ece259e06fe1efc578db858251cb630a82257995"
+}

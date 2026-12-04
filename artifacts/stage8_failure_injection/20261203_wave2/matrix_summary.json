@@ -1,0 +1,748 @@
+{
+  "scope": "stage8_failure_injection_matrix",
+  "physical_verification": false,
+  "frozen_probes_modified": false,
+  "denominator": 9,
+  "end_to_end_success": 0,
+  "fail_closed": 9,
+  "attribution_ok": 9,
+  "by_category": [
+    {
+      "category": "unreachable_grasp",
+      "cells": 3,
+      "success": 0,
+      "fail_closed": 3,
+      "attribution_ok": 3,
+      "observed_reasons": {
+        "no_candidate_with_reachable_ik": 3
+      }
+    },
+    {
+      "category": "navigation_failure",
+      "cells": 3,
+      "success": 0,
+      "fail_closed": 3,
+      "attribution_ok": 3,
+      "observed_reasons": {
+        "approach_failed:mujoco_safety_stop": 3
+      }
+    },
+    {
+      "category": "placement_failure",
+      "cells": 3,
+      "success": 0,
+      "fail_closed": 3,
+      "attribution_ok": 3,
+      "observed_reasons": {
+        "closed_loop:place_plan_rejected:no_valid_base_and_ik_candidate": 3
+      }
+    }
+  ],
+  "rows": [
+    {
+      "cell_id": "unreachable_grasp#1",
+      "category": "unreachable_grasp",
+      "repeat": 1,
+      "mechanism": "scene_variant",
+      "scene_dir": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/_scenes/unreachable_grasp",
+      "slot_plan": {
+        "slot_id": "sim_shelf2_neg_L3_slot3",
+        "level": 3,
+        "position_world_m": [
+          0.9475000000000001,
+          1.83,
+          1.343
+        ],
+        "pickup_y": 1.9
+      },
+      "pickup_y": 1.9,
+      "unreachable_goal": null,
+      "nav_timeout_sec": null,
+      "blocker": null,
+      "expected_reasons": [
+        "no_candidate_with_reachable_ik"
+      ],
+      "observed_reason": "no_candidate_with_reachable_ik",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 55.0,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/unreachable_grasp_r1/result.json",
+      "root_cause": "no_candidate_with_reachable_ik",
+      "grasp_attempts": [
+        {
+          "attempt": 0,
+          "failure_reasons": [
+            "no_candidate_with_reachable_ik"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_id": "unreachable_grasp#2",
+      "category": "unreachable_grasp",
+      "repeat": 2,
+      "mechanism": "scene_variant",
+      "scene_dir": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/_scenes/unreachable_grasp",
+      "slot_plan": {
+        "slot_id": "sim_shelf2_neg_L3_slot3",
+        "level": 3,
+        "position_world_m": [
+          0.9475000000000001,
+          1.83,
+          1.343
+        ],
+        "pickup_y": 1.9
+      },
+      "pickup_y": 1.9,
+      "unreachable_goal": null,
+      "nav_timeout_sec": null,
+      "blocker": null,
+      "expected_reasons": [
+        "no_candidate_with_reachable_ik"
+      ],
+      "observed_reason": "no_candidate_with_reachable_ik",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 54.7,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/unreachable_grasp_r2/result.json",
+      "root_cause": "no_candidate_with_reachable_ik",
+      "grasp_attempts": [
+        {
+          "attempt": 0,
+          "failure_reasons": [
+            "no_candidate_with_reachable_ik"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_id": "unreachable_grasp#3",
+      "category": "unreachable_grasp",
+      "repeat": 3,
+      "mechanism": "scene_variant",
+      "scene_dir": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/_scenes/unreachable_grasp",
+      "slot_plan": {
+        "slot_id": "sim_shelf2_neg_L3_slot3",
+        "level": 3,
+        "position_world_m": [
+          0.9475000000000001,
+          1.83,
+          1.343
+        ],
+        "pickup_y": 1.9
+      },
+      "pickup_y": 1.9,
+      "unreachable_goal": null,
+      "nav_timeout_sec": null,
+      "blocker": null,
+      "expected_reasons": [
+        "no_candidate_with_reachable_ik"
+      ],
+      "observed_reason": "no_candidate_with_reachable_ik",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "elapsed_sec": 54.7,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/unreachable_grasp_r3/result.json",
+      "root_cause": "no_candidate_with_reachable_ik",
+      "grasp_attempts": [
+        {
+          "attempt": 0,
+          "failure_reasons": [
+            "no_candidate_with_reachable_ik"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_id": "navigation_failure#1",
+      "category": "navigation_failure",
+      "repeat": 1,
+      "mechanism": "unreachable_goal",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "pickup_y": null,
+      "unreachable_goal": [
+        2.9,
+        3.6,
+        0.0
+      ],
+      "nav_timeout_sec": 12,
+      "blocker": null,
+      "expected_reasons": [
+        "approach_failed:unreachable_goal",
+        "approach_failed:mujoco_safety_stop"
+      ],
+      "observed_reason": "approach_failed:mujoco_safety_stop",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "approach_failed:mujoco_safety_stop"
+      ],
+      "elapsed_sec": 49.8,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/navigation_failure_r1/result.json",
+      "navigation": {
+        "goal_xy_yaw": [
+          2.9,
+          3.6,
+          0.0
+        ],
+        "timeout_sec": 12,
+        "raw_waypoint_status": 6,
+        "raw_waypoint_error": null,
+        "arrived_xy_yaw": [
+          1.1441300827272414,
+          3.633304324086373,
+          -0.06775437378835548
+        ],
+        "safety_stop": {
+          "base_xy_yaw": [
+            1.1441300827272414,
+            3.633304324086373,
+            -0.06775437378835548
+          ],
+          "contacts": [
+            {
+              "bodies": [
+                "wall_top",
+                "base_link"
+              ],
+              "distance_m": -8.916103932676833e-05,
+              "geoms": [
+                "wall_top_geom",
+                null
+              ]
+            }
+          ],
+          "joints": {
+            "bl_steering_joint": 3.877140392921792e-05,
+            "bl_wheel_joint": -0.006139482081123576,
+            "br_steering_joint": 3.8843809119203286e-05,
+            "br_wheel_joint": 0.005768937193243103,
+            "fl_steering_joint": 3.855323778398217e-05,
+            "fl_wheel_joint": -0.006204765618653281,
+            "fr_steering_joint": 3.898097526192373e-05,
+            "fr_wheel_joint": 0.00581067484787727,
+            "lift_joint": 8.545400729888036e-06,
+            "openarmx_head_pitch_joint": 0.00031155614174440316,
+            "openarmx_head_yaw_joint": 5.5443252186104645e-06,
+            "openarmx_left_finger_joint1": 0.037107903682017336,
+            "openarmx_left_finger_joint2": 0.03709070047581072,
+            "openarmx_left_joint1": -0.726,
+            "openarmx_left_joint2": -3.121,
+            "openarmx_left_joint3": -1.42,
+            "openarmx_left_joint4": 0.15,
+            "openarmx_left_joint5": 0.0,
+            "openarmx_left_joint6": 0.0,
+            "openarmx_left_joint7": 0.0,
+            "openarmx_right_finger_joint1": 0.040009726235219076,
+            "openarmx_right_finger_joint2": 0.040009713994210515,
+            "openarmx_right_joint1": 0.0007365463197924916,
+            "openarmx_right_joint2": -1.5176436101828442e-06,
+            "openarmx_right_joint3": -1.6991645405549565e-05,
+            "openarmx_right_joint4": 0.0002031319712662812,
+            "openarmx_right_joint5": -1.2411644842899957e-05,
+            "openarmx_right_joint6": 3.117854379759581e-05,
+            "openarmx_right_joint7": 3.788881324623981e-05
+          },
+          "response": "freeze_simulation_until_reset",
+          "sim_time_sec": 20.197999999999684
+        }
+      }
+    },
+    {
+      "cell_id": "navigation_failure#2",
+      "category": "navigation_failure",
+      "repeat": 2,
+      "mechanism": "unreachable_goal",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "pickup_y": null,
+      "unreachable_goal": [
+        2.9,
+        3.6,
+        0.0
+      ],
+      "nav_timeout_sec": 12,
+      "blocker": null,
+      "expected_reasons": [
+        "approach_failed:unreachable_goal",
+        "approach_failed:mujoco_safety_stop"
+      ],
+      "observed_reason": "approach_failed:mujoco_safety_stop",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "approach_failed:mujoco_safety_stop"
+      ],
+      "elapsed_sec": 49.8,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/navigation_failure_r2/result.json",
+      "navigation": {
+        "goal_xy_yaw": [
+          2.9,
+          3.6,
+          0.0
+        ],
+        "timeout_sec": 12,
+        "raw_waypoint_status": 6,
+        "raw_waypoint_error": null,
+        "arrived_xy_yaw": [
+          1.144613134584094,
+          3.6332499334140183,
+          -0.06778423783534265
+        ],
+        "safety_stop": {
+          "base_xy_yaw": [
+            1.144613134584094,
+            3.6332499334140183,
+            -0.06778423783534264
+          ],
+          "contacts": [
+            {
+              "bodies": [
+                "wall_top",
+                "base_link"
+              ],
+              "distance_m": -3.769564591227237e-05,
+              "geoms": [
+                "wall_top_geom",
+                null
+              ]
+            }
+          ],
+          "joints": {
+            "bl_steering_joint": 3.871054106625059e-05,
+            "bl_wheel_joint": -0.006139485592510216,
+            "br_steering_joint": 3.8782777060094224e-05,
+            "br_wheel_joint": 0.005768940443078736,
+            "fl_steering_joint": 3.84928848652477e-05,
+            "fl_wheel_joint": -0.006204769094675431,
+            "fr_steering_joint": 3.8919622575213264e-05,
+            "fr_wheel_joint": 0.005810678090173023,
+            "lift_joint": 8.539257837229754e-06,
+            "openarmx_head_pitch_joint": 0.00031158247849199025,
+            "openarmx_head_yaw_joint": 5.5338510132589e-06,
+            "openarmx_left_finger_joint1": 0.037107917579392566,
+            "openarmx_left_finger_joint2": 0.03709071473332842,
+            "openarmx_left_joint1": -0.726,
+            "openarmx_left_joint2": -3.121,
+            "openarmx_left_joint3": -1.42,
+            "openarmx_left_joint4": 0.15,
+            "openarmx_left_joint5": 0.0,
+            "openarmx_left_joint6": 0.0,
+            "openarmx_left_joint7": 0.0,
+            "openarmx_right_finger_joint1": 0.04000968621259173,
+            "openarmx_right_finger_joint2": 0.04000967405234327,
+            "openarmx_right_joint1": 0.0007361436693954229,
+            "openarmx_right_joint2": -1.5107786398664778e-06,
+            "openarmx_right_joint3": -1.6949657398750484e-05,
+            "openarmx_right_joint4": 0.00020295207119480876,
+            "openarmx_right_joint5": -1.2381414883900969e-05,
+            "openarmx_right_joint6": 3.112538419541849e-05,
+            "openarmx_right_joint7": 3.7851564679001956e-05
+          },
+          "response": "freeze_simulation_until_reset",
+          "sim_time_sec": 20.299999999999628
+        }
+      }
+    },
+    {
+      "cell_id": "navigation_failure#3",
+      "category": "navigation_failure",
+      "repeat": 3,
+      "mechanism": "unreachable_goal",
+      "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+      "slot_plan": null,
+      "pickup_y": null,
+      "unreachable_goal": [
+        2.9,
+        3.6,
+        0.0
+      ],
+      "nav_timeout_sec": 12,
+      "blocker": null,
+      "expected_reasons": [
+        "approach_failed:unreachable_goal",
+        "approach_failed:mujoco_safety_stop"
+      ],
+      "observed_reason": "approach_failed:mujoco_safety_stop",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "approach_failed:mujoco_safety_stop"
+      ],
+      "elapsed_sec": 49.9,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/navigation_failure_r3/result.json",
+      "navigation": {
+        "goal_xy_yaw": [
+          2.9,
+          3.6,
+          0.0
+        ],
+        "timeout_sec": 12,
+        "raw_waypoint_status": 6,
+        "raw_waypoint_error": null,
+        "arrived_xy_yaw": [
+          1.1433575910418712,
+          3.6331114198761663,
+          -0.06851292825219865
+        ],
+        "safety_stop": {
+          "base_xy_yaw": [
+            1.1433575910418712,
+            3.6331114198761663,
+            -0.06851292825219864
+          ],
+          "contacts": [
+            {
+              "bodies": [
+                "wall_top",
+                "base_link"
+              ],
+              "distance_m": -4.147843836044274e-05,
+              "geoms": [
+                "wall_top_geom",
+                null
+              ]
+            }
+          ],
+          "joints": {
+            "bl_steering_joint": 3.887362875579327e-05,
+            "bl_wheel_joint": -0.006139487329474766,
+            "br_steering_joint": 3.894637349643872e-05,
+            "br_wheel_joint": 0.005768942011691508,
+            "fl_steering_joint": 3.865443910427955e-05,
+            "fl_wheel_joint": -0.006204770762545888,
+            "fr_steering_joint": 3.908418316856671e-05,
+            "fr_wheel_joint": 0.0058106796960269574,
+            "lift_joint": 8.555586196916656e-06,
+            "openarmx_head_pitch_joint": 0.0003115306988566098,
+            "openarmx_head_yaw_joint": 5.575369193695668e-06,
+            "openarmx_left_finger_joint1": 0.037107892722818496,
+            "openarmx_left_finger_joint2": 0.03709068929233462,
+            "openarmx_left_joint1": -0.726,
+            "openarmx_left_joint2": -3.121,
+            "openarmx_left_joint3": -1.42,
+            "openarmx_left_joint4": 0.15,
+            "openarmx_left_joint5": 0.0,
+            "openarmx_left_joint6": 0.0,
+            "openarmx_left_joint7": 0.0,
+            "openarmx_right_finger_joint1": 0.0400097665523694,
+            "openarmx_right_finger_joint2": 0.04000975433629366,
+            "openarmx_right_joint1": 0.0007373031850598173,
+            "openarmx_right_joint2": -1.5340046383930035e-06,
+            "openarmx_right_joint3": -1.7078761981644365e-05,
+            "openarmx_right_joint4": 0.00020360004034308937,
+            "openarmx_right_joint5": -1.2486366570771207e-05,
+            "openarmx_right_joint6": 3.1306518637281845e-05,
+            "openarmx_right_joint7": 3.803360446723562e-05
+          },
+          "response": "freeze_simulation_until_reset",
+          "sim_time_sec": 20.273999999999642
+        }
+      }
+    },
+    {
+      "cell_id": "placement_failure#1",
+      "category": "placement_failure",
+      "repeat": 1,
+      "mechanism": "blocked_delivery",
+      "scene_dir": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/_scenes/placement_failure",
+      "slot_plan": null,
+      "pickup_y": null,
+      "unreachable_goal": null,
+      "nav_timeout_sec": null,
+      "blocker": {
+        "name": "stage8_delivery_blocker",
+        "center_world_m": [
+          -1.93,
+          3.6,
+          0.865
+        ],
+        "half_size_m": [
+          0.1,
+          0.09,
+          0.1
+        ]
+      },
+      "expected_reasons": [
+        "closed_loop:place_plan_rejected:*"
+      ],
+      "observed_reason": "closed_loop:place_plan_rejected:no_valid_base_and_ik_candidate",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:place_plan_rejected:no_valid_base_and_ik_candidate"
+      ],
+      "elapsed_sec": 216.5,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/placement_failure_r1/result.json",
+      "scene_variant": {
+        "scene_dir": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/_scenes/placement_failure",
+        "blocker": {
+          "name": "stage8_delivery_blocker",
+          "center_world_m": [
+            -1.93,
+            3.6,
+            0.865
+          ],
+          "half_size_m": [
+            0.1,
+            0.09,
+            0.1
+          ]
+        },
+        "scene_model_sha256": null
+      },
+      "place_plan": {
+        "place_paths_valid": false,
+        "blocked_at": "no_valid_base_and_ik_candidate",
+        "release_rejected": null,
+        "release_center_map": null,
+        "destination_surface_geom": "thesis_delivery_top",
+        "probe_result_path": "/home/wgb/openflex_shop/local_dependencies/openflex_roboos/runs/place_trajectory_20261203_202910_866857/result.json",
+        "candidates": [
+          {
+            "base_xyyaw": [
+              -1.3000029388566967,
+              3.598231048439403,
+              3.1394572556731744
+            ],
+            "accepted": false,
+            "reason": "robot_environment_contact",
+            "bodies": [
+              "thesis_object",
+              "stage8_delivery_blocker"
+            ],
+            "distance_m": -0.05300802469589902,
+            "release_rejected": null
+          },
+          {
+            "base_xyyaw": [
+              -1.3,
+              2.8,
+              3.141592653589793
+            ],
+            "accepted": false,
+            "reason": "robot_environment_contact",
+            "bodies": [
+              "thesis_object",
+              "stage8_delivery_blocker"
+            ],
+            "distance_m": -0.05300802469589902,
+            "release_rejected": null
+          }
+        ]
+      }
+    },
+    {
+      "cell_id": "placement_failure#2",
+      "category": "placement_failure",
+      "repeat": 2,
+      "mechanism": "blocked_delivery",
+      "scene_dir": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/_scenes/placement_failure",
+      "slot_plan": null,
+      "pickup_y": null,
+      "unreachable_goal": null,
+      "nav_timeout_sec": null,
+      "blocker": {
+        "name": "stage8_delivery_blocker",
+        "center_world_m": [
+          -1.93,
+          3.6,
+          0.865
+        ],
+        "half_size_m": [
+          0.1,
+          0.09,
+          0.1
+        ]
+      },
+      "expected_reasons": [
+        "closed_loop:place_plan_rejected:*"
+      ],
+      "observed_reason": "closed_loop:place_plan_rejected:no_valid_base_and_ik_candidate",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:place_plan_rejected:no_valid_base_and_ik_candidate"
+      ],
+      "elapsed_sec": 217.2,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/placement_failure_r2/result.json",
+      "scene_variant": {
+        "scene_dir": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/_scenes/placement_failure",
+        "blocker": {
+          "name": "stage8_delivery_blocker",
+          "center_world_m": [
+            -1.93,
+            3.6,
+            0.865
+          ],
+          "half_size_m": [
+            0.1,
+            0.09,
+            0.1
+          ]
+        },
+        "scene_model_sha256": null
+      },
+      "place_plan": {
+        "place_paths_valid": false,
+        "blocked_at": "no_valid_base_and_ik_candidate",
+        "release_rejected": null,
+        "release_center_map": null,
+        "destination_surface_geom": "thesis_delivery_top",
+        "probe_result_path": "/home/wgb/openflex_shop/local_dependencies/openflex_roboos/runs/place_trajectory_20261203_203247_023770/result.json",
+        "candidates": [
+          {
+            "base_xyyaw": [
+              -1.300003406172756,
+              3.598198453004301,
+              3.1391635255441788
+            ],
+            "accepted": false,
+            "reason": "robot_environment_contact",
+            "bodies": [
+              "thesis_object",
+              "stage8_delivery_blocker"
+            ],
+            "distance_m": -0.03717223226251787,
+            "release_rejected": null
+          },
+          {
+            "base_xyyaw": [
+              -1.3,
+              2.8,
+              3.141592653589793
+            ],
+            "accepted": false,
+            "reason": "robot_environment_contact",
+            "bodies": [
+              "thesis_object",
+              "stage8_delivery_blocker"
+            ],
+            "distance_m": -0.03717223226251787,
+            "release_rejected": null
+          }
+        ]
+      }
+    },
+    {
+      "cell_id": "placement_failure#3",
+      "category": "placement_failure",
+      "repeat": 3,
+      "mechanism": "blocked_delivery",
+      "scene_dir": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/_scenes/placement_failure",
+      "slot_plan": null,
+      "pickup_y": null,
+      "unreachable_goal": null,
+      "nav_timeout_sec": null,
+      "blocker": {
+        "name": "stage8_delivery_blocker",
+        "center_world_m": [
+          -1.93,
+          3.6,
+          0.865
+        ],
+        "half_size_m": [
+          0.1,
+          0.09,
+          0.1
+        ]
+      },
+      "expected_reasons": [
+        "closed_loop:place_plan_rejected:*"
+      ],
+      "observed_reason": "closed_loop:place_plan_rejected:no_valid_base_and_ik_candidate",
+      "attribution_ok": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:place_plan_rejected:no_valid_base_and_ik_candidate"
+      ],
+      "elapsed_sec": 219.0,
+      "runner_exit": 0,
+      "result_json": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/placement_failure_r3/result.json",
+      "scene_variant": {
+        "scene_dir": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/_scenes/placement_failure",
+        "blocker": {
+          "name": "stage8_delivery_blocker",
+          "center_world_m": [
+            -1.93,
+            3.6,
+            0.865
+          ],
+          "half_size_m": [
+            0.1,
+            0.09,
+            0.1
+          ]
+        },
+        "scene_model_sha256": null
+      },
+      "place_plan": {
+        "place_paths_valid": false,
+        "blocked_at": "no_valid_base_and_ik_candidate",
+        "release_rejected": null,
+        "release_center_map": null,
+        "destination_surface_geom": "thesis_delivery_top",
+        "probe_result_path": "/home/wgb/openflex_shop/local_dependencies/openflex_roboos/runs/place_trajectory_20261203_203627_071076/result.json",
+        "candidates": [
+          {
+            "base_xyyaw": [
+              -1.3000031142067734,
+              3.5982517049467506,
+              3.139318956581462
+            ],
+            "accepted": false,
+            "reason": "robot_environment_contact",
+            "bodies": [
+              "thesis_object",
+              "stage8_delivery_blocker"
+            ],
+            "distance_m": -0.05432463427561003,
+            "release_rejected": null
+          },
+          {
+            "base_xyyaw": [
+              -1.3,
+              2.8,
+              3.141592653589793
+            ],
+            "accepted": false,
+            "reason": "robot_environment_contact",
+            "bodies": [
+              "thesis_object",
+              "stage8_delivery_blocker"
+            ],
+            "distance_m": -0.05432463427561003,
+            "release_rejected": null
+          }
+        ]
+      }
+    }
+  ]
+}

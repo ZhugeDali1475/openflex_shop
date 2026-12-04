@@ -1,0 +1,14 @@
+derived scene: object_nominal_pose=0.9475000000000001,1.83,1.343
+derived observation viewpoint: pickup_y=1.9
+navigation action timeout: 60.0s
+{"frozen_config": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/_scenes/unreachable_grasp/runtime.yaml", "output": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/unreachable_grasp_r3/bridge_params.yaml", "inactive_arm_park_positions": [-0.726, -3.121, -1.42, 0.15, 0.0, 0.0, 0.0]}
+=== pre-flight cleanup ===
+=== launching v9 MuJoCo bridge from /home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/_scenes/unreachable_grasp at home (0.0, 3.6, -1.5707963267948966) ===
+=== launching move_group ===
+=== launching velocity_arbiter + sim_navigation baseline ===
+=== running matrix probe (mode=execute, injection=injection.json) ===
+/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/unreachable_grasp_r3/result.json
+=== result ===
+{'category': 'unreachable_grasp', 'observed_reason': 'no_candidate_with_reachable_ik', 'expected_reasons': ['no_candidate_with_reachable_ik'], 'attribution_ok': True, 'end_to_end_success': False, 'fail_closed': True, 'failure_reasons': ['closed_loop:upstream_carry_not_successful']}
+
+=== done: /home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/unreachable_grasp_r3 ===

@@ -53,6 +53,10 @@ if [ -n "${pickup_y}" ]; then
   pickup_pose_args=(--pickup-pose 0.25 "${pickup_y}" 0.0)
   echo "derived observation viewpoint: pickup_y=${pickup_y}"
 fi
+# The deterministic baseline's own action timeout is the only thing that bounds
+# an injected unreachable goal; every other cell keeps the frozen 60 s default.
+nav_timeout="$(python3 -c 'import json,sys; v=json.load(open(sys.argv[1])).get("nav_timeout_sec"); print(60.0 if v is None else float(v))' "${injection}")"
+echo "navigation action timeout: ${nav_timeout}s"
 python3 "${root}/scripts/stage7_bridge_params.py" \
   --frozen-config "${runtime}" --output "${bridge_params}" \
   "${nominal_args[@]}" "${pickup_pose_args[@]}" \
@@ -109,7 +113,14 @@ python3 -c 'from openflex_thesis_control.velocity_arbiter_node import main; main
 python3 -c 'from openflex_thesis_mujoco.sim_navigation_node import main; main()' \
   --ros-args -p use_sim_time:=true -p max_linear_mps:=0.20 -p max_angular_rps:=0.35 \
   -p position_tolerance_m:=0.002 -p yaw_tolerance_rad:=0.003 \
+  -p timeout_sec:="${nav_timeout}" \
   > "${outdir}/nav.log" 2>&1 &
+sleep 2
+if ! pgrep -f "sim_navigation_node" >/dev/null; then
+  echo "sim_navigation baseline died during launch; see ${outdir}/nav.log" >&2
+  tail -30 "${outdir}/nav.log" >&2
+  exit 1
+fi
 
 ready=0
 for _ in $(seq 1 90); do

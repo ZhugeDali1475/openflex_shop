@@ -1,0 +1,25 @@
+{
+  "category": "placement_failure",
+  "cell_id": "placement_failure#2",
+  "repeat": 2,
+  "kind": "blocked_delivery",
+  "mechanism": "blocked_delivery",
+  "color": "red",
+  "expected_reasons": [
+    "closed_loop:place_plan_rejected:*"
+  ],
+  "scene_dir": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2_final/_scenes/placement_failure",
+  "blocker": {
+    "name": "stage8_delivery_blocker",
+    "center_world_m": [
+      -1.93,
+      3.6,
+      0.865
+    ],
+    "half_size_m": [
+      0.1,
+      0.09,
+      0.1
+    ]
+  }
+}

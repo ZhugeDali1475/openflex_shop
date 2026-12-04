@@ -201,6 +201,119 @@ def test_approach_order_stays_between_turn_row_and_pickup(offset):
     assert ys[1] < 2.7
 
 
+def test_wave2_enumerates_three_categories_times_repeats():
+    cells = injection.enumerate_cells(wave="2", repeats=3)
+    assert len(cells) == 9
+    assert {cell["category"] for cell in cells} == {
+        "unreachable_grasp", "navigation_failure", "placement_failure"}
+
+
+def test_wave2_specs_are_named_and_deterministic(tmp_path):
+    first = driver.build_cell_specs("2", 3, 20261203, tmp_path / "scenes")
+    second = driver.build_cell_specs("2", 3, 20261203, tmp_path / "scenes")
+    assert [(spec["category"], spec["repeat"], spec["kind"]) for spec in first] == \
+           [(spec["category"], spec["repeat"], spec["kind"]) for spec in second]
+    unreachable = [spec for spec in first if spec["category"] == "unreachable_grasp"]
+    assert len(unreachable) == 3
+    for spec in unreachable:
+        assert spec["slot_plan"]["slot_id"] == driver.UNREACHABLE_GRASP_SLOT
+        assert spec["slot_plan"]["level"] == 3
+        assert abs(spec["pickup_y"] - spec["slot_plan"]["position_world_m"][1]
+                   - driver.OBSERVATION_LATERAL_OFFSET_M) < 1e-9
+        assert spec["expected_reasons"] == ["no_candidate_with_reachable_ik"]
+    navigation = [spec for spec in first if spec["category"] == "navigation_failure"]
+    for spec in navigation:
+        assert spec["unreachable_goal"] == list(driver.NAVIGATION_GOAL_XY_YAW)
+        assert spec["nav_timeout_sec"] == driver.NAVIGATION_TIMEOUT_SEC
+        assert spec["expected_reasons"] == list(
+            injection.CATEGORY_EXPECTED_REASONS["navigation_failure"])
+    placement = [spec for spec in first if spec["category"] == "placement_failure"]
+    for spec in placement:
+        assert spec["blocker"]["name"] == "stage8_delivery_blocker"
+        assert spec["expected_reasons"] == list(
+            injection.CATEGORY_EXPECTED_REASONS["placement_failure"])
+
+
+def test_unreachable_goal_is_a_single_injected_waypoint():
+    goal = (2.9, 3.6, 0.0)
+    assert injection.unreachable_goal_waypoints(goal) == [goal]
+
+
+def test_grasp_root_cause_prefers_stage6_terminal():
+    report = {
+        "closed_loop": {"carry": {"grasp": {
+            "failure_reasons": ["no_candidate_with_reachable_ik"]}}},
+        "grasp_attempts": [{
+            "failure_reasons": ["no_candidate_with_reachable_ik"]}],
+    }
+    assert injection.grasp_root_cause(report) == "no_candidate_with_reachable_ik"
+    assert injection.grasp_root_cause({}) is None
+
+
+def test_reason_matches_named_prefix_families():
+    expected = ["closed_loop:place_plan_rejected:*"]
+    assert injection.reason_matches(
+        "closed_loop:place_plan_rejected:preplace_collision_audit", expected)
+    assert not injection.reason_matches(
+        "closed_loop:independent_release_verification_failed", expected)
+    assert injection.reason_matches(
+        "approach_failed:mujoco_safety_stop",
+        ["approach_failed:unreachable_goal", "approach_failed:mujoco_safety_stop"])
+
+
+def test_derive_blocked_delivery_keeps_object_and_adds_blocker(tmp_path):
+    frozen = derivation.DEFAULT_FROZEN
+    frozen_hash_before = derivation.sha256(frozen / "scene.xml")
+    out = tmp_path / "blocked_delivery"
+    record = derivation.derive(
+        frozen, driver.SOURCE_MANIFEST, out, case="placement_failure",
+        blocker=injection.DEFAULT_DELIVERY_BLOCKER)
+    assert record["blocker_validation"]["ok"] is True
+    assert record["edits"][0]["operation"] == "add_static_box"
+    assert record["frozen_scene_sha256"] == frozen_hash_before
+    assert derivation.sha256(frozen / "scene.xml") == frozen_hash_before
+    # The object keeps the frozen baseline position.
+    frozen_position = derivation._frozen_object_position(frozen)
+    assert record["new_position_world_m"] == frozen_position
+    root = derivation.ET.parse(out / "scene.xml").getroot()
+    world = root.find("worldbody")
+    body = world.find(
+        "body[@name='stage8_delivery_blocker']")
+    assert body is not None
+    geom = body.find("geom[@name='stage8_delivery_blocker_geom']")
+    assert geom is not None
+    assert geom.get("type") == "box"
+    assert [float(value) for value in geom.get("size").split()] == \
+           list(injection.DEFAULT_DELIVERY_BLOCKER["half_size_m"])
+
+
+def test_delivery_blocker_validation_rejects_bad_geometry():
+    bad = {"name": "bad", "center_world_m": (0.0, 0.0, 0.0),
+           "half_size_m": (0.1, 0.1, 0.1)}
+    result = injection.validate_delivery_blocker(bad)
+    assert result["ok"] is False
+    assert result["errors"]
+
+
+def test_summarize_place_candidates_keeps_contact_evidence():
+    probe = {"candidates": [
+        {"base_xyyaw": [-1.3, 3.6, 3.14],
+         "navigation": {"accepted": False, "reason": "robot_environment_contact",
+                        "bodies": ["thesis_object", "stage8_delivery_blocker"],
+                        "distance_m": -0.053},
+         "release_rejected": None},
+        {"base_xyyaw": [-1.3, 2.8, 3.14],
+         "navigation": {"accepted": True},
+         "release_rejected": None},
+    ]}
+    summary = injection.summarize_place_candidates(probe)
+    assert summary[0]["accepted"] is False
+    assert summary[0]["bodies"] == ["thesis_object", "stage8_delivery_blocker"]
+    assert summary[0]["distance_m"] == -0.053
+    assert summary[1]["accepted"] is True
+    assert injection.summarize_place_candidates(None) is None
+
+
 def test_derived_config_overrides_only_nominal_pose(tmp_path):
     frozen = derivation.DEFAULT_FROZEN / "runtime.yaml"
     before = frozen.read_bytes()

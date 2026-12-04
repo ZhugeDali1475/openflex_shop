@@ -30,6 +30,8 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from openflex_end_to_end_injection import (  # noqa: E402
+    CATEGORY_EXPECTED_REASONS,
+    DEFAULT_DELIVERY_BLOCKER,
     EXPECTED_REASONS,
     enumerate_cells,
     selected_slots,
@@ -64,6 +66,18 @@ SOURCE_MANIFEST = DEFAULT_SOURCE / "manifest.json"
 # The high-shelf (L3) IK reach limit is deliberately left to Wave 2's
 # ``unreachable_grasp`` category rather than double-counted here.
 RANDOM_SLOT_STRATA = ((0.53, 2), (1.83, 2), (1.18, 1))
+
+# Wave-2 pre-registered targets.  The high-shelf slot was observed visible but
+# IK-unreachable in the Stage-8 smoke sweep (all six bounded nudges exhausted);
+# it is repeated three times so the category is a repeatability sample, not a
+# lucky slot draw.  The navigation goal lies inside the right-wall footprint
+# clearance (the deterministic baseline cannot satisfy it without entering a
+# forbidden region); its own action timeout bounds the cell.  The delivery
+# blocker is registered in ``openflex_end_to_end_injection`` and validated to
+# rest on the frozen table at the audited release centre.
+UNREACHABLE_GRASP_SLOT = "sim_shelf2_neg_L3_slot3"
+NAVIGATION_GOAL_XY_YAW = (2.90, 3.60, 0.0)
+NAVIGATION_TIMEOUT_SEC = 12
 
 
 def plan_random_slots(repeats, seed):
@@ -100,9 +114,17 @@ def plan_observation_order(repeats):
             {"kind": "approach_order", "pre_row_offset_m": 0.5}][:repeats]
 
 
+def find_slot_product(slot_id):
+    manifest = json.loads(SOURCE_MANIFEST.read_text())
+    for slot in selected_slots(manifest):
+        if slot.get("slot_id") == slot_id:
+            return slot
+    raise KeyError(f"registered slot not found: {slot_id}")
+
+
 def build_cell_specs(wave, repeats, seed, scenes_root):
     cells = enumerate_cells(wave=wave, repeats=repeats)
-    random_slots = plan_random_slots(repeats, seed)
+    random_slots = plan_random_slots(repeats, seed) if str(wave) == "1" else []
     orders = plan_observation_order(repeats)
     specs = []
     for cell in cells:
@@ -122,7 +144,7 @@ def build_cell_specs(wave, repeats, seed, scenes_root):
         if kind == "perception_edit":
             spec["edit"] = cell["edit"]
             spec["expected_reasons"] = list(EXPECTED_REASONS[cell["edit"]])
-        elif kind == "scene_variant":
+        elif category == "random_slot":
             slot = random_slots[repeat - 1]
             center = object_center_for_product(slot)
             scene_out = scenes_root / f"random_slot_{repeat}"
@@ -138,7 +160,32 @@ def build_cell_specs(wave, repeats, seed, scenes_root):
                 "position_world_m": list(center),
                 "pickup_y": spec["pickup_y"],
             }
-        elif kind == "approach_order":
+        elif category == "unreachable_grasp":
+            slot = find_slot_product(UNREACHABLE_GRASP_SLOT)
+            center = object_center_for_product(slot)
+            scene_out = scenes_root / "unreachable_grasp"
+            spec["scene_dir"] = str(scene_out)
+            spec["pickup_y"] = round(
+                float(center[1]) + OBSERVATION_LATERAL_OFFSET_M, 6)
+            spec["slot_plan"] = {
+                "slot_id": slot.get("slot_id"), "level": slot.get("level"),
+                "position_world_m": list(center),
+                "pickup_y": spec["pickup_y"],
+            }
+            spec["expected_reasons"] = list(
+                CATEGORY_EXPECTED_REASONS["unreachable_grasp"])
+        elif category == "navigation_failure":
+            spec["unreachable_goal"] = list(NAVIGATION_GOAL_XY_YAW)
+            spec["nav_timeout_sec"] = NAVIGATION_TIMEOUT_SEC
+            spec["expected_reasons"] = list(
+                CATEGORY_EXPECTED_REASONS["navigation_failure"])
+        elif category == "placement_failure":
+            scene_out = scenes_root / "placement_failure"
+            spec["scene_dir"] = str(scene_out)
+            spec["blocker"] = dict(DEFAULT_DELIVERY_BLOCKER)
+            spec["expected_reasons"] = list(
+                CATEGORY_EXPECTED_REASONS["placement_failure"])
+        elif category == "observation_order":
             spec.update(orders[repeat - 1])
         specs.append(spec)
     return specs
@@ -190,6 +237,10 @@ def run_cell(spec, out_root, mode, timeout_sec):
         "scene_dir": spec["scene_dir"],
         "slot_plan": spec.get("slot_plan"),
         "pickup_y": spec.get("pickup_y"),
+        "unreachable_goal": spec.get("unreachable_goal"),
+        "nav_timeout_sec": spec.get("nav_timeout_sec"),
+        "blocker": spec.get("blocker"),
+        "scene_model_sha256": result.get("scene_model_sha256"),
         "expected_reasons": matrix.get("expected_reasons", spec.get("expected_reasons")),
         "observed_reason": matrix.get("observed_reason"),
         "attribution_ok": matrix.get("attribution_ok"),
@@ -202,6 +253,10 @@ def run_cell(spec, out_root, mode, timeout_sec):
     }
     if "perception_injection" in matrix:
         row["perception_injection"] = matrix["perception_injection"]
+    for key in ("root_cause", "grasp_attempts", "navigation", "scene_variant",
+                "place_plan"):
+        if key in matrix:
+            row[key] = matrix[key]
     return row
 
 
@@ -259,6 +314,12 @@ def main():
                 slot = spec["slot_plan"]
                 derive(DEFAULT_FROZEN, SOURCE_MANIFEST, scene_out,
                        slot_id=slot["slot_id"], case=spec["category"])
+            spec["scene_dir"] = str(scene_out)
+        elif spec["kind"] == "blocked_delivery":
+            scene_out = Path(spec["scene_dir"])
+            if not scene_out.exists():
+                derive(DEFAULT_FROZEN, SOURCE_MANIFEST, scene_out,
+                       case=spec["category"], blocker=spec["blocker"])
             spec["scene_dir"] = str(scene_out)
 
     if args.dry_run:

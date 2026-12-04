@@ -1,0 +1,13 @@
+derived scene: object_nominal_pose=0.9475,0.53,0.943
+navigation action timeout: 60.0s
+{"frozen_config": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/_scenes/placement_failure/runtime.yaml", "output": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/placement_failure_r2/bridge_params.yaml", "inactive_arm_park_positions": [-0.726, -3.121, -1.42, 0.15, 0.0, 0.0, 0.0]}
+=== pre-flight cleanup ===
+=== launching v9 MuJoCo bridge from /home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/_scenes/placement_failure at home (0.0, 3.6, -1.5707963267948966) ===
+=== launching move_group ===
+=== launching velocity_arbiter + sim_navigation baseline ===
+=== running matrix probe (mode=execute, injection=injection.json) ===
+/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/placement_failure_r2/result.json
+=== result ===
+{'category': 'placement_failure', 'observed_reason': 'closed_loop:place_plan_rejected:no_valid_base_and_ik_candidate', 'expected_reasons': ['closed_loop:place_plan_rejected:*'], 'attribution_ok': True, 'end_to_end_success': False, 'fail_closed': True, 'failure_reasons': ['closed_loop:place_plan_rejected:no_valid_base_and_ik_candidate']}
+
+=== done: /home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/placement_failure_r2 ===

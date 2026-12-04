@@ -13,9 +13,16 @@ import json
 from pathlib import Path
 
 
-def render(summary, title="阶段 8 失败注入矩阵 —— Wave 1 结果", notes=""):
+WAVE2_CATEGORIES = {"unreachable_grasp", "navigation_failure", "placement_failure"}
+
+
+def render(summary, title=None, notes=""):
     rows = summary.get("rows", [])
     by_category = summary.get("by_category", [])
+    wave2 = any(row.get("category") in WAVE2_CATEGORIES for row in rows)
+    if title is None:
+        title = ("阶段 8 失败注入矩阵 —— Wave 2 结果" if wave2
+                 else "阶段 8 失败注入矩阵 —— Wave 1 结果")
     lines = []
     add = lines.append
 
@@ -46,9 +53,9 @@ def render(summary, title="阶段 8 失败注入矩阵 —— Wave 1 结果", no
         "occluded": "真实停稳帧上在图像派生锚点前 0.25 m 涂遮挡 → `target_occluded`",
         "ambiguous": "真实停稳帧上增加第二个红块 → `ambiguous_candidates`",
         "invalid_depth": "真实停稳帧深度清零，并送入真实 `ActiveSearch` 深度门 → `invalid_depth`",
-        "unreachable_grasp": "（Wave 2）派生不可达槽位/位姿",
-        "navigation_failure": "（Wave 2）注入不可达语义目标",
-        "placement_failure": "（Wave 2）注入被占/碰撞交付位姿",
+        "unreachable_grasp": "派生场景：红件移到高层注册槽位（记录 slot_id/坐标）；Stage-6 只跑一次确定性 IK 尝试",
+        "navigation_failure": "子类把 approach 航点替换为右墙 clearance 内的不可达目标；真实基线受自身 action timeout 限制并 abort",
+        "placement_failure": "派生场景：保留红件基线位姿，在冻结交付台审计释放中心加静态遮挡体（记录几何/哈希）",
     }
     expected = {
         "random_slot": "条件变量：成功或具名失败均记录",
@@ -59,8 +66,8 @@ def render(summary, title="阶段 8 失败注入矩阵 —— Wave 1 结果", no
         "ambiguous": "`ambiguous_candidates`",
         "invalid_depth": "`invalid_depth`（深度门）+ 感知侧具名拒绝",
         "unreachable_grasp": "`no_candidate_with_reachable_ik`",
-        "navigation_failure": "`approach_failed:*` / 超时 / 安全停",
-        "placement_failure": "`place_plan_rejected:*` / preplace 执行安全停",
+        "navigation_failure": "`approach_failed:unreachable_goal` / `approach_failed:mujoco_safety_stop`",
+        "placement_failure": "`closed_loop:place_plan_rejected:*`（记录 `blocked_at`）",
     }
     seen = []
     for row in rows:
@@ -98,27 +105,73 @@ def render(summary, title="阶段 8 失败注入矩阵 —— Wave 1 结果", no
             f"{row.get('end_to_end_success')} | {row.get('attribution_ok')} | "
             f"{row.get('elapsed_sec')} |")
     add("")
-    add("## 3. 感知类注入的逐条编辑记录")
+    has_perception = any(row.get("perception_injection") for row in rows)
+    if has_perception:
+        add("## 3. 感知类注入的逐条编辑记录")
+        add("")
+        add("| cell | 编辑 | 基准帧 | 观测 | passed |")
+        add("| --- | --- | --- | --- | --- |")
+        for row in rows:
+            record = row.get("perception_injection")
+            if not record:
+                continue
+            add(f"| {row['cell_id']} | {record.get('edit')} | "
+                f"{record.get('base_outcome')}/{record.get('base_reason')} | "
+                f"{record.get('observed_outcome')}/{record.get('observed_reason')} | "
+                f"{record.get('passed')} |")
+        add("")
+    add(("## 3b. Wave-2 注入的直接证据" if has_perception
+         else "## 3. Wave-2 注入的直接证据"))
     add("")
-    add("| cell | 编辑 | 基准帧 | 观测 | passed |")
-    add("| --- | --- | --- | --- | --- |")
+    add("| cell | 注入证据 | 真实终态子证据 |")
+    add("| --- | --- | --- |")
     for row in rows:
-        record = row.get("perception_injection")
-        if not record:
+        category = row.get("category")
+        if category == "unreachable_grasp":
+            slot = row.get("slot_plan") or {}
+            evidence = (f"slot={slot.get('slot_id')} level={slot.get('level')} "
+                        f"pos={slot.get('position_world_m')} "
+                        f"pickup_y={slot.get('pickup_y')}")
+            attempts = row.get("grasp_attempts") or []
+            detail = (f"root_cause={row.get('root_cause')}; "
+                      f"attempts={[{'attempt': a.get('attempt'), 'failure_reasons': a.get('failure_reasons')} for a in attempts]}")
+        elif category == "navigation_failure":
+            nav = row.get("navigation") or {}
+            evidence = (f"injected goal={nav.get('goal_xy_yaw')} "
+                        f"timeout={nav.get('timeout_sec')}s")
+            contacts = (nav.get("safety_stop") or {}).get("contacts") or []
+            bodies = [c.get("bodies") for c in contacts]
+            detail = (f"raw status={nav.get('raw_waypoint_status')} "
+                      f"raw error={nav.get('raw_waypoint_error')} "
+                      f"arrived={nav.get('arrived_xy_yaw')} "
+                      f"safety_contacts={bodies}")
+        elif category == "placement_failure":
+            variant = row.get("scene_variant") or {}
+            blocker = variant.get("blocker") or {}
+            evidence = (f"blocker={blocker.get('name')} "
+                        f"center={blocker.get('center_world_m')} "
+                        f"half={blocker.get('half_size_m')} "
+                        f"scene_sha={str(variant.get('scene_model_sha256'))[:16]}")
+            plan = row.get("place_plan") or {}
+            candidates = plan.get("candidates") or []
+            rejected = [{'base': c.get('base_xyyaw'), 'reason': c.get('reason'),
+                         'bodies': c.get('bodies'),
+                         'distance_m': c.get('distance_m')}
+                        for c in candidates if not c.get("accepted")]
+            detail = f"blocked_at={plan.get('blocked_at')}; candidates={rejected}"
+        else:
             continue
-        add(f"| {row['cell_id']} | {record.get('edit')} | "
-            f"{record.get('base_outcome')}/{record.get('base_reason')} | "
-            f"{record.get('observed_outcome')}/{record.get('observed_reason')} | "
-            f"{record.get('passed')} |")
+        add(f"| {row['cell_id']} | {evidence} | {detail} |")
     add("")
     add("## 4. 复现")
     add("")
     add("```bash")
+    wave = "2" if wave2 else "1"
     add("# 枚举/干跑（不启动仿真）")
-    add("python3 scripts/matrix_openflex_end_to_end.py --wave 1 --repeats 3 --dry-run")
+    add(f"python3 scripts/matrix_openflex_end_to_end.py --wave {wave} --repeats 3 --dry-run")
     add("")
-    add("# 全量执行 Wave 1（逐 cell 启动同一冻结栈）")
-    add("python3 scripts/matrix_openflex_end_to_end.py --wave 1 --repeats 3 "
+    add(f"# 全量执行 Wave {wave}（逐 cell 启动同一冻结栈）")
+    add(f"python3 scripts/matrix_openflex_end_to_end.py --wave {wave} --repeats 3 "
         "--out-root artifacts/stage8_failure_injection/<run>")
     add("")
     add("# 独立审计：从每个 result.json 重算分母/归因，校验冻结哈希钉，并与 summary 对账")
@@ -141,7 +194,13 @@ def render(summary, title="阶段 8 失败注入矩阵 —— Wave 1 结果", no
         "会以具名失败记录（不制造成功）。")
     add("- 感知类的模糊/遮挡/无效深度由真实停稳帧的**确定性编辑**复现（单红场景无法自然产生），"
         "每条编辑均在 §3 记录；目标缺失/错类为真实帧上的自然颜色拒绝。")
-    add("- 下一步：Wave 2（不可达抓取、导航失败、放置失败）全链路执行，再并入阶段 9 统计。")
+    add("- Wave-2 的交付遮挡体是**派生场景**中的静态几何（冻结资产未改，`derivation.json` "
+        "记录源/派生 SHA 与几何）；导航失败是把 approach 目标注入到右墙 footprint clearance "
+        "内，由真实确定性基线的 action timeout/安全停收口，不声称是正式 Nav2 路线规划结论。")
+    if wave2:
+        add("- 下一步：把 Wave 1+2 合并为阶段 8 完整分母，并入阶段 9 统计。")
+    else:
+        add("- 下一步：Wave 2（不可达抓取、导航失败、放置失败）全链路执行，再并入阶段 9 统计。")
     add("")
     if notes.strip():
         add("## 6. 运行谱系与修正记录")

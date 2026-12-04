@@ -81,6 +81,23 @@ EXPECTED_REASONS: Dict[str, Tuple[str, ...]] = {
 # approach-order variation may succeed or fail; both are recorded and counted.
 CONDITION_CATEGORIES = ("random_slot", "observation_order")
 
+# Wave-2 forced-failure categories (each must fail closed on a named terminal).
+WAVE2_CATEGORIES = ("unreachable_grasp", "navigation_failure", "placement_failure")
+
+# Expected terminal families for the Wave-2 categories.  A trailing ``*`` is a
+# prefix family (the exact phase is kept in ``observed_reason``); everything
+# else is an exact named terminal.  ``no_candidate_with_reachable_ik`` is the
+# real Stage-6 IK gate; the navigation cell injects a goal that is geometrically
+# inside the wall/structure clearance, so either the bounded baseline abort or a
+# MuJoCo safety stop is the honest terminal; the placement cell's trapped
+# release point makes the real place planner reject the plan.
+CATEGORY_EXPECTED_REASONS: Dict[str, Tuple[str, ...]] = {
+    "unreachable_grasp": ("no_candidate_with_reachable_ik",),
+    "navigation_failure": ("approach_failed:unreachable_goal",
+                           "approach_failed:mujoco_safety_stop"),
+    "placement_failure": ("closed_loop:place_plan_rejected:*",),
+}
+
 MATRIX_CELLS: Tuple[Dict[str, str], ...] = (
     {"category": "random_slot", "kind": "scene_variant", "wave": "1"},
     {"category": "observation_order", "kind": "approach_order", "wave": "1"},
@@ -318,6 +335,131 @@ def approach_order_waypoints(pickup_xy_yaw, turn_row_y, offset_m):
     pre_row = min(float(turn_row_y) - offset, float(turn_row_y))
     pre_row = max(pre_row, py + 0.2)
     return [(px, float(turn_row_y), pyaw), (px, pre_row, pyaw), (px, py, pyaw)]
+
+
+def reason_matches(reason, expected):
+    """Match a named terminal against an expected list, allowing ``*`` families."""
+    if not reason:
+        return False
+    for item in expected or ():
+        if item == reason:
+            return True
+        if item.endswith("*") and reason.startswith(item[:-1]):
+            return True
+    return False
+
+
+# Real Stage-6 named terminals that can be the root cause of an unreachable or
+# otherwise un-graspable target.  The first one recorded by the grasp leg is the
+# attributed root cause; the top-level ``upstream_carry_not_successful`` is only
+# the propagation of that root cause.
+GRASP_ROOT_TERMINALS = (
+    "no_candidate_with_reachable_ik",
+    "no_visible_candidate",
+    "not_authorizable",
+    "below_confidence",
+    "target_absent",
+    "wrong_class",
+    "target_occluded",
+    "ambiguous_candidates",
+)
+
+
+def grasp_root_cause(report):
+    """Return the Stage-6 root-cause terminal recorded by the grasp attempts.
+
+    ``EndToEndProbe`` wraps a failed grasp as ``closed_loop:upstream_carry_not_
+    successful``; the actual geometric refusal stays in the grasp attempt's
+    ``failure_reasons`` (and in the nested carry/grasp report).  This helper is
+    pure so the attribution rule is unit-testable without ROS.
+    """
+    attempts = report.get("grasp_attempts") or []
+    for attempt in reversed(attempts):
+        for reason in (attempt.get("failure_reasons") or []):
+            if isinstance(reason, str) and reason in GRASP_ROOT_TERMINALS:
+                return reason
+    closed = report.get("closed_loop") or {}
+    grasp = ((closed.get("carry") or {}).get("grasp")) or {}
+    for reason in (grasp.get("failure_reasons") or []):
+        if isinstance(reason, str) and reason in GRASP_ROOT_TERMINALS:
+            return reason
+    return None
+
+
+def unreachable_goal_waypoints(unreachable_goal):
+    """A single, deliberately unreachable approach goal (Wave-2 navigation cell).
+
+    The goal lies inside the structure/wall clearance, i.e. the deterministic
+    baseline's proportional controller cannot satisfy it without the footprint
+    entering a forbidden region.  The baseline is bounded by its own action
+    timeout, so the cell ends fail-closed rather than driving forever.
+    """
+    return [tuple(float(value) for value in unreachable_goal)]
+
+
+# The frozen delivery surface is the ``thesis_delivery_top`` box (centre
+# (-2.40, 3.60, 0.765), half 0.60 x 0.40).  The audited happy-path release
+# centre is (-1.8525, 3.5991, 0.86); the blocker is a static box resting on the
+# table that occupies that release volume.  It is far behind the delivery base
+# (-1.30, 3.60), so the carry leg stays clear; the real place planner's
+# MuJoCo environment audit / IK rejects the occupied release point.
+DELIVERY_SURFACE_CENTER_TOP = (-2.40, 3.60, 0.765)
+DELIVERY_SURFACE_HALF_XY = (0.60, 0.40)
+HAPPY_PATH_RELEASE_CENTER = (-1.8525, 3.5991, 0.86)
+
+DEFAULT_DELIVERY_BLOCKER = {
+    "name": "stage8_delivery_blocker",
+    "center_world_m": (-1.9300, 3.6000, 0.8650),
+    "half_size_m": (0.1000, 0.0900, 0.1000),
+}
+
+
+def summarize_place_candidates(probe):
+    """Compact per-candidate placement evidence from a place-probe result.
+
+    Keeps the navigation-guard verdict and the contacting body pair, so a
+    blocked-delivery cell can show *why* the real planner had no candidate
+    (the carried object intersecting the injected static blocker), not just the
+    aggregate ``no_valid_base_and_ik_candidate`` terminal.
+    """
+    if not isinstance(probe, dict):
+        return None
+    entries = []
+    for candidate in probe.get("candidates") or []:
+        navigation = candidate.get("navigation") or {}
+        entries.append({
+            "base_xyyaw": candidate.get("base_xyyaw"),
+            "accepted": navigation.get("accepted"),
+            "reason": navigation.get("reason"),
+            "bodies": navigation.get("bodies"),
+            "distance_m": navigation.get("distance_m"),
+            "release_rejected": candidate.get("release_rejected"),
+        })
+    return entries
+
+
+def validate_delivery_blocker(blocker=None):
+    """Keep the blocker resting on the frozen delivery surface and inside it."""
+    blocker = blocker or DEFAULT_DELIVERY_BLOCKER
+    cx, cy, cz = (float(value) for value in blocker["center_world_m"])
+    hx, hy, hz = (float(value) for value in blocker["half_size_m"])
+    surface_x, surface_y, surface_top = DELIVERY_SURFACE_CENTER_TOP
+    half_x, half_y = DELIVERY_SURFACE_HALF_XY
+    errors = []
+    if not (surface_x - half_x <= cx - hx and cx + hx <= surface_x + half_x):
+        errors.append("blocker x band is not inside the delivery surface")
+    if not (surface_y - half_y <= cy - hy and cy + hy <= surface_y + half_y):
+        errors.append("blocker y band is not inside the delivery surface")
+    if abs((cz - hz) - surface_top) > 0.002:
+        errors.append(
+            f"blocker bottom {(cz - hz):.4f} is not on the table top {surface_top:.4f}")
+    # The blocker must occupy the audited release point's volume, otherwise it
+    # would not be a blocked-delivery injection.
+    rx, ry, rz = HAPPY_PATH_RELEASE_CENTER
+    if not (cx - hx <= rx <= cx + hx and cy - hy <= ry <= cy + hy
+            and cz - hz <= rz <= cz + hz):
+        errors.append("blocker does not occupy the audited release centre")
+    return {"ok": not errors, "errors": errors}
 
 
 # --------------------------------------------------------------------------- #

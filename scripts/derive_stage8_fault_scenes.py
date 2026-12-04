@@ -31,8 +31,12 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from openflex_end_to_end_injection import (  # noqa: E402
+    DEFAULT_DELIVERY_BLOCKER,
+    DELIVERY_SURFACE_CENTER_TOP,
+    DELIVERY_SURFACE_HALF_XY,
     object_center_for_product,
     selected_slots,
+    validate_delivery_blocker,
     validate_object_position,
 )
 
@@ -63,8 +67,29 @@ def find_slot(products, slot_id):
     raise KeyError(f"slot_id not found in source manifest: {slot_id}")
 
 
+def _frozen_object_position(frozen):
+    root = ET.parse(frozen / "scene.xml").getroot()
+    world = root.find("worldbody")
+    body = (world.find("body[@name='thesis_object']")
+            if world is not None else None)
+    if body is None:
+        raise ValueError("frozen scene has no thesis_object body")
+    return [float(value) for value in (body.get("pos") or "0 0 0").split()]
+
+
+def _nearest_product(products, position):
+    return min(
+        products,
+        key=lambda item: sum(
+            (float(center) - float(reference)) ** 2
+            for center, reference in zip(
+                object_center_for_product(item, OBJECT_HALF_SIZE_M, SUPPORT_GAP_M),
+                position)))
+
+
 def derive(frozen_dir, source_manifest_path, output_dir, slot_id=None,
-           random_slots=0, seed=20261203, case="random_slot", offset_y=None):
+           random_slots=0, seed=20261203, case="random_slot", offset_y=None,
+           blocker=None):
     frozen = Path(frozen_dir).expanduser().resolve(strict=True)
     output = Path(output_dir).expanduser().resolve()
     if output.exists():
@@ -72,7 +97,16 @@ def derive(frozen_dir, source_manifest_path, output_dir, slot_id=None,
     source_manifest = json.loads(Path(source_manifest_path).read_text())
     products = selected_slots(source_manifest)
 
-    if offset_y is not None:
+    if blocker is not None:
+        # Blocked-delivery derivation: keep the single red object exactly where
+        # the frozen scene has it (the grasp/carry legs stay on the audited
+        # baseline), and add one static box on the frozen delivery surface.
+        blocker = dict(blocker)
+        target = _frozen_object_position(frozen)
+        product = _nearest_product(products, target)
+        slot_meta = {"kind": "frozen_baseline_with_blocker",
+                     "base_slot_id": product.get("slot_id")}
+    elif offset_y is not None:
         # A within-slot jitter applied to the frozen object position.  Only used
         # for the explicit "within-slot jitter" sample; registered slots are
         # preferred for random-slot samples.  The frozen runtime manifest has no
@@ -113,6 +147,12 @@ def derive(frozen_dir, source_manifest_path, output_dir, slot_id=None,
     validation = validate_object_position(target, product, OBJECT_HALF_SIZE_M)
     if not validation["ok"]:
         raise ValueError(f"derived object position invalid: {validation['errors']}")
+    blocker_validation = None
+    if blocker is not None:
+        blocker_validation = validate_delivery_blocker(blocker)
+        if not blocker_validation["ok"]:
+            raise ValueError(
+                f"delivery blocker invalid: {blocker_validation['errors']}")
 
     output.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(frozen, output)
@@ -126,6 +166,20 @@ def derive(frozen_dir, source_manifest_path, output_dir, slot_id=None,
         raise ValueError("frozen scene has no thesis_object body")
     old_pos = [float(value) for value in (body.get("pos") or "0 0 0").split()]
     body.set("pos", vector(target))
+    if blocker is not None:
+        # One static collision body, appended after the frozen world bodies so the
+        # frozen objects keep their indices; the derived scene alone contains it.
+        blocker_body = ET.SubElement(world, "body")
+        blocker_body.set("name", blocker["name"])
+        blocker_body.set("pos", vector(blocker["center_world_m"]))
+        geom = ET.SubElement(blocker_body, "geom")
+        geom.set("name", blocker["name"] + "_geom")
+        geom.set("type", "box")
+        geom.set("size", vector(blocker["half_size_m"]))
+        geom.set("condim", "3")
+        geom.set("friction", "0.5 0.1 0.1")
+        geom.set("contype", "1")
+        geom.set("conaffinity", "1")
     ET.indent(root, space="  ")
     tree.write(scene_path, encoding="utf-8", xml_declaration=True)
 
@@ -162,6 +216,13 @@ def derive(frozen_dir, source_manifest_path, output_dir, slot_id=None,
             "world_mesh_bounds": product.get("world_mesh_bounds"),
         },
         "validation": validation,
+        "blocker": blocker,
+        "blocker_validation": blocker_validation,
+        "edits": ([{"operation": "add_static_box",
+                    "body": blocker["name"],
+                    "center_world_m": list(blocker["center_world_m"]),
+                    "half_size_m": list(blocker["half_size_m"])}]
+                  if blocker is not None else []),
         "frozen_assets_modified": False,
         "physical_verification": False,
     }
@@ -184,10 +245,15 @@ def main():
     parser.add_argument("--random-slots", type=int, default=0)
     parser.add_argument("--seed", type=int, default=20261203)
     parser.add_argument("--offset-y", type=float, default=None)
+    parser.add_argument("--block-delivery", action="store_true",
+                        help="keep the object at its frozen baseline and add the "
+                             "registered delivery-surface blocker")
     args = parser.parse_args()
+    blocker = DEFAULT_DELIVERY_BLOCKER if args.block_delivery else None
     derive(args.frozen_scene_dir, args.source_manifest, args.output_dir,
            slot_id=args.slot_id, random_slots=args.random_slots,
-           seed=args.seed, case=args.case, offset_y=args.offset_y)
+           seed=args.seed, case=args.case, offset_y=args.offset_y,
+           blocker=blocker)
     return 0
 
 

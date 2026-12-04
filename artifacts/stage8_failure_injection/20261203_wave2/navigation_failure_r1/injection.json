@@ -1,0 +1,19 @@
+{
+  "category": "navigation_failure",
+  "cell_id": "navigation_failure#1",
+  "repeat": 1,
+  "kind": "unreachable_goal",
+  "mechanism": "unreachable_goal",
+  "color": "red",
+  "expected_reasons": [
+    "approach_failed:unreachable_goal",
+    "approach_failed:mujoco_safety_stop"
+  ],
+  "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+  "unreachable_goal": [
+    2.9,
+    3.6,
+    0.0
+  ],
+  "nav_timeout_sec": 12
+}

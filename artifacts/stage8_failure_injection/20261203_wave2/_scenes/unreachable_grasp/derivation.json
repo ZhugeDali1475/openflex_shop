@@ -1,0 +1,61 @@
+{
+  "scope": "stage8_failure_injection_scene_derivation_NOT_FROZEN_ASSET",
+  "case": "unreachable_grasp",
+  "frozen_source_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+  "frozen_scene_sha256": "6db3a9bfad3fa6f937856521ece259e06fe1efc578db858251cb630a82257995",
+  "derived_scene_sha256": "33467fe6bd3b99368224359fac42379e4379b9a944738668cdb8d2878aff2075",
+  "object_body": "thesis_object",
+  "old_position_world_m": [
+    0.9475,
+    0.53,
+    0.943
+  ],
+  "new_position_world_m": [
+    0.9475000000000001,
+    1.83,
+    1.343
+  ],
+  "slot": {
+    "kind": "registered_slot",
+    "slot_id": "sim_shelf2_neg_L3_slot3"
+  },
+  "source_product": {
+    "slot_id": "sim_shelf2_neg_L3_slot3",
+    "shelf_id": "shelf_group_2",
+    "face": "neg",
+    "level": 3,
+    "support_bounds": {
+      "min": [
+        0.7975000000000001,
+        0.2499999999999999,
+        1.24
+      ],
+      "max": [
+        1.0975000000000001,
+        2.11,
+        1.26
+      ]
+    },
+    "world_mesh_bounds": {
+      "min": [
+        0.8414564982019784,
+        1.8019080002761874,
+        1.261
+      ],
+      "max": [
+        1.0535435017980217,
+        1.858091999723813,
+        1.4118260126504478
+      ]
+    }
+  },
+  "validation": {
+    "ok": true,
+    "errors": []
+  },
+  "blocker": null,
+  "blocker_validation": null,
+  "edits": [],
+  "frozen_assets_modified": false,
+  "physical_verification": false
+}

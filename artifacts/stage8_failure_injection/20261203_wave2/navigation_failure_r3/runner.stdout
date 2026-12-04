@@ -1,0 +1,12 @@
+navigation action timeout: 12.0s
+{"frozen_config": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9/runtime.yaml", "output": "/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/navigation_failure_r3/bridge_params.yaml", "inactive_arm_park_positions": [-0.726, -3.121, -1.42, 0.15, 0.0, 0.0, 0.0]}
+=== pre-flight cleanup ===
+=== launching v9 MuJoCo bridge from /home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9 at home (0.0, 3.6, -1.5707963267948966) ===
+=== launching move_group ===
+=== launching velocity_arbiter + sim_navigation baseline ===
+=== running matrix probe (mode=execute, injection=injection.json) ===
+/home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/navigation_failure_r3/result.json
+=== result ===
+{'category': 'navigation_failure', 'observed_reason': 'approach_failed:mujoco_safety_stop', 'expected_reasons': ['approach_failed:unreachable_goal', 'approach_failed:mujoco_safety_stop'], 'attribution_ok': True, 'end_to_end_success': False, 'fail_closed': True, 'failure_reasons': ['approach_failed:mujoco_safety_stop']}
+
+=== done: /home/wgb/openflex_shop/artifacts/stage8_failure_injection/20261203_wave2/navigation_failure_r3 ===
