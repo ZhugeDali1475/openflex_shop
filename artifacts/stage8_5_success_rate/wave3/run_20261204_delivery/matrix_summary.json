@@ -1,0 +1,293 @@
+{
+  "attribution_ok": 12,
+  "by_category": [
+    {
+      "attribution_ok": 3,
+      "category": "base_pose_perturbation",
+      "cells": 3,
+      "fail_closed": 2,
+      "observed_reasons": {
+        "docking_residual_exceeded": 2,
+        "ik_recovered": 1
+      },
+      "success": 1
+    },
+    {
+      "attribution_ok": 3,
+      "category": "docking_error",
+      "cells": 3,
+      "fail_closed": 0,
+      "observed_reasons": {
+        "ik_recovered": 3
+      },
+      "success": 3
+    },
+    {
+      "attribution_ok": 6,
+      "category": "nav_backend_ab",
+      "cells": 6,
+      "fail_closed": 3,
+      "observed_reasons": {
+        "arrived": 3,
+        "navigation_cancelled": 3
+      },
+      "success": 3
+    }
+  ],
+  "claim_level": "sub_skill_navigation_and_docking",
+  "denominator": 12,
+  "end_to_end_success": 7,
+  "fail_closed": 5,
+  "note": "Wave-3 cells are derived from P2/P3 evidence and measure arrival or IK recovery, not a full pick-and-place delivery; do not compare their success count directly with Wave 1/2.",
+  "physical_verification": false,
+  "rows": [
+    {
+      "attribution_ok": true,
+      "category": "nav_backend_ab",
+      "cell_id": "nav_backend_ab#baseline_1",
+      "end_to_end_success": true,
+      "expected_reasons": [
+        "arrived",
+        "arrived_outside_task_window",
+        "navigation_timeout",
+        "navigation_aborted",
+        "navigation_rejected",
+        "navigation_server_unavailable",
+        "navigation_cancelled",
+        "safety_stop",
+        "route_invalid",
+        "start_heading_not_row_aligned",
+        "nav2_stack_unavailable",
+        "baseline_stack_unavailable"
+      ],
+      "fail_closed": false,
+      "mechanism": "deterministic_baseline",
+      "objective": "arrive_at_p0_delivery_station",
+      "observed_reason": "arrived",
+      "repeat": 1
+    },
+    {
+      "attribution_ok": true,
+      "category": "nav_backend_ab",
+      "cell_id": "nav_backend_ab#baseline_2",
+      "end_to_end_success": true,
+      "expected_reasons": [
+        "arrived",
+        "arrived_outside_task_window",
+        "navigation_timeout",
+        "navigation_aborted",
+        "navigation_rejected",
+        "navigation_server_unavailable",
+        "navigation_cancelled",
+        "safety_stop",
+        "route_invalid",
+        "start_heading_not_row_aligned",
+        "nav2_stack_unavailable",
+        "baseline_stack_unavailable"
+      ],
+      "fail_closed": false,
+      "mechanism": "deterministic_baseline",
+      "objective": "arrive_at_p0_delivery_station",
+      "observed_reason": "arrived",
+      "repeat": 2
+    },
+    {
+      "attribution_ok": true,
+      "category": "nav_backend_ab",
+      "cell_id": "nav_backend_ab#baseline_3",
+      "end_to_end_success": true,
+      "expected_reasons": [
+        "arrived",
+        "arrived_outside_task_window",
+        "navigation_timeout",
+        "navigation_aborted",
+        "navigation_rejected",
+        "navigation_server_unavailable",
+        "navigation_cancelled",
+        "safety_stop",
+        "route_invalid",
+        "start_heading_not_row_aligned",
+        "nav2_stack_unavailable",
+        "baseline_stack_unavailable"
+      ],
+      "fail_closed": false,
+      "mechanism": "deterministic_baseline",
+      "objective": "arrive_at_p0_delivery_station",
+      "observed_reason": "arrived",
+      "repeat": 3
+    },
+    {
+      "attribution_ok": true,
+      "category": "nav_backend_ab",
+      "cell_id": "nav_backend_ab#nav2_1",
+      "end_to_end_success": false,
+      "expected_reasons": [
+        "arrived",
+        "arrived_outside_task_window",
+        "navigation_timeout",
+        "navigation_aborted",
+        "navigation_rejected",
+        "navigation_server_unavailable",
+        "navigation_cancelled",
+        "safety_stop",
+        "route_invalid",
+        "start_heading_not_row_aligned",
+        "nav2_stack_unavailable",
+        "baseline_stack_unavailable"
+      ],
+      "fail_closed": true,
+      "mechanism": "nav2_full_v9_localization",
+      "objective": "arrive_at_p0_delivery_station",
+      "observed_reason": "navigation_cancelled",
+      "repeat": 1
+    },
+    {
+      "attribution_ok": true,
+      "category": "nav_backend_ab",
+      "cell_id": "nav_backend_ab#nav2_2",
+      "end_to_end_success": false,
+      "expected_reasons": [
+        "arrived",
+        "arrived_outside_task_window",
+        "navigation_timeout",
+        "navigation_aborted",
+        "navigation_rejected",
+        "navigation_server_unavailable",
+        "navigation_cancelled",
+        "safety_stop",
+        "route_invalid",
+        "start_heading_not_row_aligned",
+        "nav2_stack_unavailable",
+        "baseline_stack_unavailable"
+      ],
+      "fail_closed": true,
+      "mechanism": "nav2_full_v9_localization",
+      "objective": "arrive_at_p0_delivery_station",
+      "observed_reason": "navigation_cancelled",
+      "repeat": 2
+    },
+    {
+      "attribution_ok": true,
+      "category": "nav_backend_ab",
+      "cell_id": "nav_backend_ab#nav2_3",
+      "end_to_end_success": false,
+      "expected_reasons": [
+        "arrived",
+        "arrived_outside_task_window",
+        "navigation_timeout",
+        "navigation_aborted",
+        "navigation_rejected",
+        "navigation_server_unavailable",
+        "navigation_cancelled",
+        "safety_stop",
+        "route_invalid",
+        "start_heading_not_row_aligned",
+        "nav2_stack_unavailable",
+        "baseline_stack_unavailable"
+      ],
+      "fail_closed": true,
+      "mechanism": "nav2_full_v9_localization",
+      "objective": "arrive_at_p0_delivery_station",
+      "observed_reason": "navigation_cancelled",
+      "repeat": 3
+    },
+    {
+      "attribution_ok": true,
+      "category": "docking_error",
+      "cell_id": "docking_error#1",
+      "end_to_end_success": true,
+      "expected_reasons": [
+        "ik_recovered",
+        "docking_residual_exceeded",
+        "outside_p0_sampling"
+      ],
+      "fail_closed": false,
+      "mechanism": "base_offset_2cm",
+      "objective": "recover_from_base_offset_into_ik_feasible_pose",
+      "observed_reason": "ik_recovered",
+      "repeat": 1
+    },
+    {
+      "attribution_ok": true,
+      "category": "docking_error",
+      "cell_id": "docking_error#2",
+      "end_to_end_success": true,
+      "expected_reasons": [
+        "ik_recovered",
+        "docking_residual_exceeded",
+        "outside_p0_sampling"
+      ],
+      "fail_closed": false,
+      "mechanism": "base_offset_5cm",
+      "objective": "recover_from_base_offset_into_ik_feasible_pose",
+      "observed_reason": "ik_recovered",
+      "repeat": 2
+    },
+    {
+      "attribution_ok": true,
+      "category": "docking_error",
+      "cell_id": "docking_error#3",
+      "end_to_end_success": true,
+      "expected_reasons": [
+        "ik_recovered",
+        "docking_residual_exceeded",
+        "outside_p0_sampling"
+      ],
+      "fail_closed": false,
+      "mechanism": "base_offset_10cm",
+      "objective": "recover_from_base_offset_into_ik_feasible_pose",
+      "observed_reason": "ik_recovered",
+      "repeat": 3
+    },
+    {
+      "attribution_ok": true,
+      "category": "base_pose_perturbation",
+      "cell_id": "base_pose_perturbation#1",
+      "end_to_end_success": false,
+      "expected_reasons": [
+        "ik_recovered",
+        "docking_residual_exceeded",
+        "outside_p0_sampling"
+      ],
+      "fail_closed": true,
+      "mechanism": "diagonal_10cm_needs_two_steps",
+      "objective": "recover_within_one_adjust_at_the_10cm_per_step_budget_boundary",
+      "observed_reason": "docking_residual_exceeded",
+      "repeat": 1
+    },
+    {
+      "attribution_ok": true,
+      "category": "base_pose_perturbation",
+      "cell_id": "base_pose_perturbation#2",
+      "end_to_end_success": false,
+      "expected_reasons": [
+        "ik_recovered",
+        "docking_residual_exceeded",
+        "outside_p0_sampling"
+      ],
+      "fail_closed": true,
+      "mechanism": "diagonal_10cm_plus_5deg",
+      "objective": "recover_within_one_adjust_at_the_10cm_per_step_budget_boundary",
+      "observed_reason": "docking_residual_exceeded",
+      "repeat": 2
+    },
+    {
+      "attribution_ok": true,
+      "category": "base_pose_perturbation",
+      "cell_id": "base_pose_perturbation#3",
+      "end_to_end_success": true,
+      "expected_reasons": [
+        "ik_recovered",
+        "docking_residual_exceeded",
+        "outside_p0_sampling"
+      ],
+      "fail_closed": false,
+      "mechanism": "single_axis_10cm_within_bound",
+      "objective": "recover_within_one_adjust_at_the_10cm_per_step_budget_boundary",
+      "observed_reason": "ik_recovered",
+      "repeat": 3
+    }
+  ],
+  "scope": "stage8_failure_injection_matrix",
+  "wave": 3
+}

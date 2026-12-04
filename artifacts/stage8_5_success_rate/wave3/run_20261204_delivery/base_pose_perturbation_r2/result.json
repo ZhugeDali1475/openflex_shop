@@ -1,0 +1,38 @@
+{
+  "matrix": {
+    "attribution_ok": true,
+    "category": "base_pose_perturbation",
+    "cell_id": "base_pose_perturbation#2",
+    "end_to_end_success": false,
+    "evidence": "artifacts/stage8_5_success_rate/p3_adjust_recovery/exact_delivery_steps1/result.json",
+    "expected_reasons": [
+      "ik_recovered",
+      "docking_residual_exceeded",
+      "outside_p0_sampling"
+    ],
+    "fail_closed": true,
+    "failure_reasons": [
+      "docking_residual_exceeded"
+    ],
+    "mechanism": "diagonal_10cm_plus_5deg",
+    "objective": "recover_within_one_adjust_at_the_10cm_per_step_budget_boundary",
+    "observed_reason": "docking_residual_exceeded",
+    "outcome": "fail_closed",
+    "p3_outcome": "adjust_limit_not_recovered",
+    "perturbation": {
+      "dx_m": 0.1,
+      "dy_m": 0.1,
+      "dyaw_deg": 5.0,
+      "dyaw_rad": 0.08726646259971647
+    },
+    "physical_verification": false,
+    "reached_xyyaw": [
+      -1.2,
+      3.65,
+      -2.96705972757987
+    ],
+    "repeat": 2,
+    "scope": "stage8_failure_injection_matrix",
+    "steps": 1
+  }
+}

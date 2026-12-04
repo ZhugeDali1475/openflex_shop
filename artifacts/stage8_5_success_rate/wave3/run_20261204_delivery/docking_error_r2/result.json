@@ -1,0 +1,36 @@
+{
+  "matrix": {
+    "attribution_ok": true,
+    "category": "docking_error",
+    "cell_id": "docking_error#2",
+    "end_to_end_success": true,
+    "evidence": "artifacts/stage8_5_success_rate/p3_adjust_recovery/exact_delivery_steps2/result.json",
+    "expected_reasons": [
+      "ik_recovered",
+      "docking_residual_exceeded",
+      "outside_p0_sampling"
+    ],
+    "fail_closed": false,
+    "failure_reasons": [],
+    "mechanism": "base_offset_5cm",
+    "objective": "recover_from_base_offset_into_ik_feasible_pose",
+    "observed_reason": "ik_recovered",
+    "outcome": "success",
+    "p3_outcome": "recovered_ik_feasible",
+    "perturbation": {
+      "dx_m": 0.05,
+      "dy_m": 0.0,
+      "dyaw_deg": 0.0,
+      "dyaw_rad": 0.0
+    },
+    "physical_verification": false,
+    "reached_xyyaw": [
+      -1.3,
+      3.55,
+      -3.0543261901795864
+    ],
+    "repeat": 2,
+    "scope": "stage8_failure_injection_matrix",
+    "steps": 1
+  }
+}
