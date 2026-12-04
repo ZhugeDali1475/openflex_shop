@@ -205,6 +205,13 @@ def plan_recovery(error: Mapping, xy_tolerance_m: float,
                    gain_xy: float = 1.0, gain_yaw: float = 1.0) -> dict:
     """Turn an arrival error into a bounded sequence of corrective nudges.
 
+    ``error`` is the :func:`pose_error` convention -- *target minus measured*,
+    already expressed in the target frame -- so a correction moves the base
+    **towards** the target and therefore has the same sign as the error.  (An
+    earlier version negated it, which drove the base away from the target; the
+    wrapper's ``dock_to_shelf`` feeds :func:`pose_error` straight in, so the sign
+    is load-bearing.)
+
     Returns ``steps`` (each a body-frame delta) and the residual that remains if
     every step is applied exactly.  A residual outside the window means the
     cerebellum must ask the brain for a re-observation instead of pretending the
@@ -212,23 +219,32 @@ def plan_recovery(error: Mapping, xy_tolerance_m: float,
     """
     if max_steps <= 0:
         raise ValueError("max_steps must be positive")
-    dx = -float(error["dx_m"]) * gain_xy
-    dy = -float(error["dy_m"]) * gain_xy
-    dyaw = -float(error["dyaw_rad"]) * gain_yaw
+    dx = float(error["dx_m"]) * gain_xy
+    dy = float(error["dy_m"]) * gain_xy
+    dyaw = float(error["dyaw_rad"]) * gain_yaw
     steps = []
     remaining_xy = math.hypot(dx, dy)
     remaining_yaw = abs(dyaw)
     for index in range(max_steps):
         if remaining_xy <= 1.0e-9 and remaining_yaw <= 1.0e-9:
             break
-        step_xy = math.hypot(dx, dy)
+        # ``dx``/``dy`` live in the *target* frame, but ``compose_adjust`` (and
+        # the base) consume body-frame deltas at the *current* heading.  Rotating
+        # by the remaining yaw error is what makes an exact correction exact;
+        # skipping it leaves an ~10 cm * sin(dyaw) sideways bias.
+        cos_yaw, sin_yaw = math.cos(dyaw), math.sin(dyaw)
+        body_dx = cos_yaw * dx - sin_yaw * dy
+        body_dy = sin_yaw * dx + cos_yaw * dy
+        step_xy = math.hypot(body_dx, body_dy)
         scale = (MAX_ADJUST_XY_M / step_xy) if step_xy > MAX_ADJUST_XY_M else 1.0
         yaw_scale = (MAX_ADJUST_YAW_RAD / abs(dyaw)) if abs(dyaw) > MAX_ADJUST_YAW_RAD else 1.0
-        applied = {"dx_m": dx * scale, "dy_m": dy * scale, "dyaw_rad": dyaw * yaw_scale,
-                   "index": index}
+        applied = {"dx_m": body_dx * scale, "dy_m": body_dy * scale,
+                   "dyaw_rad": dyaw * yaw_scale, "index": index}
         steps.append(applied)
-        dx -= applied["dx_m"]
-        dy -= applied["dy_m"]
+        # Map the applied body-frame delta back into the target frame before
+        # subtracting it from the remaining error.
+        dx -= cos_yaw * applied["dx_m"] + sin_yaw * applied["dy_m"]
+        dy -= -sin_yaw * applied["dx_m"] + cos_yaw * applied["dy_m"]
         dyaw -= applied["dyaw_rad"]
         remaining_xy = math.hypot(dx, dy)
         remaining_yaw = abs(dyaw)

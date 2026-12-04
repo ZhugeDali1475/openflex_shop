@@ -83,13 +83,15 @@ def test_classify_navigation_distinguishes_outside_window():
 
 
 def test_plan_recovery_steps_toward_target_and_reports_residual():
+    # ``error`` is pose_error's target-minus-measured convention, so the step has
+    # the same sign as the error: it moves towards the target, not away from it.
     error = {"dx_m": 0.25, "dy_m": 0.0, "distance_m": 0.25,
              "dyaw_rad": 0.0, "dyaw_deg": 0.0}
     plan = mc.plan_recovery(error, xy_tolerance_m=0.005, yaw_tolerance_rad=0.005,
                             max_steps=2)
     assert plan["steps"]
     assert len(plan["steps"]) == 2
-    assert plan["steps"][0]["dx_m"] < 0.0
+    assert plan["steps"][0]["dx_m"] > 0.0
     assert plan["residual_xy_m"] == pytest.approx(0.05, abs=1e-9)
     assert plan["requires_reobservation"] is True
 
@@ -100,9 +102,47 @@ def test_plan_recovery_is_bounded_and_never_exceeds_window():
     plan = mc.plan_recovery(error, xy_tolerance_m=0.005, yaw_tolerance_rad=0.005,
                             max_steps=2)
     assert len(plan["steps"]) == 1
-    assert plan["steps"][0]["dx_m"] == pytest.approx(-0.03)
-    assert plan["steps"][0]["dyaw_rad"] == pytest.approx(-0.04)
+    # The correction is rotated from the target frame into the body frame.
+    assert plan["steps"][0]["dx_m"] == pytest.approx(0.0308, abs=1e-4)
+    assert plan["steps"][0]["dy_m"] == pytest.approx(-0.0188, abs=1e-4)
+    assert plan["steps"][0]["dyaw_rad"] == pytest.approx(0.04)
     assert plan["requires_reobservation"] is False
+
+
+def test_plan_recovery_body_frame_rotation_lands_exactly():
+    # With a yaw error the target-frame correction must be rotated into the body
+    # frame; otherwise compose_adjust leaves an ~10 cm * sin(dyaw) sideways bias.
+    measured = [0.0, 0.0, 0.0]
+    target = [0.10, -0.10, math.radians(5.0)]
+    error = mc.pose_error(measured, target)
+    plan = mc.plan_recovery(error, xy_tolerance_m=0.005,
+                            yaw_tolerance_rad=math.radians(0.5), max_steps=2)
+    pose = measured
+    for step in plan["steps"]:
+        pose = mc.compose_adjust(pose, step["dx_m"], step["dy_m"],
+                                 step["dyaw_rad"])["target_xyyaw"]
+    after = mc.pose_error(pose, target)
+    assert after["distance_m"] <= 0.005
+    assert abs(after["dyaw_rad"]) <= math.radians(0.5)
+
+
+def test_plan_recovery_actually_reduces_the_pose_error():
+    # Regression guard for the inverted-sign bug: applying the planned steps via
+    # compose_adjust must move the measured pose *closer* to the target.
+    measured = [0.0, 0.0, 0.0]
+    target = [0.06, -0.03, math.radians(4.0)]
+    error = mc.pose_error(measured, target)
+    plan = mc.plan_recovery(error, xy_tolerance_m=0.005,
+                            yaw_tolerance_rad=math.radians(0.5), max_steps=2)
+    pose = measured
+    for step in plan["steps"]:
+        pose = mc.compose_adjust(pose, step["dx_m"], step["dy_m"],
+                                 step["dyaw_rad"])["target_xyyaw"]
+    before = mc.pose_error(measured, target)
+    after = mc.pose_error(pose, target)
+    assert after["distance_m"] < before["distance_m"]
+    assert abs(after["dyaw_rad"]) < abs(before["dyaw_rad"])
+    assert after["distance_m"] <= 0.005 + 1e-9
 
 
 def test_plan_recovery_can_finish_inside_window():
