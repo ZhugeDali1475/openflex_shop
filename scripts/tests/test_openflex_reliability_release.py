@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 import sys
 
+import mujoco
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,6 +19,9 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import openflex_reliability_release as rel  # noqa: E402
 import openflex_derived_place_probe as derived_place  # noqa: E402
 
+SCENE_MODEL = (ROOT / 'local_dependencies' / 'openflex_thesis'
+               / 'retail_fixture_single_red_runtime_20261116_left_v9'
+               / 'scene.xml')
 SURFACE = (-2.40, 3.60, 0.765)
 HALF_XY = (0.60, 0.40)
 OBJECT_HALF = (0.035, 0.03, 0.08)
@@ -157,3 +161,28 @@ def test_derived_place_loader_exposes_d1d_constants_and_compiles():
     assert place_class.d1d_preplace_safety_lift_m == pytest.approx(0.005)
     # The generated class keeps the frozen planner's run() entry point.
     assert callable(getattr(place_class, 'run', None))
+
+
+def test_derived_place_d1e_ranks_yaw_candidates_by_joint_margin():
+    source, _ = derived_place.patched_source()
+    # D1-e collects every both-feasible yaw, scores it and keeps a bounded set.
+    assert 'd1e_candidates.append((' in source
+    assert "entry['place_candidate_margins']" in source
+    assert 'D1E_JOINT_MARGIN(' in source
+    assert 'd1e_candidates = d1e_candidates[:D1E_MAX_CANDIDATES]' in source
+    # The candidate still requires both the preplace and place IK to resolve.
+    assert source.count('if before is None or lowered is None:') == 1
+    assert derived_place.D1E_MAX_CANDIDATES == 4
+
+
+def test_derived_place_loader_exposes_d1e_and_joint_margin_helper():
+    place_class, _ = derived_place.load_patched_place_class()
+    assert place_class.d1e_max_candidates == 4
+    # ``joint_limit_margin`` returns the minimum distance to a limited joint end.
+    model = mujoco.MjModel.from_xml_path(str(SCENE_MODEL))
+    margin = derived_place.joint_limit_margin(
+        model, ['lift_joint'], [0.0])
+    # lift_joint range [-0.65, 0.30] -> min(0.65, 0.30) = 0.30.
+    assert margin == pytest.approx(0.30)
+    # A joint not in the model is ignored rather than raising.
+    assert derived_place.joint_limit_margin(model, ['nope'], [0.0]) == 0.0

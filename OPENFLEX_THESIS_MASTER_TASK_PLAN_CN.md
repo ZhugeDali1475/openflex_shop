@@ -823,7 +823,7 @@ E1 不依赖真实机械臂抓取，因此可以单独运行，但不能用 E1 �
 Nav2 standoff + P3 接入 → NL/技能层/v9 接线）。** 在成功率与失败谱实质改善前，不进入阶段 9 论文统计；
 所有失败仍计入分母并具名归因。D1 先修撤臂垂直提取与释放几何；D2 再把「Nav2 到 standoff + P3 微调」
 接入端到端；D3 最后打通自然语言→技能层→v9 纯视觉后端。
-**阶段 8.6 进展：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）、D1-d（2026-12-05）已完成。** D1-b 首跑暴露 P0 标称交付格带 1 次记录接触而被加严接触门误拒，已修为“迁到最近无接触可行格”，修正后端到端跑通（`20261205_run3` 成功、`run2` 撤臂基础设施中断计入分母）。D1-c（释放几何重定义）以派生 P0 交付图确认更低释放点可达（`d1c_low` 23/125、`d1c_low_deep` 27/125，源图 SHA `0786ca1d…`），并新增派生规划探针 `scripts/probe_openflex_release_place.py` + `scripts/openflex_derived_place_probe.py`：读取冻结 `probe_openflex_place_trajectory.py` 源码、校验冻结 SHA `f029f8f9…`，以一处字节精确补丁把 yaw 搜索改为“preplace **与** place 均解出才接受该 yaw”，其余逐字节等同冻结源码（0 规划漂移）；`20261205_d1c_run5` 端到端跑通：边缘余量 `2.648 cm ≥ 2 cm`、落差 `2 mm ≤ 2 mm`、倾角 `0.0°`。D1-d（台面间隙守卫）在同一派生探针上再追加一处字节精确补丁：审计期把 `thesis_delivery_top` 的 `geom_margin` 临时抬到 `2 mm` 保留带、任何机器人连杆进入即具名拒绝（`table_clearance`），并把 preplace 接近目标抬高 `5 mm`（两项均**只加严不放宽**）；`20261205_d1d_run1..4` 连续 **4/4** 端到端成功、`safety_stop=null`、0 次 `right_link4` 擦台停（`MUJOCO_SAFETY_STOP=0`）。下一步 D1-e（放置候选选择），其后 D2、D3，最后做 D1 总验收（新分母 ≥15，建议 ≥20）。
+**阶段 8.6 进展：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）、D1-d（2026-12-05）、D1-e（2026-12-05，含 D1 总验收新分母 20 → `19/20`）已完成。** D1-b 首跑暴露 P0 标称交付格带 1 次记录接触而被加严接触门误拒，已修为“迁到最近无接触可行格”，修正后端到端跑通（`20261205_run3` 成功、`run2` 撤臂基础设施中断计入分母）。D1-c（释放几何重定义）以派生 P0 交付图确认更低释放点可达（`d1c_low` 23/125、`d1c_low_deep` 27/125，源图 SHA `0786ca1d…`），并新增派生规划探针 `scripts/probe_openflex_release_place.py` + `scripts/openflex_derived_place_probe.py`：读取冻结 `probe_openflex_place_trajectory.py` 源码、校验冻结 SHA `f029f8f9…`，以一处字节精确补丁把 yaw 搜索改为“preplace **与** place 均解出才接受该 yaw”，其余逐字节等同冻结源码（0 规划漂移）；`20261205_d1c_run5` 端到端跑通：边缘余量 `2.648 cm ≥ 2 cm`、落差 `2 mm ≤ 2 mm`、倾角 `0.0°`。D1-d（台面间隙守卫）在同一派生探针上再追加一处字节精确补丁：审计期把 `thesis_delivery_top` 的 `geom_margin` 临时抬到 `2 mm` 保留带、任何机器人连杆进入即具名拒绝（`table_clearance`），并把 preplace 接近目标抬高 `5 mm`（两项均**只加严不放宽**）；`20261205_d1d_run1..4` 连续 **4/4** 端到端成功、`safety_stop=null`、0 次 `right_link4` 擦台停（`MUJOCO_SAFETY_STOP=0`）。D1-e（放置候选选择）已完成（2026-12-05）：新增 ROS-free 候选排序模块 + 派生探针第三处字节精确补丁（按关节裕度/可操作度选“最佳条件格”，保留有界重试 ≤4 并逐次记录、耗尽具名 `place_plan_rejected`），`20261205_d1e_run1` 端到端成功、边缘余量 `26.133 mm`、`safety_stop=null`，离线 46 passed；D1 总验收（同一冻结场景/同起点、新分母 20）已完成：**19/20 = 95% 端到端成功**（基线 happy-path `2/15`），唯一失败为具名 `closed_loop:place_plan_rejected:place_collision_audit`（用满 4 次有界重试），20/20 `safety_stop=null`、0 擦台停、边缘余量 `≥26.13 mm`、冻结哈希不变。下一步 D2、D3。
 
 阶段 2 已按 §8 选项 b 收口为 **6/12**：冻结地图与 known-map profile 保持不动（静态完整 footprint 门 `free=12/unknown=0/occupied=0`），group-1 六个观察位记为具名路线不可达失败，启动门已从 footprint-free 收紧为 route-reachable（`validate_navigation_reachability()`，只驱动 `reachable_viewpoints()`）。仍不扩展未知地图探索，也不更新冻结 profile。
 
@@ -1033,6 +1033,25 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
   的缺口；5 mm 抬升使部分运行 preplace 间隙较基线略低（仍远高于 2 mm，非回退）。D1 累计分母 `1+3+7+4=15`（≥15 下限），
   但这是 D1-d 机制验证，不是 D1 总验收的“同一冻结场景/同起点新分母 ≥15（建议 ≥20）”；D1-e、D2、D3 未开始；
   `physical_verification=false`。证据 `artifacts/stage8_6_reliability/d1_place_release/D1D_RESULTS_CN.md`。
+- **2026-12-05 阶段 8.6 D1-e 完成（按 P0 关节裕度/可操作度选择放置候选 + 有界重试逐次记录；仅仿真，冻结探针/资产未改）**：
+  新增 ROS-free 模块 `scripts/openflex_reliability_candidates.py`：在 **D1-b 同一可行门与同一有界窗口**内，对无接触
+  可行 P0 格按 `0.6×归一化关节裕度 + 0.4×归一化可操作度` 评分排序，返回有界（`≤4`）有序候选并选“最佳条件格”作停靠
+  目标（**只在 D1-b 已接受的格中做选择，未放宽任何可行门**）；派生规划探针 `scripts/openflex_derived_place_probe.py`
+  追加第三处字节精确补丁：保持冻结 yaw 顺序与 IK/合法性门，改为对全部候选 yaw 求解、按 `place` 解的最小关节限位裕度
+  （`D1E_JOINT_MARGIN`，用冻结 MuJoCo `jnt_range`）排序取最佳（候选集 `≤4`）。`ReliabilityProbe` 默认启用 D1-e
+  （`--disable-d1e`/`--d1e-max-candidates`），逐尝试记录 `d1e_attempt`/`d1e_outcome`/候选集，耗尽具名
+  `place_plan_rejected`。实测停靠目标由 D1-b“最近”格 `(-1.31,3.54,3.2289)`（裕度 `0.0204 rad`，近邻可行格中最低）
+  改为最佳格 `(-1.31,3.53,3.2463)`（裕度 `0.0467 rad`，约 `2.29×`，偏移 `2.236 cm/1.0°`，仍在 D1-b 窗口内）；
+  `20261205_d1e_run1` 端到端成功：边缘余量 `26.133 mm ≥ 20 mm`、落差 `2 mm`、撤臂后位移 `4.34e-12 m`、倾角 `0.0°`、
+  `place_paths_valid=true`、`blocked_at=null`、`d1e_outcome=place_plan_ready`、`place_status.verified=true`、
+  `release_status=verified`、`safety_stop=null`。离线测试 **46 passed**（D1-a 8 + D1-b 17 + D1-c 10 + D1-d 2 + D1-e 9）。
+  **边界**：候选评分（0.6/0.4 权重）为启发式；yaw 排序只在“双可行”yaw 间重排，单可行 yaw 时该排序退化；排序只在
+  D1-b 已接受格内、窗口不变、**不放宽任何门**；全部 `physical_verification=false`。证据
+  `artifacts/stage8_6_reliability/d1_place_release/D1E_RESULTS_CN.md`。**D1 总验收**（同一冻结场景/同起点、新分母 20）
+  随本项一并执行：**19/20 = 95% 端到端成功**（相对基线 `2/15` 实质提升），失败谱收窄为单一具名
+  `closed_loop:place_plan_rejected:place_collision_audit`（`run6` 用满 4 次有界重试，无有效计划即 fail-closed）；
+  20/20 `safety_stop=null`、0 次擦台停、边缘余量 `26.134–26.153 mm`、`physical_verification=false`、冻结哈希不变。
+  结果并入 `D1E_RESULTS_CN.md` §6.2/§7。
 
 ### 当前第一优先级
 
@@ -1046,7 +1065,7 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 ### 后续顺序
 
 1. ~~接通视觉目标到抓取后端的实际链路（阶段 5：由在线 `TargetObservation` 生成 plan-only 请求）~~ **已完成**；
-2. ~~执行抓取与独立附着验证（阶段 6）~~ **已完成**；~~携物导航、放置/释放和端到端闭环（阶段 7–8）~~ **阶段 7（7a+7b）与阶段 8 happy-path 首个贯通均已完成**；阶段 8 Wave-1 与 Wave-2 失败注入矩阵均已完成；**阶段 8.5（P0–P4 成功率提升）已完成**（P0 可行域图、P1 多段导航、P2 Nav2 A/B、P3 调姿恢复、P4 Wave 3 矩阵）；**阶段 8.6（D1–D3 端到端可靠性收口与主链路接线）进行中：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）、D1-d（2026-12-05）已完成，D1-e、D2、D3 待办**；完成后再进入阶段 9（合并完整分母、统计与论文证据）；
+2. ~~执行抓取与独立附着验证（阶段 6）~~ **已完成**；~~携物导航、放置/释放和端到端闭环（阶段 7–8）~~ **阶段 7（7a+7b）与阶段 8 happy-path 首个贯通均已完成**；阶段 8 Wave-1 与 Wave-2 失败注入矩阵均已完成；**阶段 8.5（P0–P4 成功率提升）已完成**（P0 可行域图、P1 多段导航、P2 Nav2 A/B、P3 调姿恢复、P4 Wave 3 矩阵）；**阶段 8.6（D1–D3 端到端可靠性收口与主链路接线）进行中：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）、D1-d（2026-12-05）、D1-e（2026-12-05，含 D1 总验收新分母 20 → `19/20`）已完成，D2、D3 待办**；完成后再进入阶段 9（合并完整分母、统计与论文证据）；
 3. 执行 E2 站位选择对照、正式统计和论文证据整理。
 
 ## 17. 历史来源

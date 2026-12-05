@@ -61,8 +61,17 @@ from openflex_reliability_release import (  # noqa: E402
 from openflex_derived_place_probe import (  # noqa: E402
     D1D_PREPLACE_SAFETY_LIFT_M,
     D1D_TABLE_CLEARANCE_M,
+    D1E_MAX_CANDIDATES,
     FROZEN_PLACE_PROBE_SHA256 as D1C_FROZEN_PLACE_SHA256,
     patch_sha256 as d1c_place_patch_sha256,
+)
+from openflex_reliability_candidates import (  # noqa: E402
+    DEFAULT_MAX_CANDIDATES as D1E_DEFAULT_MAX_CANDIDATES,
+    OUTCOME_PLACE_PLAN_REJECTED as D1E_OUTCOME_PLACE_PLAN_REJECTED,
+    annotate_attempts as d1e_annotate_attempts,
+    annotate_place_result as d1e_annotate_place_result,
+    candidate_sequence,
+    select_best_cell,
 )
 from openflex_reliability_docking import (  # noqa: E402
     DEFAULT_LOOKUP_XY_M,
@@ -172,6 +181,11 @@ class ReliabilityProbe(EndToEndProbe):
         # planning through the derived strict-yaw-search probe (source-patched in
         # memory, frozen SHA asserted) so the bounded set-down can be realised.
         self.d1c_strict_yaw_search = True
+        # D1-e: rank the admissible P0 cells by joint margin / manipulability and
+        # dock to the best-conditioned one (bounded candidate list <=4).
+        self.d1e_enabled = True
+        self.d1e_max_candidates = D1E_DEFAULT_MAX_CANDIDATES
+        self.d1e_state = {}
 
     # -- D1-b plan / docking ------------------------------------------------
     def _prepare_d1b(self, delivery_xy_yaw):
@@ -222,8 +236,28 @@ class ReliabilityProbe(EndToEndProbe):
             state['reason'] = 'no_contact_free_feasible_p0_cell'
             return state
         state['target_xyyaw'] = [float(value) for value in target['target_xyyaw']]
+        # D1-e: the delivery station is P0-fragmented, so among the admissible
+        # cells in the same bounded docking window the nearest one can be the
+        # worst-conditioned.  Rank the admissible cells by joint margin /
+        # manipulability and dock to the best; keep the bounded (<=4) ordered
+        # candidate list for the dry-run retries.  This never widens the D1-b
+        # admissibility gate -- it only selects among cells D1-b already accepts.
+        if self.d1e_enabled:
+            selection = select_best_cell(
+                state['rows'], state['plan_center_xyyaw'],
+                self.d1b_target_search_xy_m, self.d1b_target_search_yaw_rad,
+                limit=self.d1e_max_candidates)
+            self.d1e_state['selection'] = selection
+            self.d1e_state['max_candidates'] = int(self.d1e_max_candidates)
+            self.d1e_state['candidate_sequence'] = candidate_sequence(selection)
+            if selection.get('ok'):
+                state['target_xyyaw'] = [
+                    float(value) for value in selection['target_xyyaw']]
         state['outcome'] = 'd1b_plan_ready'
         return state
+
+    def _d1e_report(self):
+        return deepcopy(self.d1e_state)
 
     def _d1b_report(self):
         return {key: deepcopy(value) for key, value in self.d1b_state.items()
@@ -256,6 +290,27 @@ class ReliabilityProbe(EndToEndProbe):
     def _d1c_report(self):
         return deepcopy(self.d1c_state)
 
+    def _d1e_annotate_place_result(self, result):
+        """Record the bound-ranked candidate plan and name exhaustion.
+
+        The bounded (<=4) dry-run retries themselves stay in the frozen
+        ``place_planning_attempts`` list (one record per attempt); D1-e only
+        annotates which bound-ranked candidate set was tried and names the
+        exhausted plan ``place_plan_rejected`` instead of leaving the frozen
+        terminal ambiguous.
+        """
+        annotated = d1e_annotate_place_result(
+            result, self.d1e_enabled, self.d1e_state)
+        attempts = getattr(self, '_place_planning_attempts', None)
+        if self.d1e_enabled and isinstance(attempts, list):
+            d1e_annotate_attempts(attempts, True, self.d1e_state)
+            self.d1e_state['attempts'] = len(attempts)
+            if isinstance(result, dict):
+                self.d1e_state['outcome'] = result.get('d1e_outcome')
+                self.d1e_state['place_paths_valid'] = bool(
+                    result.get('place_paths_valid'))
+        return annotated
+
     def _run_place_probe(self, extra_arguments, label):
         """Plan the place phase onto the D1-c low release centre.
 
@@ -268,7 +323,8 @@ class ReliabilityProbe(EndToEndProbe):
         the frozen module global, never an edit of it).
         """
         if not self.d1c_enabled:
-            return super()._run_place_probe(extra_arguments, label)
+            return self._d1e_annotate_place_result(
+                super()._run_place_probe(extra_arguments, label))
         geometry = self._d1c_geometry()
         if not geometry.get('ok'):
             self.d1c_state['outcome'] = 'd1c_release_geometry_unavailable'
@@ -285,7 +341,8 @@ class ReliabilityProbe(EndToEndProbe):
             '--target-xyz', repr(float(x)), repr(float(y)),
             repr(float(geometry['release_center_z']))]
         if not self.d1c_strict_yaw_search:
-            return super()._run_place_probe(extra, label)
+            return self._d1e_annotate_place_result(
+                super()._run_place_probe(extra, label))
         # The frozen planner accepts the first pre-place-feasible yaw and then
         # never retries the place IK there; the derived probe keeps the frozen
         # source but requires both the pre-place and place IK to resolve before
@@ -301,11 +358,14 @@ class ReliabilityProbe(EndToEndProbe):
             'derived_patch_sha256': d1c_place_patch_sha256(),
             'table_clearance_m': D1D_TABLE_CLEARANCE_M,
             'preplace_safety_lift_m': D1D_PREPLACE_SAFETY_LIFT_M,
+            'candidate_ranking': 'joint_margin_manipulability',
+            'max_candidates': D1E_MAX_CANDIDATES,
         }
         try:
-            return super()._run_place_probe(extra, label)
+            result = super()._run_place_probe(extra, label)
         finally:
             carry_deliver_module.PLACE_PROBE_SCRIPT = original_script
+        return self._d1e_annotate_place_result(result)
 
     def _dock_delivery_base(self, target):
         """Check the measured arrival, then execute <=2 bounded P3 nudges."""
@@ -444,6 +504,7 @@ class ReliabilityProbe(EndToEndProbe):
             shelf_scene_path, color, execute, output, obstacle_margin_m,
             phase, pickup_xy_yaw, target, turn_row_y)
         report['d1b'] = self._d1b_report()
+        report['d1e'] = self._d1e_report()
         closed = report.get('closed_loop')
         if isinstance(closed, dict):
             target = closed.get('delivery_target_map')
@@ -751,6 +812,12 @@ def main():
     parser.add_argument('--d1c-frozen-place-search', action='store_true',
                         help='D1-c: keep the frozen first-feasible yaw search '
                              'instead of the derived strict-yaw-search probe')
+    parser.add_argument('--disable-d1e', action='store_true',
+                        help='D1-e: keep the D1-b nearest contact-free P0 cell '
+                             'instead of the best joint-margin/manipulability one')
+    parser.add_argument('--d1e-max-candidates', type=int,
+                        default=D1E_DEFAULT_MAX_CANDIDATES,
+                        help='D1-e: bounded ordered candidate set size (<= 4)')
     parser.add_argument('--pickup-x', type=float, default=PICKUP_VIEWPOINT_XY_YAW[0])
     parser.add_argument('--pickup-y', type=float, default=PICKUP_VIEWPOINT_XY_YAW[1])
     parser.add_argument('--pickup-yaw', type=float, default=PICKUP_VIEWPOINT_XY_YAW[2])
@@ -780,6 +847,8 @@ def main():
     node.d1c_strict_yaw_search = not arguments.d1c_frozen_place_search
     node.d1c_drop_clearance_m = float(arguments.release_drop_clearance)
     node.d1c_min_edge_margin_m = float(arguments.d1c_min_edge_margin)
+    node.d1e_enabled = not arguments.disable_d1e
+    node.d1e_max_candidates = max(1, int(arguments.d1e_max_candidates))
     if arguments.disable_d1b:
         node.feasibility_dir = None
     else:
@@ -816,6 +885,9 @@ def main():
         ).hexdigest()
         report['reliability_place_runner_sha256'] = hashlib.sha256(
             (ROOT / 'scripts' / 'probe_openflex_release_place.py').read_bytes()
+        ).hexdigest()
+        report['reliability_candidates_sha256'] = hashlib.sha256(
+            (ROOT / 'scripts' / 'openflex_reliability_candidates.py').read_bytes()
         ).hexdigest()
         if node.scene_model is not None:
             report['scene_model_sha256'] = hashlib.sha256(

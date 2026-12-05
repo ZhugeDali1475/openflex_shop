@@ -41,6 +41,7 @@ sha256sum \
   "${root}/scripts/openflex_reliability_docking.py" \
   "${root}/scripts/openflex_reliability_release.py" \
   "${root}/scripts/openflex_derived_place_probe.py" \
+  "${root}/scripts/openflex_reliability_candidates.py" \
   "${root}/scripts/probe_openflex_release_place.py" \
   "${root}/scripts/run_openflex_reliability.sh" \
   > "${outdir}/source_sha256.txt"
@@ -51,6 +52,7 @@ if [ "${OPENFLEX_RUN_OFFLINE_TESTS:-0}" = "1" ]; then
     "${root}/scripts/tests/test_openflex_reliability_retreat.py" \
     "${root}/scripts/tests/test_openflex_reliability_docking.py" \
     "${root}/scripts/tests/test_openflex_reliability_release.py" \
+    "${root}/scripts/tests/test_openflex_reliability_candidates.py" \
     | tee "${outdir}/offline_tests.log"
 fi
 
@@ -102,6 +104,13 @@ if [ "${OPENFLEX_PROBE_DISABLE_D1C:-0}" = "1" ]; then
 else
   d1c_args+=(--release-drop-clearance "${OPENFLEX_PROBE_RELEASE_DROP:-0.002}")
   d1c_args+=(--d1c-min-edge-margin "${OPENFLEX_PROBE_MIN_EDGE_MARGIN:-0.020}")
+fi
+
+d1e_args=()
+if [ "${OPENFLEX_PROBE_DISABLE_D1E:-0}" = "1" ]; then
+  d1e_args+=(--disable-d1e)
+else
+  d1e_args+=(--d1e-max-candidates "${OPENFLEX_PROBE_D1E_MAX_CANDIDATES:-4}")
 fi
 
 cleanup_stack() {
@@ -182,6 +191,7 @@ python3 "${root}/scripts/probe_openflex_reliability.py" \
   --retreat-lift-height "${lift_height}" \
   "${d1b_args[@]}" \
   "${d1c_args[@]}" \
+  "${d1e_args[@]}" \
   --output "${outdir}" "${extra[@]}" || echo "probe exit $?"
 
 echo "=== result ==="
@@ -198,6 +208,8 @@ plan = d1b.get('plan') or {}
 docking = d1b.get('docking') or {}
 d1c = closed.get('d1c') or d.get('d1c') or {}
 geometry = d1c.get('geometry') or {}
+d1e = d.get('d1e') or {}
+selection = d1e.get('selection') or {}
 carry = closed.get('carry') or {}
 print({'end_to_end_success': d.get('end_to_end_success'),
        'fail_closed': d.get('fail_closed'),
@@ -232,6 +244,16 @@ print({'end_to_end_success': d.get('end_to_end_success'),
            'table_clearance_m'),
        'd1c_preplace_safety_lift_m': (d1c.get('place_probe') or {}).get(
            'preplace_safety_lift_m'),
+       'd1c_place_probe_candidate_ranking': (d1c.get('place_probe') or {}).get(
+           'candidate_ranking'),
+       'd1e_target_xyyaw': selection.get('target_xyyaw'),
+       'd1e_target_source': selection.get('target_source'),
+       'd1e_target_joint_margin_rad': selection.get('target_joint_margin_rad'),
+       'd1e_target_manipulability_min_sv': selection.get(
+           'target_manipulability_min_sv'),
+       'd1e_candidate_count': selection.get('candidate_count'),
+       'd1e_candidate_xyyaws': [c.get('xyyaw') for c in (
+           selection.get('candidates') or [])],
        'delivery_target_map': closed.get('delivery_target_map'),
        'deliver_success': closed.get('deliver_success'),
        'release_status': closed.get('release_status'),
