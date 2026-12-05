@@ -128,3 +128,32 @@ def test_derived_place_patch_rejects_changed_frozen_source():
     # Sanity: the loader asserts this exact SHA; a different digest must fail.
     assert hashlib.sha256(text.encode()).hexdigest() == \
         derived_place.FROZEN_PLACE_PROBE_SHA256
+
+
+def test_derived_place_d1d_patch_adds_table_gap_and_preplace_lift():
+    source, _ = derived_place.patched_source()
+    # The pre-place approach target is raised by the documented safety lift.
+    assert ('preplace = [release[0], release[1], release[2] + 0.10 '
+            '+ D1D_PREPLACE_SAFETY_LIFT_M]') in source
+    # The audit inflates the delivery-surface geom margin to the keep-out and
+    # rejects a robot link that close by name (only tightens the frozen gate).
+    assert 'guard.model.geom_margin[_d1d_geom] = max(_d1d_margin, D1D_TABLE_CLEARANCE_M)' \
+        in source
+    assert 'rejected_sample=index, table_clearance={' in source
+    # The frozen positive-distance skip must still be present for the rest.
+    assert source.count('if contact.dist > 0:') == 1
+    # Exactly one patched delivery-geom lookup and one margin restore.
+    assert source.count('guard.model.geom_margin[_d1d_geom] = _d1d_margin') == 1
+    assert derived_place.D1D_PREPLACE_SAFETY_LIFT_M == pytest.approx(0.005)
+    assert derived_place.D1D_TABLE_CLEARANCE_M == pytest.approx(0.002)
+
+
+def test_derived_place_loader_exposes_d1d_constants_and_compiles():
+    place_class, frozen_sha = derived_place.load_patched_place_class()
+    assert frozen_sha == derived_place.FROZEN_PLACE_PROBE_SHA256
+    assert place_class.frozen_source_sha256 == \
+        derived_place.FROZEN_PLACE_PROBE_SHA256
+    assert place_class.d1d_table_clearance_m == pytest.approx(0.002)
+    assert place_class.d1d_preplace_safety_lift_m == pytest.approx(0.005)
+    # The generated class keeps the frozen planner's run() entry point.
+    assert callable(getattr(place_class, 'run', None))

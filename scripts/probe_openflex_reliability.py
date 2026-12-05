@@ -59,6 +59,8 @@ from openflex_reliability_release import (  # noqa: E402
     select_release_geometry,
 )
 from openflex_derived_place_probe import (  # noqa: E402
+    D1D_PREPLACE_SAFETY_LIFT_M,
+    D1D_TABLE_CLEARANCE_M,
     FROZEN_PLACE_PROBE_SHA256 as D1C_FROZEN_PLACE_SHA256,
     patch_sha256 as d1c_place_patch_sha256,
 )
@@ -287,7 +289,8 @@ class ReliabilityProbe(EndToEndProbe):
         # The frozen planner accepts the first pre-place-feasible yaw and then
         # never retries the place IK there; the derived probe keeps the frozen
         # source but requires both the pre-place and place IK to resolve before
-        # accepting a yaw.  Swap only the probe script module-global; restore it
+        # accepting a yaw (D1-c) and adds the D1-d table-gap guard + pre-place
+        # safety lift.  Swap only the probe script module-global; restore it
         # afterwards so no other phase is affected.
         original_script = carry_deliver_module.PLACE_PROBE_SCRIPT
         carry_deliver_module.PLACE_PROBE_SCRIPT = 'probe_openflex_release_place.py'
@@ -296,6 +299,8 @@ class ReliabilityProbe(EndToEndProbe):
             'strict_yaw_search': True,
             'frozen_source_sha256': D1C_FROZEN_PLACE_SHA256,
             'derived_patch_sha256': d1c_place_patch_sha256(),
+            'table_clearance_m': D1D_TABLE_CLEARANCE_M,
+            'preplace_safety_lift_m': D1D_PREPLACE_SAFETY_LIFT_M,
         }
         try:
             return super()._run_place_probe(extra, label)

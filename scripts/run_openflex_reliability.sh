@@ -228,6 +228,10 @@ print({'end_to_end_success': d.get('end_to_end_success'),
        'd1c_place_probe': (d1c.get('place_probe') or {}).get('script'),
        'd1c_place_probe_strict_yaw': (d1c.get('place_probe') or {}).get(
            'strict_yaw_search'),
+       'd1c_table_clearance_m': (d1c.get('place_probe') or {}).get(
+           'table_clearance_m'),
+       'd1c_preplace_safety_lift_m': (d1c.get('place_probe') or {}).get(
+           'preplace_safety_lift_m'),
        'delivery_target_map': closed.get('delivery_target_map'),
        'deliver_success': closed.get('deliver_success'),
        'release_status': closed.get('release_status'),

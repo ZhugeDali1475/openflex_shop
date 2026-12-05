@@ -823,7 +823,7 @@ E1 不依赖真实机械臂抓取，因此可以单独运行，但不能用 E1 �
 Nav2 standoff + P3 接入 → NL/技能层/v9 接线）。** 在成功率与失败谱实质改善前，不进入阶段 9 论文统计；
 所有失败仍计入分母并具名归因。D1 先修撤臂垂直提取与释放几何；D2 再把「Nav2 到 standoff + P3 微调」
 接入端到端；D3 最后打通自然语言→技能层→v9 纯视觉后端。
-**阶段 8.6 进展：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）已完成。** D1-b 首跑暴露 P0 标称交付格带 1 次记录接触而被加严接触门误拒，已修为“迁到最近无接触可行格”，修正后端到端跑通（`20261205_run3` 成功、`run2` 撤臂基础设施中断计入分母）。D1-c（释放几何重定义）以派生 P0 交付图确认更低释放点可达（`d1c_low` 23/125、`d1c_low_deep` 27/125，源图 SHA `0786ca1d…`），并新增派生规划探针 `scripts/probe_openflex_release_place.py` + `scripts/openflex_derived_place_probe.py`：读取冻结 `probe_openflex_place_trajectory.py` 源码、校验冻结 SHA `f029f8f9…`，以一处字节精确补丁把 yaw 搜索改为“preplace **与** place 均解出才接受该 yaw”，其余逐字节等同冻结源码（0 规划漂移）；`20261205_d1c_run5` 端到端跑通：边缘余量 `2.648 cm ≥ 2 cm`、落差 `2 mm ≤ 2 mm`、倾角 `0.0°`。下一步 D1-d（台面间隙守卫）、D1-e（放置候选选择），其后 D2、D3，最后做 D1 总验收（新分母 ≥15，建议 ≥20）。
+**阶段 8.6 进展：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）、D1-d（2026-12-05）已完成。** D1-b 首跑暴露 P0 标称交付格带 1 次记录接触而被加严接触门误拒，已修为“迁到最近无接触可行格”，修正后端到端跑通（`20261205_run3` 成功、`run2` 撤臂基础设施中断计入分母）。D1-c（释放几何重定义）以派生 P0 交付图确认更低释放点可达（`d1c_low` 23/125、`d1c_low_deep` 27/125，源图 SHA `0786ca1d…`），并新增派生规划探针 `scripts/probe_openflex_release_place.py` + `scripts/openflex_derived_place_probe.py`：读取冻结 `probe_openflex_place_trajectory.py` 源码、校验冻结 SHA `f029f8f9…`，以一处字节精确补丁把 yaw 搜索改为“preplace **与** place 均解出才接受该 yaw”，其余逐字节等同冻结源码（0 规划漂移）；`20261205_d1c_run5` 端到端跑通：边缘余量 `2.648 cm ≥ 2 cm`、落差 `2 mm ≤ 2 mm`、倾角 `0.0°`。D1-d（台面间隙守卫）在同一派生探针上再追加一处字节精确补丁：审计期把 `thesis_delivery_top` 的 `geom_margin` 临时抬到 `2 mm` 保留带、任何机器人连杆进入即具名拒绝（`table_clearance`），并把 preplace 接近目标抬高 `5 mm`（两项均**只加严不放宽**）；`20261205_d1d_run1..4` 连续 **4/4** 端到端成功、`safety_stop=null`、0 次 `right_link4` 擦台停（`MUJOCO_SAFETY_STOP=0`）。下一步 D1-e（放置候选选择），其后 D2、D3，最后做 D1 总验收（新分母 ≥15，建议 ≥20）。
 
 阶段 2 已按 §8 选项 b 收口为 **6/12**：冻结地图与 known-map profile 保持不动（静态完整 footprint 门 `free=12/unknown=0/occupied=0`），group-1 六个观察位记为具名路线不可达失败，启动门已从 footprint-free 收紧为 route-reachable（`validate_navigation_reachability()`，只驱动 `reachable_viewpoints()`）。仍不扩展未知地图探索，也不更新冻结 profile。
 
@@ -1014,6 +1014,25 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
   依赖 D1-e 与更细 P0 oracle；派生 place 计划属 `derived_strict_yaw_place_search`，非冻结规划器直接输出；
   这是 D1-c 机制验证分母 3（3/3），不是 D1 总验收 ≥15；D1-d/e、D2、D3 未开始。证据
   `artifacts/stage8_6_reliability/d1_place_release/D1C_RESULTS_CN.md`。
+- **2026-12-05 阶段 8.6 D1-d 完成（派生台面间隙守卫 + 5 mm 预放安全抬升；仅仿真，冻结探针/资产未改）**：
+  在 D1-c 派生探针（`scripts/openflex_derived_place_probe.py`，冻结 SHA `f029f8f9…`）上再追加**一处字节精确补丁**：
+  (a) **台面间隙守卫**——冻结 `audit()` 只拒绝 `contact.dist <= 0`，mm 级擦台在规划期不可见、只在执行期触发
+  `MUJOCO_SAFETY_STOP`；补丁在逐样本审计时把交付台顶几何 `thesis_delivery_top` 的 `geom_margin` 临时抬到
+  `2 mm`（`D1D_TABLE_CLEARANCE_M`）后再 `mj_forward`，使 `0 < dist ≤ 2 mm` 的“机器人连杆 × 台面顶”近接触
+  显式生成并被**具名**拒绝（`phase.table_clearance={link,distance_m,required_m}`），审计后立即恢复 `margin`
+  （穿透接触与其余接触对仍走冻结原逻辑，**只加严不放宽**）；(b) **5 mm 预放抬升**——preplace 接近目标由
+  `release[2]+0.10` 抬到 `release[2]+0.10+0.005`（`D1D_PREPLACE_SAFETY_LIFT_M`）。
+  `ReliabilityProbe` 记录 `d1c.place_probe.table_clearance_m=0.002`、`preplace_safety_lift_m=0.005`；运行摘要增同名字段。
+  间隙度量用**接触 `margin` 法**（`mj_geomDistance` 对 mesh 连杆返回 0 不可用）：D1-c 基线成功计划最小机器人连杆-台面顶
+  间隙 `≥12.7 mm`，D1-d 四次计划逐样本最小间隙 `3.125–13.441 mm`（皆 `>2 mm`），用精确 2 mm 守卫复算四次拒绝数均 `0`
+  （守卫生效、计划已满足收紧门，未回退成功计划）。**分母 4 全计入，4/4 成功**：`d1d_run1..4` 均
+  `end_to_end_success=true`、`fail_closed=false`、边缘余量 `26.472–26.481 mm`、落差 `2 mm`、`place_status.verified=true`、
+  `release_status=verified`、撤臂抬升 `0.17974 m`、撤臂后位移 `3.9e-12/3.4e-5/9.3e-12/3.0e-4 m`、倾角 `0.0°`、
+  `safety_stop=null`、`MUJOCO_SAFETY_STOP=0`、`violation:true=0`。离线测试 **37 passed**（D1-a 8 + D1-b 17 + D1-c 10 + D1-d 2）。
+  **边界**：2 mm 守卫生效但本轮未触发拒绝（因 D1-c 成功计划本就 `≥3.125 mm`），其作用是关闭“mm 级擦台规划期不可见”
+  的缺口；5 mm 抬升使部分运行 preplace 间隙较基线略低（仍远高于 2 mm，非回退）。D1 累计分母 `1+3+7+4=15`（≥15 下限），
+  但这是 D1-d 机制验证，不是 D1 总验收的“同一冻结场景/同起点新分母 ≥15（建议 ≥20）”；D1-e、D2、D3 未开始；
+  `physical_verification=false`。证据 `artifacts/stage8_6_reliability/d1_place_release/D1D_RESULTS_CN.md`。
 
 ### 当前第一优先级
 
@@ -1027,7 +1046,7 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 ### 后续顺序
 
 1. ~~接通视觉目标到抓取后端的实际链路（阶段 5：由在线 `TargetObservation` 生成 plan-only 请求）~~ **已完成**；
-2. ~~执行抓取与独立附着验证（阶段 6）~~ **已完成**；~~携物导航、放置/释放和端到端闭环（阶段 7–8）~~ **阶段 7（7a+7b）与阶段 8 happy-path 首个贯通均已完成**；阶段 8 Wave-1 与 Wave-2 失败注入矩阵均已完成；**阶段 8.5（P0–P4 成功率提升）已完成**（P0 可行域图、P1 多段导航、P2 Nav2 A/B、P3 调姿恢复、P4 Wave 3 矩阵）；**阶段 8.6（D1–D3 端到端可靠性收口与主链路接线）进行中：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）已完成，D1-d/e、D2、D3 待办**；完成后再进入阶段 9（合并完整分母、统计与论文证据）；
+2. ~~执行抓取与独立附着验证（阶段 6）~~ **已完成**；~~携物导航、放置/释放和端到端闭环（阶段 7–8）~~ **阶段 7（7a+7b）与阶段 8 happy-path 首个贯通均已完成**；阶段 8 Wave-1 与 Wave-2 失败注入矩阵均已完成；**阶段 8.5（P0–P4 成功率提升）已完成**（P0 可行域图、P1 多段导航、P2 Nav2 A/B、P3 调姿恢复、P4 Wave 3 矩阵）；**阶段 8.6（D1–D3 端到端可靠性收口与主链路接线）进行中：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）、D1-d（2026-12-05）已完成，D1-e、D2、D3 待办**；完成后再进入阶段 9（合并完整分母、统计与论文证据）；
 3. 执行 E2 站位选择对照、正式统计和论文证据整理。
 
 ## 17. 历史来源
