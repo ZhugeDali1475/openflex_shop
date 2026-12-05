@@ -1,6 +1,6 @@
 # OpenFleX 商超机器人毕业设计总任务计划书
 
-版本：v2.0（2026-11-27）
+版本：v2.1（2026-12-04）
 文档性质：当前唯一执行顺序和验收门禁
 适用场景：MuJoCo v9 双组货架、双交付台场景
 
@@ -697,6 +697,98 @@ common-random-numbers 未实现（重复不共享随机流）。
 但在进入前需先决定 Nav2 是否采用——当前完整 v9 Nav2 在贴架末段不可达，建议采用
 「Nav2 到 standoff + P3 有界微调」的拆分，并把条件 B（真值 TF 隔离）作为待测项补齐。
 
+### 阶段 8.6：端到端可靠性收口与主链路接线（D1–D3）
+
+> **定位：阶段 8.5 已完成，但 `2/15` 的端到端成功率不能作为论文成功率。阶段 8.6 是进入阶段 9
+> 前的必经门禁；D1–D3 全部完成后才允许合并完整分母。**
+
+**原则。** 不修改冻结 `scene.xml`、`shelf_scene.yaml`、`runtime.yaml` 和阶段 6/7 冻结探针；所有新增行为放在
+新子类、新脚本或派生实验里，逐项记录 SHA-256；每个失败计入分母、fail-closed、具名归因；全部仍为
+`physical_verification=false` 的仿真结论。
+
+#### D1：放置/释放段稳定性（最高优先级）
+
+**已定位的根因（2026-12-04 复核阶段 8 run5/6/11/12/15）。**
+
+- **倾倒主要发生在撤臂，不在释放瞬间。** 失败样本 `object_pose_before_retreat` 仍竖直（z≈0.846），
+  撤臂后 z=0.796（侧倒）且被拖向台面中心约 12 cm；成功样本撤臂后仅位移 1.6–2.4 cm 且保持竖直。
+  当前 `retreat_strategy=reverse_audited_place_plan` 原路倒放 `place`/`preplace` 轨迹，空夹爪沿已释放
+  商品高度回撤，存在拖拽/碰倒。
+- **交付台没有“致密可行区”。** P0 交付细扫仅 `51/125`，容忍盒塌陷为 `dx=dy=0`
+  （`station_quality=fragmented`）；标称 `(-1.30,3.60,π)` 精确朝向关节裕度为 0。只有 pickup 有致密
+  站位（`(0.25,0.70,+5°)`，`125/125`）。
+- **释放点位于台面近边缘的可达窄带。** `release_verification.py` 记录机械臂可行带为
+  `map x∈[-1.860,-1.845]`（0.545–0.560 m reach），0.62 m 已 `NO_IK_SOLUTION`；
+  `RELEASE_REACH_M=0.5525`、`SURFACE_EDGE_MARGIN_M=0.045`。因此“释放中心往内移”受臂展硬约束，
+  不能只改常数。
+- **preplace 执行微擦。** `right_link4`×`thesis_delivery_top` 穿透 ≤`1e-5 m` 即触发
+  `MUJOCO_SAFETY_STOP`（run8/10/14）。
+- **放置计划拒绝。** 可行带窄，首个候选的规划随机性导致 `preplace_planning`/审计拒绝（run1/7/13）。
+
+**D1-a 撤臂垂直提取（先做，收益最大）。** 释放并 `PlaceStatus.verified` 后，先沿 `+z` 纯竖直抬升，
+抬升高度 ≥ 商品高度 + 2 cm（本场景 ≥`0.18 m`），确认夹爪完全脱离商品顶部后，再执行原路倒撤；或在带
+“已释放商品”碰撞体的规划场景中重规划撤臂。实现放在新子类/新脚本，不改
+`probe_openflex_carry_deliver.py`。**验收**：独立释放验证通过率提升；商品撤臂后位移 ≤2 cm 且
+`tilt=0°`；0 次拖倒。
+
+**D1-b 放置前基座进入最佳可行格 + P3 两步调姿。** 读取 P0 `summary_delivery.json` 与
+`load_task_base_plan`，导航到最佳可行格；到达残差超出 `clamps_for_task` 时，执行有界 `adjust_base`
+（单步 ≤`0.10 m`/`5°`，最多 2 步），每步后重新校验 IK/碰撞。交付台是 `fragmented`，**不宣称“致密”**：
+目标是“最佳可行格 + 两步微调 + 关节裕度最大化”；若仍为 `isolated`/`infeasible`，具名 fail-closed
+（`docking_residual_exceeded`/`no_feasible_place_base`）。**验收**：P3 两步在交付台的恢复率与 P3 证据
+一致（单轴 100% / 对角两步 100%）；调姿后放置计划成功率提升；失败全部具名。
+
+**D1-c 释放几何重定义（深度/高度）。** 以“更深、更低”的释放目标重新跑一张派生 P0 交付可行域图
+（不改冻结资产），判断是否存在可达的更深释放点；若不存在，保留近边缘释放，但把短落差从 `0.015 m`
+降到 ≤`2 mm`，并改为“闭爪下降到接触高度 → 开爪”的两段释放，消除 1.5 cm 自由落体。**验收**：释放点
+在台面内的边缘余量 ≥2 cm（含商品半尺寸）；落差 ≤2 mm；倾倒率显著下降；派生图与源图 SHA 记录。
+
+**D1-d 台面间隙守卫。** 对 `preplace`/`place` 增加更严格的扫掠间隙检查（如所有连杆相对
+`thesis_delivery_top` 上表面 ≥2 mm，或在派生轨迹上加 5 mm 安全抬升），只加严不放宽。**验收**：连续
+N 次 0 次 `right_link4` 擦台安全停。
+
+**D1-e 放置计划候选选择。** 按 P0 关节裕度/可操作度选择候选，而不是“首个可行”；保留有界干跑重试
+（≤4 次）并逐次记录；耗尽后具名 `place_plan_rejected`。**验收**：`place_planning_attempts` 与
+`blocked_at` 可复算；拒绝率下降。
+
+**D1 总验收。** 同一冻结场景、同一起点、新分母 ≥15（建议 ≥20）；端到端成功率相对 `2/15` 有实质提升；
+失败谱按阶段收窄且全部具名；冻结资产/探针哈希不变；证据落在
+`artifacts/stage8_6_reliability/d1_place_release/`。
+
+#### D2：Nav2 到 standoff + P3 微调接入端到端
+
+- 定义 standoff：在走廊行（交付侧 `y=2.70`、抓取侧对应转向行）距任务站位 0.3–0.5 m，Nav2 目标容差
+  `≤0.05 m/≤0.1 rad`。
+- 顺序：`HOLD→NAV2→standoff→HOLD→P3 adjust_base（≤2 步）→MOVEIT 抓取/放置`；控制权始终经
+  `velocity_arbiter`，同一时刻只有一个 action owner。
+- 失败终态具名：`nav2_no_valid_path`/`nav2_goal_aborted`/`standoff_timeout`/`adjust_exhausted`/
+  `safety_stop`，全部停稳并计入分母。
+- A/B 同分母：条件 A（确定性 baseline）vs 条件 C（Nav2 + 完整 v9 定位到 standoff + P3），同场景/同起点/
+  3 次重复；指标：standoff 到达率、最终残差、路径长度、耗时、安全停、下游 IK/放置成功率。
+- 条件 B（Nav2 + 真值 TF 隔离）单独报告；未测则记为具名阻塞，不与条件 C 合并。
+- **验收**：Nav2 到 standoff 3/3；P3 收口 3/3；端到端导航段不再使用
+  `sim_navigation_baseline_not_nav2` 作为唯一路径；失败全部具名；证据
+  `artifacts/stage8_6_reliability/d2_nav_standoff/`。
+
+#### D3：自然语言 → 技能层 → v9 纯视觉后端
+
+- 新增/改造 `search_and_pick(query/color)` 适配：v9 `ActiveSearch`（只驱动 route-reachable 观察位）→
+  `TargetObservation`（纯视觉，`selected_object_id=null`）→ v9 视觉抓取后端（阶段 6）→ 可选的携物/交付技能。
+- RoboBrain2.5 只负责把“把红色商品送到交付台”分解为技能调用；禁止输出位姿、速度、`object_id`/槽位坐标。
+- 保留失败语义：`target_absent`/`wrong_class`/`target_occluded`/`ambiguous_candidates`/`invalid_depth`/
+  定位失败，全部 fail-closed。
+- 契约测试：工具 Schema、身份门、取消/超时、MCP 参数校验；集成跑：一条自然语言指令驱动 v9 搜索→抓取→
+  携物→放置，独立验证成功，失败计入分母。
+- **验收**：至少 1 次 NL→v9 全链路 happy-path 贯通，感知/评测证据分离、无真值泄漏；失败全部具名；
+  `physical_verification=false`；证据 `artifacts/stage8_6_reliability/d3_nl_v9/`。
+
+#### 执行顺序与门禁
+
+1. **D1**：撤臂垂直提取 → 释放几何 → 台面间隙 → 候选选择 → P3 基座；
+2. **D2**：standoff + P3 接入，与 D1 共享 E2E harness；
+3. **D3**：NL→技能→v9 接线，依赖 D1/D2 的稳定执行链；
+4. 三项全部完成后，才允许进入阶段 9；进入阶段 9 时使用新分母，不把 `2/15` 与 Wave 1/2/3 混算。
+
 ### 阶段 9：论文统计和证据整理
 
 分开统计并报告：
@@ -720,16 +812,18 @@ common-random-numbers 未实现（重复不共享随机流）。
 2. 阶段 4 完成 E1 四策略正式重复；
 3. 阶段 5–7 接通抓取和交付；
 4. E2 比较固定站位、可达性评分、条件保持和条件+路径验证四种站位策略；
-5. 阶段 8–8.5 执行端到端批次与成功率提升（P0–P4），阶段 9 再整理论文证据。
+5. 阶段 8–8.5 执行端到端批次与成功率提升（P0–P4），阶段 8.6 收口放置/释放段与主链路接线
+   （D1–D3），阶段 9 再整理论文证据。
 
 E1 不依赖真实机械臂抓取，因此可以单独运行，但不能用 E1 结果代替 Nav2 或端到端任务证据。
 
 ## 11. 当前唯一下一步
 
-**自 2026-12-04 起，当前唯一下一步是阶段 8.5（P0–P4：基座可行域图 → 移动小脑接口 → Nav2
-approach A/B → 到达后微调与 IK 恢复 → Wave 3 新矩阵）。** 在成功率与失败谱实质改善前，
-不进入阶段 9 论文统计；所有失败仍计入分母并具名归因。P0 先覆盖 pickup + delivery 两张
-可行域图，验收含 IK 成功、关节裕度/可操作度与碰撞审计。
+**阶段 8.5（P0–P4）已于 2026-12-04 完成。当前唯一下一步是阶段 8.6（D1–D3：放置/释放段稳定性 →
+Nav2 standoff + P3 接入 → NL/技能层/v9 接线）。** 在成功率与失败谱实质改善前，不进入阶段 9 论文统计；
+所有失败仍计入分母并具名归因。D1 先修撤臂垂直提取与释放几何；D2 再把「Nav2 到 standoff + P3 微调」
+接入端到端；D3 最后打通自然语言→技能层→v9 纯视觉后端。
+**阶段 8.6 进展：D1-a（2026-12-04）与 D1-b（2026-12-05）已完成**（D1-b 首跑暴露 P0 标称交付格带 1 次记录接触而被加严接触门误拒，已修为“迁到最近无接触可行格”，修正后端到端跑通；`20261205_run3` 成功、`run2` 撤臂基础设施中断计入分母）。下一步 D1-c（释放几何重定义）、D1-d（台面间隙守卫）、D1-e（放置候选选择），其后 D2、D3，最后做 D1 总验收（新分母 ≥15，建议 ≥20）。
 
 阶段 2 已按 §8 选项 b 收口为 **6/12**：冻结地图与 known-map profile 保持不动（静态完整 footprint 门 `free=12/unknown=0/occupied=0`），group-1 六个观察位记为具名路线不可达失败，启动门已从 footprint-free 收紧为 route-reachable（`validate_navigation_reachability()`，只驱动 `reachable_viewpoints()`）。仍不扩展未知地图探索，也不更新冻结 profile。
 
@@ -836,6 +930,7 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 | C2：未知地图/frontier | 不属于正式范围 | 移出 | mapping/frontier 契约和历史审计只作调试/追溯，不进入当前成绩或分母 | 不得重新接入当前主线，除非另立范围和协议 |
 | D：视觉抓取候选与执行 | 阶段 5–6 | **阶段 5（plan-only）与阶段 6（执行抓取 + 独立附着验证）均已完成（在线，仅仿真）** | 阶段 5：在线红色候选生成不含 `object_id` 的 plan-only 请求，目标体积 + 21 货架障碍装入真实 MoveIt 并回读一致、实测状态有效；阶段 6：静止操作位下经 IK → 连续路径 → `plan_only=False` 执行四段运动全 `ok`，独立 `GraspStatus`/诊断位姿验证附着（`independent_grasp_verified=true`），修复预抓取扫物与抬升擦货架两处根因后连续 6 次重跑 6/6、零安全停；候选为显式几何后端（非学习模型）；证据 `artifacts/stage5_visual_grasp_online/...`、`artifacts/stage6_visual_grasp_execute/STAGE6_VISUAL_GRASP_EXECUTE_RESULTS_CN.md` | 阶段 7：携物 Nav2 导航、预放置/释放/撤臂与独立释放验证 |
 | E：抓取—携物—交付闭环 | 阶段 7–8 | **阶段 7（7a+7b）已完成（仅仿真）；阶段 8 happy-path 首个贯通已完成（2/15，仅仿真）；阶段 8 Wave-1 失败注入矩阵已完成（21 格：成功 1、fail_closed 20、归因 21/21）；Wave-2 失败注入矩阵已完成（9 格：成功 0、fail_closed 9、归因 9/9）** | 阶段 7：复用阶段 6 抓取 → 确定性携物导航**基线**（`sim_navigation_baseline_not_nav2`，非 Nav2）到已知交付台 → 已逐采样审计的 `preplace`/`place` 执行 → `PLACE` 实际位姿释放 → 空夹爪逆序原路撤臂 → 独立 `PlaceStatus`+`object_settled_on_surface` 释放验证（`artifacts/stage7_carry_deliver/20261203_exec_deliver_run3`；7a/7b 分母各 `1/3`，失败计入）。阶段 8：同一冻结 E1 栈 + 确定性基线上单进程背靠背跑通接近→唯一红抓取→携物→放置→释放→撤臂→独立释放验证，规范成功 `artifacts/stage8_end_to_end/20261203_exec_run11`、`20261203_exec_run12`（分母 `2/15`，13 例失败具名归因，失败计入）；判据 1–8 与身份门满足 | 完成阶段 8 端到端失败注入批次：Wave-1（随机槽位/观察顺序/缺失/错类/遮挡/歧义/无效深度）已完成，证据 `artifacts/stage8_failure_injection/20261203_wave1_final/STAGE8_FAILURE_INJECTION_RESULTS_CN.md`；Wave-2（不可达抓取/导航失败/放置失败）已完成（9 格：成功 0、fail_closed 9、归因 9/9），证据 `artifacts/stage8_failure_injection/20261203_wave2_final/STAGE8_FAILURE_INJECTION_RESULTS_CN.md`；全部计入分母；下一步阶段 9 合并完整分母 |
+| G：端到端可靠性与主链路接线 | 阶段 8.6 | 未开始 | D1 放置/释放段（撤臂垂直提取、释放几何、台面间隙、P3 基座）、D2 Nav2 standoff+P3、D3 NL→技能→v9；均不改冻结资产/探针，失败计入分母 | 完成三项并以新分母重跑端到端，才进入阶段 9 |
 | F：正式批次和论文证据 | 阶段 9 | 未开始 | 统计契约要求失败计入分母，并禁止合并 L1/L2 或纯视觉/Oracle 结果 | 完成正式批次、失败归因、统计和论文证据包 |
 
 ## 14. 已合并的契约和证据清单
@@ -894,7 +989,10 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 - 2026-12-03 阶段 8 端到端已知地图闭环 happy-path 首个贯通（仅仿真，不改冻结探针）：单进程背靠背“基线两段接近冻结观察位 → 唯一红候选（`selected_object_id=null`）+ 阶段 6 视觉抓取 + 独立附着验证 → 阶段 7 携物基线导航 → 已审计 `preplace`/`place` → `PLACE` 实际位姿释放 → 逆序原路撤臂 → 独立释放验证”。规范成功 `artifacts/stage8_end_to_end/20261203_exec_run11`、`20261203_exec_run12`（`end_to_end_success=true`、`fail_closed=false`、零安全停、竖直静置于交付台）。执行分母 `2/15`，13 例失败全部停稳/冻结并具名归因（抓取退化回退 3、放置计划被拒 3、preplace 台面微擦安全停 3、撤臂 GIL 心跳超时 1、释放后倾倒 3）。两处不改冻结探针的有界健壮性机制：排除退化夹爪回退 + 毫米级微调重观测；前向放置计划有界干跑重试。证据 `artifacts/stage8_end_to_end/STAGE8_END_TO_END_RESULTS_CN.md`；
 - 2026-12-03 阶段 8 Wave-1 失败注入矩阵（仅仿真，不改冻结探针/冻结场景）：在同一冻结 E1 真值地图栈 + 确定性导航基线上逐 cell 执行 7 类 × 3 重复 = 21 格。分母 21：成功 1（随机槽位标称样本）、`fail_closed` 20、归因 21/21；五类感知注入 15/15 命中期望具名终态（`target_absent`/`wrong_class`/`target_occluded`/`ambiguous_candidates`/`below_confidence`）；随机槽位最远横向同层高样本感知/抓取/搬运走通，放置后独立释放验证失败（与 happy-path 同形态，基线不稳定）；低层槽位为相机遮挡包络（`target_absent`）；观察顺序 3/3 接近与抓取正常，失败均在下游放置/释放。独立审计 `problems=[]` 且 6/6 冻结哈希钉通过；首轮（含脚手架缺陷）保留不删，6 个脚手架修正已记录。证据 `artifacts/stage8_failure_injection/20261203_wave1_final/STAGE8_FAILURE_INJECTION_RESULTS_CN.md`；
 - 2026-12-03 阶段 8 Wave-2 失败注入矩阵（仅仿真，不改冻结探针/冻结场景）：同一冻结 E1 栈 + 确定性导航基线上逐 cell 执行 3 类 × 3 重复 = 9 格。分母 9：成功 0、`fail_closed` 9、归因 9/9。`unreachable_grasp` 3/3 为 `no_candidate_with_reachable_ik`（红件移到注册高层槽位 `sim_shelf2_neg_L3_slot3`，approach 成功、`target_visible`，Stage-6 单次确定性 IK 拒绝，根因从 `grasp_attempts` 提取而非顶层传播）；`navigation_failure` 3/3 为 `approach_failed:mujoco_safety_stop`（注入右墙 clearance 内目标 `(2.90, 3.60, 0)`，真实基线 `status=ABORTED`、`base_link` 接触 `wall_top`；12 s 自限，非基础设施失败）；`placement_failure` 3/3 为 `closed_loop:place_plan_rejected:no_valid_base_and_ik_candidate`（抓取/搬运成功，派生场景在冻结交付台审计释放中心加静态遮挡体，真实规划探针记录 `thesis_object` 与 `stage8_delivery_blocker` 接触，穿透约 0.037–0.054 m）。派生场景只复制冻结目录并记录编辑/源与派生 SHA（冻结源 `6db3a9bf…` 未改）；首轮（放置矩阵块场景哈希为 `null` 的脚手架缺陷）保留不删，权威轮 `20261203_wave2_final`。独立审计 `problems=[]` 且 6/6 冻结哈希钉通过。证据 `artifacts/stage8_failure_injection/20261203_wave2_final/STAGE8_FAILURE_INJECTION_RESULTS_CN.md`；
-- 归档、引用清理和当前任务计划合并完成。
+- 归档、引用清理和当前任务计划合并完成；
+- **2026-12-04 阶段 8.6 立项（D1–D3）**：D1 放置/释放段（撤臂垂直提取、释放几何重定义、台面间隙守卫、P3 基座调姿）；D2 Nav2 到 standoff + P3 接入端到端；D3 自然语言→技能层→v9 纯视觉后端。复核阶段 8 失败样本发现：商品在撤臂前仍竖直（z≈0.846），撤臂后被拖倒（z≈0.796、位移约 12 cm），倾倒主要发生在 `reverse_audited_place_plan` 撤臂阶段，D1 优先修此根因；交付台 P0 为 `fragmented`（细扫 51/125、无致密区），只能走“最佳可行格 + P3 两步调姿”；释放点受 0.545–0.560 m 臂展窄带约束，“往内移”需派生 P0 图验证。
+- **2026-12-04 阶段 8.6 D1-a 完成（单次验证 1/1，仅仿真）**：新增 `scripts/probe_openflex_reliability.py`（`ReliabilityProbe(EndToEndProbe)`）、ROS-free 几何模块 `scripts/openflex_reliability_geometry.py`、离线测试 `scripts/tests/test_openflex_reliability_retreat.py`（8/8 passed）与运行脚本 `scripts/run_openflex_reliability.sh`；冻结探针/场景/配置未改。实现要点：`PlaceStatus.verified` 后先把 `lift_joint` 纯竖直抬升 ≥商品高度+2 cm（本场景 0.18 m，实测 0.179747 m，lift/right-arm 控制器均 `status=4`/`error_code=0`），再把已审计倒放 `place`/`preplace` 轨迹整体平移同一 `lift` 偏移，使起点与实测位姿对齐（`reverse:place`/`reverse:preplace` 起始漂移 `0.000858/0.002050 m`，远小于 0.02 m 门槛），最后继续冻结的独立释放验证。端到端 `end_to_end_success=true`、`deliver_success=true`、`release_status=verified`、`independent_release_verified=true`、`safety_stop=null`；撤臂前后商品位移 `2.98e-12 m`、倾角 `0.0°`、0 次拖倒。**边界**：这是 D1-a 单次验证分母 `1/1`，不是 D1 总验收的新分母（需同一冻结场景/同起点 ≥15，建议 ≥20）；派生倒放路径标注为“已审计轨迹+统一抬升偏移、未重新逐样本审计”；D1-b–e、D2、D3 未开始。证据 `artifacts/stage8_6_reliability/d1_place_release/20261204_run1/D1A_RESULTS_CN.md`。
+- **2026-12-05 阶段 8.6 D1-b 完成（放置前基座进入最佳可行格 + 有界 P3 调姿；仅仿真，冻结探针/资产未改）**：新增 ROS-free 模块 `scripts/openflex_reliability_docking.py`（以 P0 交付可行域为 IK/碰撞 oracle：仅当中心缺失时才注入合成 `plan_center`、`nearest_feasible_cell`、`select_docking_target`）与离线测试 `scripts/tests/test_openflex_reliability_docking.py`；`ReliabilityProbe` 携物到达后按 P0 交付格做 docking，窗口内无无接触可行格则在运动前具名 fail-closed。首跑 `20261205_run1` 暴露根因：P0 选中的标称交付格在 P0 表里有 1 次 MuJoCo 接触（`mujoco_contact_count=1`），被 D1-b 加严接触门判为不可行，`d1b_docking:no_feasible_place_base` 把一次成功携物（到达 1.95 mm，远在冻结 6 cm 容差内）降级为 fail-closed；合成 `plan_center` 行还会掩盖真实中心接触，且最终检查只看单个最近采样。修正（只加严不放宽）：docking 目标改为“距 P0 标称中心最近的**无接触且 IK 可行**格”（本场景 `(-1.31, 3.54, 3.228859)`，同 yaw、xy 偏 1.414 cm），无此类格时具名 fail-closed。离线测试 25/25；修正后 `20261205_run2`（`docking_ready`、0 步、`carry_recovered_by_d1b=true`，但撤臂倒放中途 `MoveIt exclusivity revoked mid-trajectory`、`MUJOCO_SAFETY_AUDIT violation:false`、约 0.46 s 控制/里程发布停顿，为已知间歇性撤臂心跳故障而非碰撞）与 `20261205_run3`（**端到端成功**：`end_to_end_success=true`、`docking_ready` 0 步、`carry_recovered_by_d1b=true`、纯竖直抬升 0.179747 m、商品位移 4.1e-12 m、倾角 0.0°、`deliver_success=true`、`release_status=verified`、`independent_release_verified=true`、`safety_stop=null`）。**边界**：修正后 `1/2`（分母 3 全计入），不是 D1 总验收的新分母 ≥15；D1-b 使交付基座相对阶段 7 旧标称 `(-1.30,3.60,π)` 偏约 5 cm/5°，已审计执行轨迹在新区格重跑并由冻结 place 规划探针重新校验，派生倒放路径未逐样本重审计（`audit_scope=derived_uniform_lift_offset_of_audited_plan`）；`physical_verification=false`；D1-c/d/e、D2、D3 未开始。证据 `artifacts/stage8_6_reliability/d1_place_release/D1B_RESULTS_CN.md`。
 
 ### 当前第一优先级
 
@@ -903,12 +1001,12 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 - 在定位门通过后验证冻结地图、PointCloud2 障碍层、速度仲裁和单观察位导航；**已完成**；
 - 通过单观察位后扩展到 12 个观察位；**thesis 六点已在最终配置下在线确认可达（6/6，证据 `artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json` 与 `..._confirm_...json`），group-1 六点经 2026-12-02 隔离探针确认为纯路线几何不可达并记为具名 route-unreachable 失败（证据 `artifacts/v9_group1_reachability_probe_20261202.{json,md}`），启动门已收紧为 route-reachable；阶段 2 十二点验收如实收口为 6/12**；
 - 在正式 Nav2 上完成已知地图红色商品搜索在线证据（**已完成**：在线 `found`（红 vp00）、终态 `not_found`（洋红 6/6）、逐位 `wrong_class`，加停稳真实帧的 `ambiguous`/`invalid_depth`（live 深度门）/定位失败（live TF）探针；证据 `artifacts/v9_stage3_online_search_evidence_20261202.md`）；
-- **阶段 4（C1/E1）、阶段 5（plan-only 抓取规划）、阶段 6（执行抓取与独立附着验证）与阶段 7（携物导航与交付，7a+7b）均已完成；阶段 8 端到端已知地图闭环 happy-path 首个贯通已完成（`2/15`，仅仿真）；阶段 8 Wave-1 失败注入矩阵已完成（21 格：成功 1、`fail_closed` 20、归因 21/21，证据 `artifacts/stage8_failure_injection/20261203_wave1_final/STAGE8_FAILURE_INJECTION_RESULTS_CN.md`）；阶段 8 Wave-2 失败注入矩阵已完成（9 格：成功 0、`fail_closed` 9、归因 9/9，证据 `artifacts/stage8_failure_injection/20261203_wave2_final/STAGE8_FAILURE_INJECTION_RESULTS_CN.md`）。**阶段 8.5（P0–P4）已完成**：P0 基座可行域图、P1 移动小脑多段导航、P2 Nav2 approach A/B、P3 有界调姿/IK 恢复、P4 Wave 3 新矩阵（12 格：子技能成功 7、`fail_closed` 5、归因 12/12，`problems=[]`、6/6 冻结哈希钉，证据 `artifacts/stage8_5_success_rate/wave3/run_20261204_delivery/STAGE8_5_WAVE3_RESULTS_CN.md`）。P2 的诚实结论是：完整 v9 Nav2（条件 C）在贴架末段不可达（`navigation_cancelled`，ICP 定位退化），baseline 3/3 到达；建议采用「Nav2 到 standoff + P3 有界微调」，条件 B（真值 TF 隔离）待测。下一步进入阶段 9（合并完整分母、统计与论文证据）**——失败、超时、碰撞或状态过期一律停稳并如实计入分母，不得凭请求返回值宣称抓取/交付成功（阶段 7 证据见 `artifacts/stage7_carry_deliver/STAGE7_CARRY_DELIVER_RESULTS_CN.md`，阶段 8 happy-path 证据见 `artifacts/stage8_end_to_end/STAGE8_END_TO_END_RESULTS_CN.md`，仅仿真）。**
+- **阶段 4（C1/E1）、阶段 5（plan-only 抓取规划）、阶段 6（执行抓取与独立附着验证）与阶段 7（携物导航与交付，7a+7b）均已完成；阶段 8 端到端已知地图闭环 happy-path 首个贯通已完成（`2/15`，仅仿真）；阶段 8 Wave-1 失败注入矩阵已完成（21 格：成功 1、`fail_closed` 20、归因 21/21，证据 `artifacts/stage8_failure_injection/20261203_wave1_final/STAGE8_FAILURE_INJECTION_RESULTS_CN.md`）；阶段 8 Wave-2 失败注入矩阵已完成（9 格：成功 0、`fail_closed` 9、归因 9/9，证据 `artifacts/stage8_failure_injection/20261203_wave2_final/STAGE8_FAILURE_INJECTION_RESULTS_CN.md`）。**阶段 8.5（P0–P4）已完成**：P0 基座可行域图、P1 移动小脑多段导航、P2 Nav2 approach A/B、P3 有界调姿/IK 恢复、P4 Wave 3 新矩阵（12 格：子技能成功 7、`fail_closed` 5、归因 12/12，`problems=[]`、6/6 冻结哈希钉，证据 `artifacts/stage8_5_success_rate/wave3/run_20261204_delivery/STAGE8_5_WAVE3_RESULTS_CN.md`）。P2 的诚实结论是：完整 v9 Nav2（条件 C）在贴架末段不可达（`navigation_cancelled`，ICP 定位退化），baseline 3/3 到达；建议采用「Nav2 到 standoff + P3 有界微调」，条件 B（真值 TF 隔离）待测。下一步进入阶段 8.6（D1–D3：放置/释放段 → Nav2 standoff + P3 → NL/技能/v9 接线），完成后再进入阶段 9（合并完整分母、统计与论文证据）**——失败、超时、碰撞或状态过期一律停稳并如实计入分母，不得凭请求返回值宣称抓取/交付成功（阶段 7 证据见 `artifacts/stage7_carry_deliver/STAGE7_CARRY_DELIVER_RESULTS_CN.md`，阶段 8 happy-path 证据见 `artifacts/stage8_end_to_end/STAGE8_END_TO_END_RESULTS_CN.md`，仅仿真）。**
 
 ### 后续顺序
 
 1. ~~接通视觉目标到抓取后端的实际链路（阶段 5：由在线 `TargetObservation` 生成 plan-only 请求）~~ **已完成**；
-2. ~~执行抓取与独立附着验证（阶段 6）~~ **已完成**；~~携物导航、放置/释放和端到端闭环（阶段 7–8）~~ **阶段 7（7a+7b）与阶段 8 happy-path 首个贯通均已完成**；阶段 8 Wave-1 与 Wave-2 失败注入矩阵均已完成；**阶段 8.5（P0–P4 成功率提升）已完成**（P0 可行域图、P1 多段导航、P2 Nav2 A/B、P3 调姿恢复、P4 Wave 3 矩阵）；完成后再进入阶段 9（合并完整分母、统计与论文证据）；
+2. ~~执行抓取与独立附着验证（阶段 6）~~ **已完成**；~~携物导航、放置/释放和端到端闭环（阶段 7–8）~~ **阶段 7（7a+7b）与阶段 8 happy-path 首个贯通均已完成**；阶段 8 Wave-1 与 Wave-2 失败注入矩阵均已完成；**阶段 8.5（P0–P4 成功率提升）已完成**（P0 可行域图、P1 多段导航、P2 Nav2 A/B、P3 调姿恢复、P4 Wave 3 矩阵）；**阶段 8.6（D1–D3 端到端可靠性收口与主链路接线）进行中：D1-a（2026-12-04）、D1-b（2026-12-05）已完成，D1-c/d/e、D2、D3 待办**；完成后再进入阶段 9（合并完整分母、统计与论文证据）；
 3. 执行 E2 站位选择对照、正式统计和论文证据整理。
 
 ## 17. 历史来源
