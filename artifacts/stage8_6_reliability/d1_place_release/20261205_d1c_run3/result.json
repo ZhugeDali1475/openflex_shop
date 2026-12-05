@@ -1,0 +1,134 @@
+{
+  "scope": "stage8_end_to_end_known_map_closed_loop",
+  "mode": "execute",
+  "physical_verification": false,
+  "object_memory_used": false,
+  "delivery_xy_yaw": [
+    -1.3,
+    3.6,
+    3.141592653589793
+  ],
+  "end_to_end_success": false,
+  "fail_closed": true,
+  "failure_reasons": [
+    "d1b:no_feasible_place_base"
+  ],
+  "evaluation": {
+    "physical_verification": false,
+    "backend": "MuJoCo_integration_of_stages_6_and_7_NOT_PHYSICAL"
+  },
+  "d1b": {
+    "enabled": true,
+    "nominal_delivery_xy_yaw": [
+      -1.3,
+      3.6,
+      3.141592653589793
+    ],
+    "target_xyyaw": [
+      -1.3,
+      3.6,
+      3.141592653589793
+    ],
+    "ok": false,
+    "outcome": "no_feasible_place_base",
+    "plan": {
+      "task": "delivery",
+      "source": "recommended_robust",
+      "fallback": false,
+      "base_xyyaw": [
+        -1.3,
+        3.6,
+        3.097959423
+      ],
+      "exact_task_orientation_feasible": false,
+      "requires_wrist_yaw_adjustment": true,
+      "station_quality": "fragmented",
+      "joint_margin_rad": 0.16749012610925496,
+      "manipulability_min_sv": 0.13875982760183125,
+      "tolerance": {
+        "all_feasible": true,
+        "axis": {
+          "x_minus": 0.0,
+          "x_plus": 0.050000000000000044,
+          "y_minus": 0.050000000000000266,
+          "y_plus": 0.0,
+          "yaw_minus": 0.04363323199999991,
+          "yaw_plus": 0.130899694
+        },
+        "center_feasible": true,
+        "center_xyyaw": [
+          -1.3,
+          3.6,
+          3.097959423
+        ],
+        "dx_m": 0.0,
+        "dy_m": 0.0,
+        "dyaw_deg": 5.0000000229345565,
+        "dyaw_rad": 0.087266463,
+        "sampled_poses_in_box": 4
+      },
+      "axis_tolerance": {
+        "x_minus": 0.0,
+        "x_plus": 0.050000000000000044,
+        "y_minus": 0.050000000000000266,
+        "y_plus": 0.0,
+        "yaw_minus": 0.04363323199999991,
+        "yaw_plus": 0.130899694
+      },
+      "feasibility_dir": "/home/wgb/openflex_shop/artifacts/stage8_6_reliability/d1c_release_geometry/20261205_run2/d1c_low"
+    },
+    "clamps": {
+      "xy_tolerance_m": 0.025000000000000133,
+      "yaw_tolerance_rad": 0.03490658503988659,
+      "source": "p0_half_axis",
+      "p0_box": {
+        "dx_m": 0.0,
+        "dy_m": 0.0,
+        "dyaw_rad": 0.087266463
+      },
+      "p0_axis": {
+        "x_minus": 0.0,
+        "x_plus": 0.050000000000000044,
+        "y_minus": 0.050000000000000266,
+        "y_plus": 0.0,
+        "yaw_minus": 0.04363323199999991,
+        "yaw_plus": 0.130899694
+      },
+      "station_quality": "fragmented"
+    },
+    "feasibility_dir": "/home/wgb/openflex_shop/artifacts/stage8_6_reliability/d1c_release_geometry/20261205_run2/d1c_low",
+    "max_steps": 2,
+    "target_selection": {
+      "ok": false,
+      "outcome": "no_feasible_place_base",
+      "plan_center_xyyaw": [
+        -1.3,
+        3.6,
+        3.097959423
+      ],
+      "plan_center_nearest_sample": "coarse",
+      "plan_center_nearest_feasible": false,
+      "plan_center_contact_count": 5,
+      "search_xy_m": 0.13,
+      "search_yaw_rad": 0.03490658503988659,
+      "target_xyyaw": [
+        -1.3,
+        3.6,
+        3.097959423
+      ],
+      "target_source": "none"
+    },
+    "plan_center_xyyaw": [
+      -1.3,
+      3.6,
+      3.097959423
+    ],
+    "reason": "no_contact_free_feasible_p0_cell"
+  },
+  "shelf_scene_sha256": "9c6083e952e5f040a637572fc34f353f0fe88f35af56c9590a34e74bb85f495c",
+  "probe_source_sha256": "792394a96ecc3226deda96693355a488e738d16c19922f66b1ab817181428e36",
+  "reliability_geometry_sha256": "2b5da209d019a5cbea695641a44255ebe8e1d111a8396334edee826506ca93d9",
+  "reliability_docking_sha256": "452faf3ded5b481e97d462d95bd8f8577301dffe3ce98c9f5a703ec06cb8c496",
+  "reliability_release_sha256": "ea35d8d7a0e5ae1fee0429624cb7c8afd856e5799d4d992edabb79a5d387b226",
+  "scene_model_sha256": "6db3a9bfad3fa6f937856521ece259e06fe1efc578db858251cb630a82257995"
+}

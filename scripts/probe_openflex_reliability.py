@@ -46,9 +46,22 @@ from probe_openflex_end_to_end import (  # noqa: E402
 )
 from probe_openflex_carry_deliver import (  # noqa: E402
     DELIVERY_OBJECT_HALF_SIZE,
+    DELIVERY_SURFACE_CENTER_TOP,
+    DELIVERY_SURFACE_HALF_XY,
     ControlMode,
 )
+import probe_openflex_carry_deliver as carry_deliver_module  # noqa: E402
 import mobile_cerebellum as mc  # noqa: E402
+from openflex_reliability_release import (  # noqa: E402
+    DEFAULT_DROP_CLEARANCE_M as D1C_DROP_CLEARANCE_M,
+    MIN_EDGE_MARGIN_M as D1C_MIN_EDGE_MARGIN_M,
+    REACH_BAND_M as D1C_REACH_BAND_M,
+    select_release_geometry,
+)
+from openflex_derived_place_probe import (  # noqa: E402
+    FROZEN_PLACE_PROBE_SHA256 as D1C_FROZEN_PLACE_SHA256,
+    patch_sha256 as d1c_place_patch_sha256,
+)
 from openflex_reliability_docking import (  # noqa: E402
     DEFAULT_LOOKUP_XY_M,
     DEFAULT_LOOKUP_YAW_RAD,
@@ -144,6 +157,19 @@ class ReliabilityProbe(EndToEndProbe):
         self.d1b_target_search_xy_m = DEFAULT_TARGET_SEARCH_XY_M
         self.d1b_target_search_yaw_rad = DEFAULT_TARGET_SEARCH_YAW_RAD
         self.d1b_state = {}
+        # D1-c: two-phase set-down (closed descend -> open) with a bounded drop
+        # and a >=2 cm in-surface edge margin.
+        self.d1c_enabled = True
+        self.d1c_drop_clearance_m = D1C_DROP_CLEARANCE_M
+        self.d1c_min_edge_margin_m = D1C_MIN_EDGE_MARGIN_M
+        self.d1c_reach_band_m = D1C_REACH_BAND_M
+        self.d1c_state = {}
+        # D1-c needs the arm to descend closed to the settled contact height; the
+        # frozen place planner stops at the first pre-place-feasible yaw and then
+        # rejects the plan because the place IK needs a different yaw.  Route the
+        # planning through the derived strict-yaw-search probe (source-patched in
+        # memory, frozen SHA asserted) so the bounded set-down can be realised.
+        self.d1c_strict_yaw_search = True
 
     # -- D1-b plan / docking ------------------------------------------------
     def _prepare_d1b(self, delivery_xy_yaw):
@@ -200,6 +226,81 @@ class ReliabilityProbe(EndToEndProbe):
     def _d1b_report(self):
         return {key: deepcopy(value) for key, value in self.d1b_state.items()
                 if key != 'rows'}
+
+    # -- D1-c release geometry ----------------------------------------------
+    def _d1c_geometry(self):
+        """Release centre for the measured docked base (cached per run).
+
+        The release is the shallowest in-band reach whose object footprint keeps
+        a >= 2 cm margin to the table edge; the settled height plus the bounded
+        drop is the place target, so the gripper descends closed onto the table
+        and only then opens.
+        """
+        cached = self.d1c_state.get('geometry')
+        if cached is not None:
+            return cached
+        base = self._base_pose()
+        if base is None:
+            geometry = {'ok': False, 'reason': 'base_odometry_unavailable'}
+        else:
+            geometry = select_release_geometry(
+                base, DELIVERY_SURFACE_CENTER_TOP, DELIVERY_SURFACE_HALF_XY,
+                DELIVERY_OBJECT_HALF_SIZE, reach_band_m=self.d1c_reach_band_m,
+                target_margin_m=self.d1c_min_edge_margin_m,
+                drop_m=self.d1c_drop_clearance_m)
+        self.d1c_state['geometry'] = geometry
+        return geometry
+
+    def _d1c_report(self):
+        return deepcopy(self.d1c_state)
+
+    def _run_place_probe(self, extra_arguments, label):
+        """Plan the place phase onto the D1-c low release centre.
+
+        The frozen executor derives ``preplace`` and ``place`` from
+        ``release_center_map`` and then commands the release at
+        ``release_center_map[2] - DELIVERY_DROP_CLEARANCE_M``.  D1-c keeps the
+        drop bounded (<= 2 mm) and picks a deeper release centre, so the derived
+        place target is injected through the place probe's ``--target-xyz`` and
+        the module clearance is set to the same bounded drop (a runtime patch of
+        the frozen module global, never an edit of it).
+        """
+        if not self.d1c_enabled:
+            return super()._run_place_probe(extra_arguments, label)
+        geometry = self._d1c_geometry()
+        if not geometry.get('ok'):
+            self.d1c_state['outcome'] = 'd1c_release_geometry_unavailable'
+            return {
+                'place_paths_valid': False,
+                'blocked_at': f"d1c_release_geometry:{geometry.get('reason')}",
+                'error': geometry.get('reason'),
+                'd1c': deepcopy(geometry),
+            }
+        self.d1c_state['outcome'] = 'd1c_release_geometry_ready'
+        carry_deliver_module.DELIVERY_DROP_CLEARANCE_M = self.d1c_drop_clearance_m
+        x, y = geometry['release_center_xy']
+        extra = list(extra_arguments) + [
+            '--target-xyz', repr(float(x)), repr(float(y)),
+            repr(float(geometry['release_center_z']))]
+        if not self.d1c_strict_yaw_search:
+            return super()._run_place_probe(extra, label)
+        # The frozen planner accepts the first pre-place-feasible yaw and then
+        # never retries the place IK there; the derived probe keeps the frozen
+        # source but requires both the pre-place and place IK to resolve before
+        # accepting a yaw.  Swap only the probe script module-global; restore it
+        # afterwards so no other phase is affected.
+        original_script = carry_deliver_module.PLACE_PROBE_SCRIPT
+        carry_deliver_module.PLACE_PROBE_SCRIPT = 'probe_openflex_release_place.py'
+        self.d1c_state['place_probe'] = {
+            'script': 'probe_openflex_release_place.py',
+            'strict_yaw_search': True,
+            'frozen_source_sha256': D1C_FROZEN_PLACE_SHA256,
+            'derived_patch_sha256': d1c_place_patch_sha256(),
+        }
+        try:
+            return super()._run_place_probe(extra, label)
+        finally:
+            carry_deliver_module.PLACE_PROBE_SCRIPT = original_script
 
     def _dock_delivery_base(self, target):
         """Check the measured arrival, then execute <=2 bounded P3 nudges."""
@@ -325,6 +426,7 @@ class ReliabilityProbe(EndToEndProbe):
             turn_row_y=CARRY_TURN_ROW_Y):
         """Navigate to the P0 delivery cell before running the frozen loop."""
         self.d1b_state = self._prepare_d1b(delivery_xy_yaw)
+        self.d1c_state = {}
         state = self.d1b_state
         if state.get('enabled') and not state.get('ok'):
             # Fail closed before any motion: an unqualified station cannot be
@@ -337,6 +439,17 @@ class ReliabilityProbe(EndToEndProbe):
             shelf_scene_path, color, execute, output, obstacle_margin_m,
             phase, pickup_xy_yaw, target, turn_row_y)
         report['d1b'] = self._d1b_report()
+        closed = report.get('closed_loop')
+        if isinstance(closed, dict):
+            target = closed.get('delivery_target_map')
+            geometry = self.d1c_state.get('geometry') or {}
+            if target and geometry.get('release_center_z') is not None:
+                self.d1c_state['realized_drop_m'] = float(
+                    geometry['release_center_z']) - float(target[2])
+                self.d1c_state['commanded_target_map'] = [
+                    float(value) for value in target]
+            closed['d1c'] = self._d1c_report()
+        report['d1c'] = self._d1c_report()
         return report
 
     def carry_and_report(self, grasp_report, phase, execute, output,
@@ -614,6 +727,25 @@ def main():
                         default=DEFAULT_LOOKUP_XY_M)
     parser.add_argument('--d1b-lookup-yaw-deg', type=float,
                         default=math.degrees(DEFAULT_LOOKUP_YAW_RAD))
+    parser.add_argument('--d1b-search-xy-m', type=float,
+                        default=DEFAULT_TARGET_SEARCH_XY_M,
+                        help='D1-b contact-free target search radius around '
+                             'the P0 plan centre')
+    parser.add_argument('--d1b-search-yaw-deg', type=float,
+                        default=math.degrees(DEFAULT_TARGET_SEARCH_YAW_RAD),
+                        help='D1-b contact-free target search yaw radius')
+    parser.add_argument('--release-drop-clearance', type=float,
+                        default=D1C_DROP_CLEARANCE_M,
+                        help='D1-c set-down clearance (<= 2 mm); the gripper '
+                             'descends closed to settled height + this before opening')
+    parser.add_argument('--d1c-min-edge-margin', type=float,
+                        default=D1C_MIN_EDGE_MARGIN_M,
+                        help='D1-c minimum in-surface edge margin incl. object half-size')
+    parser.add_argument('--disable-d1c', action='store_true',
+                        help='skip the D1-c low/two-phase release (legacy 15 mm drop)')
+    parser.add_argument('--d1c-frozen-place-search', action='store_true',
+                        help='D1-c: keep the frozen first-feasible yaw search '
+                             'instead of the derived strict-yaw-search probe')
     parser.add_argument('--pickup-x', type=float, default=PICKUP_VIEWPOINT_XY_YAW[0])
     parser.add_argument('--pickup-y', type=float, default=PICKUP_VIEWPOINT_XY_YAW[1])
     parser.add_argument('--pickup-yaw', type=float, default=PICKUP_VIEWPOINT_XY_YAW[2])
@@ -636,6 +768,13 @@ def main():
     node.docking_timeout_sec = float(arguments.docking_timeout)
     node.d1b_lookup_xy_m = float(arguments.d1b_lookup_xy_m)
     node.d1b_lookup_yaw_rad = math.radians(float(arguments.d1b_lookup_yaw_deg))
+    node.d1b_target_search_xy_m = float(arguments.d1b_search_xy_m)
+    node.d1b_target_search_yaw_rad = math.radians(
+        float(arguments.d1b_search_yaw_deg))
+    node.d1c_enabled = not arguments.disable_d1c
+    node.d1c_strict_yaw_search = not arguments.d1c_frozen_place_search
+    node.d1c_drop_clearance_m = float(arguments.release_drop_clearance)
+    node.d1c_min_edge_margin_m = float(arguments.d1c_min_edge_margin)
     if arguments.disable_d1b:
         node.feasibility_dir = None
     else:
@@ -663,6 +802,15 @@ def main():
         ).hexdigest()
         report['reliability_docking_sha256'] = hashlib.sha256(
             (ROOT / 'scripts' / 'openflex_reliability_docking.py').read_bytes()
+        ).hexdigest()
+        report['reliability_release_sha256'] = hashlib.sha256(
+            (ROOT / 'scripts' / 'openflex_reliability_release.py').read_bytes()
+        ).hexdigest()
+        report['reliability_derived_place_sha256'] = hashlib.sha256(
+            (ROOT / 'scripts' / 'openflex_derived_place_probe.py').read_bytes()
+        ).hexdigest()
+        report['reliability_place_runner_sha256'] = hashlib.sha256(
+            (ROOT / 'scripts' / 'probe_openflex_release_place.py').read_bytes()
         ).hexdigest()
         if node.scene_model is not None:
             report['scene_model_sha256'] = hashlib.sha256(

@@ -1,0 +1,16 @@
+{
+  "depth_m": 0.0,
+  "derived_result_sha256": "29918d984345364e3ba08bb7a1a8f8a891adfa5500f6bc667879a92f85b234dc",
+  "derived_summary_sha256": {
+    "delivery": "996d50c938025bd62ba785208f588b05d1822df5da1419a4be9555eeef221c21"
+  },
+  "drop_m": 0.011,
+  "physical_verification": false,
+  "reference_tcp_position_m": [
+    -1.856801882789809,
+    3.5955263416940704,
+    0.847042209969702
+  ],
+  "scope": "stage8_6_d1c_derived_p0_release_geometry",
+  "source_p0_map_sha256": "0786ca1d8a19480680e51a6173f992ad3dd47433baf78ab7d31717927e06bb92"
+}

@@ -823,7 +823,7 @@ E1 不依赖真实机械臂抓取，因此可以单独运行，但不能用 E1 �
 Nav2 standoff + P3 接入 → NL/技能层/v9 接线）。** 在成功率与失败谱实质改善前，不进入阶段 9 论文统计；
 所有失败仍计入分母并具名归因。D1 先修撤臂垂直提取与释放几何；D2 再把「Nav2 到 standoff + P3 微调」
 接入端到端；D3 最后打通自然语言→技能层→v9 纯视觉后端。
-**阶段 8.6 进展：D1-a（2026-12-04）与 D1-b（2026-12-05）已完成**（D1-b 首跑暴露 P0 标称交付格带 1 次记录接触而被加严接触门误拒，已修为“迁到最近无接触可行格”，修正后端到端跑通；`20261205_run3` 成功、`run2` 撤臂基础设施中断计入分母）。下一步 D1-c（释放几何重定义）、D1-d（台面间隙守卫）、D1-e（放置候选选择），其后 D2、D3，最后做 D1 总验收（新分母 ≥15，建议 ≥20）。
+**阶段 8.6 进展：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）已完成。** D1-b 首跑暴露 P0 标称交付格带 1 次记录接触而被加严接触门误拒，已修为“迁到最近无接触可行格”，修正后端到端跑通（`20261205_run3` 成功、`run2` 撤臂基础设施中断计入分母）。D1-c（释放几何重定义）以派生 P0 交付图确认更低释放点可达（`d1c_low` 23/125、`d1c_low_deep` 27/125，源图 SHA `0786ca1d…`），并新增派生规划探针 `scripts/probe_openflex_release_place.py` + `scripts/openflex_derived_place_probe.py`：读取冻结 `probe_openflex_place_trajectory.py` 源码、校验冻结 SHA `f029f8f9…`，以一处字节精确补丁把 yaw 搜索改为“preplace **与** place 均解出才接受该 yaw”，其余逐字节等同冻结源码（0 规划漂移）；`20261205_d1c_run5` 端到端跑通：边缘余量 `2.648 cm ≥ 2 cm`、落差 `2 mm ≤ 2 mm`、倾角 `0.0°`。下一步 D1-d（台面间隙守卫）、D1-e（放置候选选择），其后 D2、D3，最后做 D1 总验收（新分母 ≥15，建议 ≥20）。
 
 阶段 2 已按 §8 选项 b 收口为 **6/12**：冻结地图与 known-map profile 保持不动（静态完整 footprint 门 `free=12/unknown=0/occupied=0`），group-1 六个观察位记为具名路线不可达失败，启动门已从 footprint-free 收紧为 route-reachable（`validate_navigation_reachability()`，只驱动 `reachable_viewpoints()`）。仍不扩展未知地图探索，也不更新冻结 profile。
 
@@ -993,6 +993,27 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 - **2026-12-04 阶段 8.6 立项（D1–D3）**：D1 放置/释放段（撤臂垂直提取、释放几何重定义、台面间隙守卫、P3 基座调姿）；D2 Nav2 到 standoff + P3 接入端到端；D3 自然语言→技能层→v9 纯视觉后端。复核阶段 8 失败样本发现：商品在撤臂前仍竖直（z≈0.846），撤臂后被拖倒（z≈0.796、位移约 12 cm），倾倒主要发生在 `reverse_audited_place_plan` 撤臂阶段，D1 优先修此根因；交付台 P0 为 `fragmented`（细扫 51/125、无致密区），只能走“最佳可行格 + P3 两步调姿”；释放点受 0.545–0.560 m 臂展窄带约束，“往内移”需派生 P0 图验证。
 - **2026-12-04 阶段 8.6 D1-a 完成（单次验证 1/1，仅仿真）**：新增 `scripts/probe_openflex_reliability.py`（`ReliabilityProbe(EndToEndProbe)`）、ROS-free 几何模块 `scripts/openflex_reliability_geometry.py`、离线测试 `scripts/tests/test_openflex_reliability_retreat.py`（8/8 passed）与运行脚本 `scripts/run_openflex_reliability.sh`；冻结探针/场景/配置未改。实现要点：`PlaceStatus.verified` 后先把 `lift_joint` 纯竖直抬升 ≥商品高度+2 cm（本场景 0.18 m，实测 0.179747 m，lift/right-arm 控制器均 `status=4`/`error_code=0`），再把已审计倒放 `place`/`preplace` 轨迹整体平移同一 `lift` 偏移，使起点与实测位姿对齐（`reverse:place`/`reverse:preplace` 起始漂移 `0.000858/0.002050 m`，远小于 0.02 m 门槛），最后继续冻结的独立释放验证。端到端 `end_to_end_success=true`、`deliver_success=true`、`release_status=verified`、`independent_release_verified=true`、`safety_stop=null`；撤臂前后商品位移 `2.98e-12 m`、倾角 `0.0°`、0 次拖倒。**边界**：这是 D1-a 单次验证分母 `1/1`，不是 D1 总验收的新分母（需同一冻结场景/同起点 ≥15，建议 ≥20）；派生倒放路径标注为“已审计轨迹+统一抬升偏移、未重新逐样本审计”；D1-b–e、D2、D3 未开始。证据 `artifacts/stage8_6_reliability/d1_place_release/20261204_run1/D1A_RESULTS_CN.md`。
 - **2026-12-05 阶段 8.6 D1-b 完成（放置前基座进入最佳可行格 + 有界 P3 调姿；仅仿真，冻结探针/资产未改）**：新增 ROS-free 模块 `scripts/openflex_reliability_docking.py`（以 P0 交付可行域为 IK/碰撞 oracle：仅当中心缺失时才注入合成 `plan_center`、`nearest_feasible_cell`、`select_docking_target`）与离线测试 `scripts/tests/test_openflex_reliability_docking.py`；`ReliabilityProbe` 携物到达后按 P0 交付格做 docking，窗口内无无接触可行格则在运动前具名 fail-closed。首跑 `20261205_run1` 暴露根因：P0 选中的标称交付格在 P0 表里有 1 次 MuJoCo 接触（`mujoco_contact_count=1`），被 D1-b 加严接触门判为不可行，`d1b_docking:no_feasible_place_base` 把一次成功携物（到达 1.95 mm，远在冻结 6 cm 容差内）降级为 fail-closed；合成 `plan_center` 行还会掩盖真实中心接触，且最终检查只看单个最近采样。修正（只加严不放宽）：docking 目标改为“距 P0 标称中心最近的**无接触且 IK 可行**格”（本场景 `(-1.31, 3.54, 3.228859)`，同 yaw、xy 偏 1.414 cm），无此类格时具名 fail-closed。离线测试 25/25；修正后 `20261205_run2`（`docking_ready`、0 步、`carry_recovered_by_d1b=true`，但撤臂倒放中途 `MoveIt exclusivity revoked mid-trajectory`、`MUJOCO_SAFETY_AUDIT violation:false`、约 0.46 s 控制/里程发布停顿，为已知间歇性撤臂心跳故障而非碰撞）与 `20261205_run3`（**端到端成功**：`end_to_end_success=true`、`docking_ready` 0 步、`carry_recovered_by_d1b=true`、纯竖直抬升 0.179747 m、商品位移 4.1e-12 m、倾角 0.0°、`deliver_success=true`、`release_status=verified`、`independent_release_verified=true`、`safety_stop=null`）。**边界**：修正后 `1/2`（分母 3 全计入），不是 D1 总验收的新分母 ≥15；D1-b 使交付基座相对阶段 7 旧标称 `(-1.30,3.60,π)` 偏约 5 cm/5°，已审计执行轨迹在新区格重跑并由冻结 place 规划探针重新校验，派生倒放路径未逐样本重审计（`audit_scope=derived_uniform_lift_offset_of_audited_plan`）；`physical_verification=false`；D1-c/d/e、D2、D3 未开始。证据 `artifacts/stage8_6_reliability/d1_place_release/D1B_RESULTS_CN.md`。
+- **2026-12-05 阶段 8.6 D1-c 完成（释放几何重定义：两段式落放 + 派生规划探针；仅仿真，冻结探针/资产未改）**：
+  新增 ROS-free 模块 `scripts/openflex_reliability_release.py`（`settled_center_z`、`release_edge_margin_m`、
+  `select_release_geometry`：在实测臂展带 `0.545–0.560 m` 内选满足 `≥2 cm` 边缘余量的最浅释放点，带内耗尽则具名
+  fail-closed；`derived_delivery_reference`）；`ReliabilityProbe._run_place_probe` 在 D1-c 时把
+  `DELIVERY_DROP_CLEARANCE_M` 临时置 `0.002`、以 `--target-xyz` 注入落放中心，并临时把
+  `carry_deliver_module.PLACE_PROBE_SCRIPT` 指向派生的 `scripts/probe_openflex_release_place.py`。
+  **派生 P0 交付细扫**（`scripts/run_openflex_release_geometry.sh`，源图 `0786ca1d…`）：把记录释放 TCP 下移
+  11 mm 至 `z≈0.847` 后可行格由源图 `21/125` 升到 `23/125`（再内推 4 mm 为 `27/125`，并出现 1 个
+  `task_orientation` 可行格），证明**更低/更深的释放点确实被 P0 可达域认证**。冻结 place 探针存在“首个
+  preplace 可行即停、不再重试 place”的搜索缺陷——派生探针
+  （`scripts/openflex_derived_place_probe.py`：读冻结源码、断言冻结 SHA `f029f8f9…`、施加**一处字节精确补丁**
+  使“preplace 与 place 均解出才接受该 yaw”、其余逐字节等同冻结源码、0 规划漂移）据此使能落放。
+  **分母 7 全计入**：`d1c_run1` 抓取期 `move_group` 段错误基础设施中止；`run2` 冻结 yaw 缺陷
+  `place_plan_rejected`；`run3` 派生图停靠 yaw 窗过窄 `no_feasible_place_base`；`run4` 派生加深格
+  preplace IK 全失败 `place_plan_rejected`；`run5/6/7`（最终配置：源图停靠 + 派生严格 yaw 探针）**端到端 3/3 成功**：
+  边缘余量 `2.648/2.647/2.648 cm ≥ 2 cm`、落差 `2 mm ≤ 2 mm`、静置商品 `z=0.84598 m`、撤臂后位移 `~1e-12 m`、
+  倾角 `0.0°`、0 次倾倒，`physical_verification=false`。离线测试 `35 passed`（D1-a 8 + D1-b 17 + D1-c 10）。
+  **边界**：最终释放 x/y 未改（`chosen_reach_m=base_reach_m=0.5525`，余量由 D1-b 停靠基座带来），深释放点实装
+  依赖 D1-e 与更细 P0 oracle；派生 place 计划属 `derived_strict_yaw_place_search`，非冻结规划器直接输出；
+  这是 D1-c 机制验证分母 3（3/3），不是 D1 总验收 ≥15；D1-d/e、D2、D3 未开始。证据
+  `artifacts/stage8_6_reliability/d1_place_release/D1C_RESULTS_CN.md`。
 
 ### 当前第一优先级
 
@@ -1006,7 +1027,7 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 ### 后续顺序
 
 1. ~~接通视觉目标到抓取后端的实际链路（阶段 5：由在线 `TargetObservation` 生成 plan-only 请求）~~ **已完成**；
-2. ~~执行抓取与独立附着验证（阶段 6）~~ **已完成**；~~携物导航、放置/释放和端到端闭环（阶段 7–8）~~ **阶段 7（7a+7b）与阶段 8 happy-path 首个贯通均已完成**；阶段 8 Wave-1 与 Wave-2 失败注入矩阵均已完成；**阶段 8.5（P0–P4 成功率提升）已完成**（P0 可行域图、P1 多段导航、P2 Nav2 A/B、P3 调姿恢复、P4 Wave 3 矩阵）；**阶段 8.6（D1–D3 端到端可靠性收口与主链路接线）进行中：D1-a（2026-12-04）、D1-b（2026-12-05）已完成，D1-c/d/e、D2、D3 待办**；完成后再进入阶段 9（合并完整分母、统计与论文证据）；
+2. ~~执行抓取与独立附着验证（阶段 6）~~ **已完成**；~~携物导航、放置/释放和端到端闭环（阶段 7–8）~~ **阶段 7（7a+7b）与阶段 8 happy-path 首个贯通均已完成**；阶段 8 Wave-1 与 Wave-2 失败注入矩阵均已完成；**阶段 8.5（P0–P4 成功率提升）已完成**（P0 可行域图、P1 多段导航、P2 Nav2 A/B、P3 调姿恢复、P4 Wave 3 矩阵）；**阶段 8.6（D1–D3 端到端可靠性收口与主链路接线）进行中：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）已完成，D1-d/e、D2、D3 待办**；完成后再进入阶段 9（合并完整分母、统计与论文证据）；
 3. 执行 E2 站位选择对照、正式统计和论文证据整理。
 
 ## 17. 历史来源

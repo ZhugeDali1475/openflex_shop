@@ -39,6 +39,9 @@ sha256sum \
   "${root}/scripts/probe_openflex_reliability.py" \
   "${root}/scripts/openflex_reliability_geometry.py" \
   "${root}/scripts/openflex_reliability_docking.py" \
+  "${root}/scripts/openflex_reliability_release.py" \
+  "${root}/scripts/openflex_derived_place_probe.py" \
+  "${root}/scripts/probe_openflex_release_place.py" \
   "${root}/scripts/run_openflex_reliability.sh" \
   > "${outdir}/source_sha256.txt"
 
@@ -47,6 +50,7 @@ if [ "${OPENFLEX_RUN_OFFLINE_TESTS:-0}" = "1" ]; then
   PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -q \
     "${root}/scripts/tests/test_openflex_reliability_retreat.py" \
     "${root}/scripts/tests/test_openflex_reliability_docking.py" \
+    "${root}/scripts/tests/test_openflex_reliability_release.py" \
     | tee "${outdir}/offline_tests.log"
 fi
 
@@ -89,6 +93,16 @@ else
 fi
 d1b_args+=(--d1b-max-steps "${OPENFLEX_PROBE_D1B_MAX_STEPS:-2}")
 d1b_args+=(--docking-timeout "${OPENFLEX_PROBE_DOCKING_TIMEOUT:-60.0}")
+d1b_args+=(--d1b-search-xy-m "${OPENFLEX_PROBE_D1B_SEARCH_XY:-0.05}")
+d1b_args+=(--d1b-search-yaw-deg "${OPENFLEX_PROBE_D1B_SEARCH_YAW_DEG:-2.0}")
+
+d1c_args=()
+if [ "${OPENFLEX_PROBE_DISABLE_D1C:-0}" = "1" ]; then
+  d1c_args+=(--disable-d1c)
+else
+  d1c_args+=(--release-drop-clearance "${OPENFLEX_PROBE_RELEASE_DROP:-0.002}")
+  d1c_args+=(--d1c-min-edge-margin "${OPENFLEX_PROBE_MIN_EDGE_MARGIN:-0.020}")
+fi
 
 cleanup_stack() {
   pkill -INT -f "mujoco_moveit.launch.py" 2>/dev/null || true
@@ -167,6 +181,7 @@ python3 "${root}/scripts/probe_openflex_reliability.py" \
   --grasp-point "${grasp_point}" \
   --retreat-lift-height "${lift_height}" \
   "${d1b_args[@]}" \
+  "${d1c_args[@]}" \
   --output "${outdir}" "${extra[@]}" || echo "probe exit $?"
 
 echo "=== result ==="
@@ -181,6 +196,8 @@ reliability = closed.get('reliability') or d.get('reliability') or {}
 d1b = d.get('d1b') or {}
 plan = d1b.get('plan') or {}
 docking = d1b.get('docking') or {}
+d1c = closed.get('d1c') or d.get('d1c') or {}
+geometry = d1c.get('geometry') or {}
 carry = closed.get('carry') or {}
 print({'end_to_end_success': d.get('end_to_end_success'),
        'fail_closed': d.get('fail_closed'),
@@ -202,6 +219,16 @@ print({'end_to_end_success': d.get('end_to_end_success'),
        'd1b_initial_error': docking.get('initial_error'),
        'd1b_final_error': docking.get('final_error'),
        'carry_recovered_by_d1b': carry.get('carry_recovered_by_d1b'),
+       'd1c_outcome': d1c.get('outcome'),
+       'd1c_release_center_xy': geometry.get('release_center_xy'),
+       'd1c_release_center_z': geometry.get('release_center_z'),
+       'd1c_drop_clearance_m': geometry.get('drop_clearance_m'),
+       'd1c_edge_margin_m': geometry.get('edge_margin_m'),
+       'd1c_chosen_reach_m': geometry.get('chosen_reach_m'),
+       'd1c_place_probe': (d1c.get('place_probe') or {}).get('script'),
+       'd1c_place_probe_strict_yaw': (d1c.get('place_probe') or {}).get(
+           'strict_yaw_search'),
+       'delivery_target_map': closed.get('delivery_target_map'),
        'deliver_success': closed.get('deliver_success'),
        'release_status': closed.get('release_status'),
        'independent_release_verified': closed.get('independent_release_verified'),
