@@ -8,6 +8,17 @@ openflex_thesis_mujoco_bridge:
     publish_ground_truth_tf: true
     publish_ground_truth_odom_tf: false
     publish_rate_hz: 50.0
+    # Wall-clock freshness window for the control-mode exclusivity heartbeat.
+    # The arbiter republishes a fresh mode every <=0.2 s; this only guards a
+    # genuinely dead publisher and is deliberately well above the observed
+    # worst-case bridge GIL/host stall (~0.8 s), so a transient interpreter
+    # stall cannot revoke exclusive control (2026-12-06 heartbeat fix; a real
+    # mode/epoch change still revokes immediately and the independent
+    # actual_twist guard still fails closed on measured base motion).
+    exclusivity_receipt_max_age_sec: 2.0
+    # The heavy JSON diagnostic is throttled off the 50 Hz control path; control
+    # messages still publish at publish_rate_hz.
+    diagnostic_rate_hz: 10.0
     command_timeout_sec: 0.25
     base_velocity_tau_sec: 0.08
     max_linear_mps: 0.50

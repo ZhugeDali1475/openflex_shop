@@ -125,6 +125,11 @@ class VelocityArbiterNode(Node):
         self.latest_memory = None
         self.latest_memory_receipt_sec = 0.0
         self.last_published_epoch = -1
+        # ``publish_mode`` is reached from the executor thread (timer/service/
+        # safety) *and* the wall-clock watchdog thread, so serialise it: it
+        # mutates shared "last publish" state and calls the rclpy publisher,
+        # neither of which is safe to touch from two threads at once.
+        self.publish_lock = threading.Lock()
         rate = float(self.get_parameter("publish_rate_hz").value)
         if rate <= 0.0:
             raise ValueError("publish_rate_hz must be positive")
@@ -215,6 +220,11 @@ class VelocityArbiterNode(Node):
         )
 
     def publish_mode(self, reason: str) -> None:
+        # Serialise against the wall-clock watchdog thread; see ``publish_lock``.
+        with self.publish_lock:
+            self._publish_mode(reason)
+
+    def _publish_mode(self, reason: str) -> None:
         wall_now = time.monotonic()
         previous = getattr(self, 'last_mode_publish_wall', None)
         if previous is not None and wall_now - previous > 0.3:

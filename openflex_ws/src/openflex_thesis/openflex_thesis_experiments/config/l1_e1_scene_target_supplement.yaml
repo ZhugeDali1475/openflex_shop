@@ -112,8 +112,8 @@ initial_state:
     - openflex_ws/src/openflex_thesis/openflex_thesis_mujoco/openflex_thesis_mujoco/bridge_node.py
     - openflex_ws/src/openflex_integrated/openarmx_integrated_moveit_config/config/initial_positions.yaml
     source_sha256:
-      mujoco_yaml: 439b82b433d7871f37478973a0fe21b3714bbf22326c151839eca4d28b6815db
-      bridge_node: ea0fbd7a65099563ccd8a3afa53a1eb1baa31192e4da3e92fd79a66f58b7fb74
+      mujoco_yaml: d639dc02dc0ef2430437e5d74169a0bd2c598cf5c7a407cbf2242ba28ad4e54b
+      bridge_node: 240c208512261e09d00e094063de0c7af94e0ea9fc49b6fc4f0e029a634dac08
       moveit_initial_positions_yaml: bbc391095653b489d7378b0db0f9b85d7e06cfeb43a692ea61ca39f93a7c4538
     base_planar_joint:
       frame_id: odom

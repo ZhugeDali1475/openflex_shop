@@ -74,6 +74,7 @@ def bridge_fixture(model, position=TARGET):
         attached_arm='right', attachment_offset=((0, 0, 0), UPRIGHT),
         pending_place=None, place_status=None, place_status_until=0.0,
         safety_stop=None, trajectories={}, actual_twist=[0.0] * 3, commanded_twist=[0.0] * 3,
+        exclusivity_max_age_sec=2.0,
         gripper_targets={'left': 0.04, 'right': 0.0}, control_mode=ControlMode(mode=ControlMode.PLACE),
         control_mode_receipt=time.monotonic(), get_parameter=lambda name: SimpleNamespace(
             value={'delivery_surface_geom': 'thesis_delivery_top'}.get(name, 'thesis_item_01')),
@@ -200,7 +201,7 @@ def test_place_ownership_and_identity_are_fail_closed(model, change):
     bridge = bridge_fixture(model)
     message = command()
     if change == 'stale':
-        bridge.control_mode_receipt -= 2
+        bridge.control_mode_receipt -= 10
     elif change == 'mode':
         bridge.control_mode.mode = ControlMode.NAV2
     elif change == 'motion':

@@ -108,6 +108,15 @@ class MujocoBridgeNode(Node):
                 "python3 -m pip install 'mujoco>=3.3,<4'"
             )
         self._declare_parameters()
+        # Control-mode exclusivity is a wall-clock freshness window (see
+        # ``_arm_control_valid``): parameterised so experiments can record the
+        # chosen value, and the heavy diagnostic JSON is throttled separately
+        # from the 50 Hz control path.
+        self.exclusivity_max_age_sec = float(
+            self.get_parameter("exclusivity_receipt_max_age_sec").value)
+        self.diagnostic_period_sec = 1.0 / max(
+            1.0e-6, float(self.get_parameter("diagnostic_rate_hz").value))
+        self.last_diagnostic_wall = 0.0
         configured_scene = str(self.get_parameter("scene_model_path").value).strip()
         if configured_scene:
             from pathlib import Path
@@ -143,8 +152,9 @@ class MujocoBridgeNode(Node):
         self.place_status: Optional[PlaceStatus] = None
         self.place_status_until = 0.0
         self.pending_place = None
-        # The control-mode heartbeat is a 0.5 s wall-clock exclusivity gate, so
-        # its receipt must not be starved by the simulation/lock churn that the
+        # The control-mode heartbeat is a wall-clock exclusivity window
+        # (``exclusivity_receipt_max_age_sec``), so its receipt must not be
+        # starved by the simulation/lock churn that the
         # rest of the bridge generates.  It therefore has its own lock, its own
         # dedicated subscriber node and its own single-threaded executor thread
         # (see ``ControlModeReceiver`` and ``main``); ``self.lock`` is only ever
@@ -198,7 +208,7 @@ class MujocoBridgeNode(Node):
         # reset-per-round batch starts grasping seconds after the bridge comes
         # up.  Finish creating the RGB-D renderers *before* the bridge starts
         # stepping or the 50 Hz state timer announces control-mode readiness,
-        # otherwise that GIL stall ages the 0.5 s exclusivity heartbeat past its
+        # otherwise that GIL stall ages the exclusivity heartbeat past its
         # window mid-grasp and intermittently aborts the arm.
         self.renderers = {}
         self.renderers_ready = threading.Event()
@@ -242,6 +252,19 @@ class MujocoBridgeNode(Node):
             "real_time_factor": 1.0,
             "enable_viewer": False,
             "publish_rate_hz": 50.0,
+            # The heavy JSON diagnostic build is throttled off the 50 Hz control
+            # path so it does not itself generate the interpreter stall that the
+            # exclusivity window below has to tolerate.
+            "diagnostic_rate_hz": 10.0,
+            # Wall-clock freshness window for the control-mode exclusivity
+            # heartbeat.  The arbiter feeds a fresh mode every <=0.2 s, so this
+            # only guards a genuinely dead arbiter; it is deliberately well above
+            # the observed worst-case bridge GIL/host stall (~0.8 s) so a
+            # transient interpreter stall cannot revoke exclusive control.  A
+            # real mode/epoch change still revokes immediately regardless of age
+            # (the stored mode stops being MOVEIT), and the independent
+            # actual_twist guard still fails closed on any measured base motion.
+            "exclusivity_receipt_max_age_sec": 2.0,
             "publish_rgbd": True,
             # Oracle/debug profiles may publish simulator TF.  Estimator
             # profiles must disable it so no ground-truth pose reaches /tf.
@@ -454,9 +477,9 @@ class MujocoBridgeNode(Node):
             callback_group=self.callback_group,
         )
         # ``/thesis/control_mode`` is deliberately *not* subscribed here: it is the
-        # 0.5 s exclusivity heartbeat and running it on the crowded main executor
-        # starved its dispatch.  ``ControlModeReceiver`` subscribes on its own node
-        # and single-threaded executor instead (see ``main``).
+        # wall-clock exclusivity heartbeat and running it on the crowded main
+        # executor starved its dispatch.  ``ControlModeReceiver`` subscribes on
+        # its own node and single-threaded executor instead (see ``main``).
         self.control_mode_receiver = None
         self.create_service(Trigger, "/thesis_sim/reset_nominal", self._on_reset_nominal)
         self.create_service(Trigger, "/thesis_sim/randomize", self._on_randomize)
@@ -697,7 +720,9 @@ class MujocoBridgeNode(Node):
             mode = self.control_mode
             receipt = self.control_mode_receipt
         return bool(mode is not None and mode.mode == ControlMode.MOVEIT
-                    and mode.inputs_healthy and time.monotonic() - receipt <= 0.5
+                    and mode.inputs_healthy
+                    and time.monotonic() - receipt
+                    <= float(getattr(self, "exclusivity_max_age_sec", 2.0))
                     and math.hypot(*self.actual_twist[:2]) <= 0.02 and abs(self.actual_twist[2]) <= 0.03)
 
     def _arm_control_status(self):
@@ -1592,7 +1617,8 @@ class MujocoBridgeNode(Node):
             mode = self.control_mode
             receipt = self.control_mode_receipt
         return bool(mode is not None and mode.mode == ControlMode.PLACE
-                    and time.monotonic() - receipt <= 0.5
+                    and time.monotonic() - receipt
+                    <= float(getattr(self, "exclusivity_max_age_sec", 2.0))
                     and math.hypot(*self.actual_twist[:2]) <= 0.02 and abs(self.actual_twist[2]) <= 0.03
                     and math.hypot(*self.commanded_twist[:2]) <= 0.02 and abs(self.commanded_twist[2]) <= 0.03
                     and not self.trajectories and self.safety_stop is None)
@@ -1781,15 +1807,30 @@ class MujocoBridgeNode(Node):
                 }
             observation = self._object_observation(stamp, object_position, object_orientation)
             grasp = self._grasp_status(stamp, object_position)
-            support_probe = getattr(self, '_delivery_support_contact', None)
-            support_destination = support_probe() if support_probe is not None else (
-                'sim_delivery_top_left' if any(
-                    {int(contact.geom1), int(contact.geom2)} == {
-                        int(self._delivery_geometry()[0]),
-                        int(self._id(mujoco.mjtObj.mjOBJ_GEOM, 'thesis_object_geom'))}
-                    and -0.001 <= contact.dist <= 0.001
-                    for contact in self.data.contact[:self.data.ncon]
-                ) else None)
+            # Throttle the heavy JSON diagnostic off the 50 Hz control path: it
+            # is the largest in-process CPU/GIL consumer in this callback (contact
+            # iteration + a full-document json.dumps) and the skill layer / probes
+            # only sample it at a few Hz.  The lightweight control messages below
+            # still publish at the full control rate.
+            wall_now = time.monotonic()
+            build_diagnostic = (
+                wall_now - self.last_diagnostic_wall >= self.diagnostic_period_sec)
+            if build_diagnostic:
+                self.last_diagnostic_wall = wall_now
+            support_probe = (getattr(self, '_delivery_support_contact', None)
+                             if build_diagnostic else None)
+            support_destination = None
+            if support_probe is not None:
+                support_destination = support_probe()
+            elif build_diagnostic:
+                support_destination = (
+                    'sim_delivery_top_left' if any(
+                        {int(contact.geom1), int(contact.geom2)} == {
+                            int(self._delivery_geometry()[0]),
+                            int(self._id(mujoco.mjtObj.mjOBJ_GEOM, 'thesis_object_geom'))}
+                        and -0.001 <= contact.dist <= 0.001
+                        for contact in self.data.contact[:self.data.ncon]
+                    ) else None)
             simulation_diagnostic = {
                 "schema_version": 1,
                 "source": "mujoco_diagnostic_only_NOT_PHYSICAL",
@@ -1813,7 +1854,8 @@ class MujocoBridgeNode(Node):
                     "mode": int(control_mode.mode),
                     "epoch": int(control_mode.epoch),
                     "inputs_healthy": bool(control_mode.inputs_healthy),
-                    "fresh": control_mode_age <= 0.5,
+                    "fresh": control_mode_age
+                    <= float(getattr(self, "exclusivity_max_age_sec", 2.0)),
                     # Published so a failure instant can be attributed to a stale
                     # receipt versus a moving base instead of only "revoked".
                     "mode_receipt_age_sec": round(control_mode_age, 3),
@@ -1841,7 +1883,7 @@ class MujocoBridgeNode(Node):
                 "gil_heartbeat_sec": self.gil_heartbeat_sec,
                 "gil_heartbeat_max_sec": self.gil_heartbeat_max_sec,
                 "gil_heartbeat_max_steady_sec": self.gil_heartbeat_max_steady_sec,
-                "contacts": self._diagnostic_contact_pairs(),
+                "contacts": self._diagnostic_contact_pairs() if build_diagnostic else [],
                 "safety_stop": deepcopy(self.safety_stop),
             }
             place = deepcopy(self.place_status)
@@ -1854,9 +1896,10 @@ class MujocoBridgeNode(Node):
         self.odom_pub.publish(odom)
         self.observation_pub.publish(observation)
         self.grasp_pub.publish(grasp)
-        diagnostic = String()
-        diagnostic.data = json.dumps(simulation_diagnostic, sort_keys=True)
-        self.diagnostic_state_pub.publish(diagnostic)
+        if build_diagnostic:
+            diagnostic = String()
+            diagnostic.data = json.dumps(simulation_diagnostic, sort_keys=True)
+            self.diagnostic_state_pub.publish(diagnostic)
         if place_valid:
             self.place_pub.publish(place)
         self._publish_tf(stamp, base_pose)
@@ -2006,7 +2049,8 @@ class MujocoBridgeNode(Node):
 class ControlModeReceiver(Node):
     """Isolated subscriber for the live control-mode exclusivity heartbeat.
 
-    The heartbeat gates arm exclusivity with a 0.5 s wall-clock window and is
+    The heartbeat gates arm exclusivity with a wall-clock window
+    (``exclusivity_receipt_max_age_sec``) and is
     republished by the arbiter several times per second.  Measured on the
     isolated stack, running it on the bridge's shared ``MultiThreadedExecutor``
     (also occupied by seconds-long trajectory/gripper callbacks) delayed its

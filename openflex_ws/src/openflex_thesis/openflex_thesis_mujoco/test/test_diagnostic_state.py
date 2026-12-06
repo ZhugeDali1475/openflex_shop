@@ -85,6 +85,8 @@ def _publish_bridge(state, control_mode=None):
         gil_heartbeat_sec=0.02, gil_heartbeat_max_sec=0.02,
         gil_heartbeat_max_steady_sec=0.02,
         trajectories={},
+        last_diagnostic_wall=0.0, diagnostic_period_sec=0.1,
+        exclusivity_max_age_sec=2.0,
         joint_ids={'thesis_object_free': mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, 'thesis_object_free')},
         _delivery_geometry=lambda: (0, [0.035, 0.03, 0.08], [0, 0, 0], [1, 1, 0.1]),
         place_status_until=0.0, viewer=None,
@@ -198,7 +200,7 @@ def test_control_mode_receipt_gap_is_measured_apart_from_publisher_gap(monkeypat
 
 
 def test_control_mode_receipt_never_takes_the_simulation_lock(monkeypatch):
-    """The 0.5 s exclusivity heartbeat must not wait on the sim loop's lock.
+    """The control-mode exclusivity heartbeat must not wait on the sim loop's lock.
 
     Regression guard for the grasp dispatch fix: the simulation loop acquires
     ``self.lock`` ~500x/s, which starved the reentrant receipt callback and aged

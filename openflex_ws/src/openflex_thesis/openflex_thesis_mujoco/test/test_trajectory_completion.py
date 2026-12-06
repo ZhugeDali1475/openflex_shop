@@ -22,6 +22,7 @@ def bridge():
     data.qpos[0] = 0.2
     instance = SimpleNamespace(model=model, data=data, lock=RLock(), control_mode_lock=RLock(), safety_stop=None,
         control_mode=ControlMode(mode=ControlMode.MOVEIT, inputs_healthy=True), control_mode_receipt=time.monotonic(),
+        exclusivity_max_age_sec=2.0,
         actual_twist=[0.0] * 3,
         active_controllers=set(), trajectories={}, trajectory_done={},
         joint_ids={'lift_joint': 0}, actuator_ids={'lift_joint': 0},
@@ -59,8 +60,23 @@ def test_controller_requires_fresh_exclusive_moveit_mode(bridge):
     bridge.control_mode.mode = ControlMode.HOLD
     assert bridge._trajectory_goal(goal(), 'lift') == GoalResponse.REJECT
     bridge.control_mode.mode = ControlMode.MOVEIT
-    bridge.control_mode_receipt -= 2
+    bridge.control_mode_receipt -= 10
     assert bridge._trajectory_goal(goal(), 'lift') == GoalResponse.REJECT
+
+
+def test_exclusivity_window_tolerates_a_transient_stall(bridge):
+    """A sub-window GIL/host stall must not revoke exclusive control.
+
+    Regression guard for the intermittent ~0.6-0.8 s interpreter stall that
+    aged the receipt past the old hard 0.5 s window and aborted the arm: the
+    gate is now a configured window (``exclusivity_max_age_sec``), so a stall
+    below it is accepted while a genuinely dead publisher is still rejected.
+    """
+    bridge.exclusivity_max_age_sec = 2.0
+    bridge.control_mode_receipt = time.monotonic() - 0.8
+    assert bridge._arm_control_valid() is True
+    bridge.control_mode_receipt = time.monotonic() - 2.5
+    assert bridge._arm_control_valid() is False
 
 
 def test_canceled_trajectory_holds_measured_position_and_releases_mutex(bridge):
