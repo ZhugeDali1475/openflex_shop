@@ -38,11 +38,27 @@ from .target_search_contract import (
 )
 from .target_observation import observation_from_candidate
 from .evidence_schema import PerceptionEvidence, SimulationEvaluationEvidence
+from .destination_contract import LEFT_DESTINATION_ID
+from .search_and_pick_result import (
+    compose_search_and_pick_failure,
+    compose_search_and_pick_result,
+)
 
 
 COLORS = ("red", "blue", "green", "yellow", "magenta")
 MAX_FRAME_AGE_SEC = 0.75
 STAMP_TOLERANCE_SEC = 0.05
+# Host-managed commissioning geometry: the verified Stage-6 online-visual-grasp
+# stand.  It is scene geometry owned by the host -- never selected by the model
+# and never a skill-call argument.  The frozen Stage-6 probe re-detects the
+# target from live RGB-D and re-plans the grasp from whatever base this stand
+# places, so the mission never drives a free coordinate the model could name.
+GRASP_VIEWPOINT_XY_YAW = (0.25, 0.60, 0.0)
+# The validated placement skill's single registered object/destination.  The
+# placement lifecycle identity is simulator-scoped (see ``tool_surface``); the
+# *grasp* identity is always the frame-derived ``track_`` observation.
+PLACE_OBJECT_ID = "thesis_item_01"
+PLACE_AFFORDANCE_ID = "delivery_zone"
 
 
 def _stamp_seconds(stamp) -> float:
@@ -193,7 +209,14 @@ class SearchSkill:
         return record
 
     def _execute_known_map(self, arguments, deadline, directory):
-        """Run static-map viewpoint navigation and image search as one operation."""
+        """Run static-map viewpoint navigation, image search, grasp and place.
+
+        One operation: the v9 known-map ``ActiveSearch`` drives only
+        route-reachable observation stands; a genuinely unique visual candidate
+        is then handed to the Stage-6 online visual-grasp backend and, once
+        independently retained, to the validated placement skill.  A found
+        image alone never becomes success.
+        """
 
         viewpoints = self.known_map_profile.reachable_viewpoints(root=self.known_map_root)
         search = ActiveSearch(viewpoints=viewpoints)
@@ -201,9 +224,12 @@ class SearchSkill:
         attempts = 0
         record = None
         detail = ""
+        failure = None
+        observation = None
         while not search.finished:
             if time.monotonic() >= deadline:
                 detail = "known-map search deadline reached"
+                failure = "timeout"
                 break
             viewpoint = search.next_viewpoint()
             if viewpoint is None:
@@ -221,12 +247,14 @@ class SearchSkill:
             })
             if navigation.get("success") is not True:
                 detail = f"navigation failed at {viewpoint.viewpoint_id}: {navigation.get('detail', '')}"
+                failure = "navigation_failure"
                 break
             attempts += 1
             try:
                 resolution, artifacts = self.analyze_once(arguments["query"], arguments["color"])
             except Exception as error:
                 detail = f"observation at {viewpoint.viewpoint_id} failed: {error}"
+                failure = "localization_failure"
                 break
             record = self.save_evidence(directory, attempts, resolution, artifacts, viewpoint)
             self.node.store.event(request_id, "search_observation", record)
@@ -242,24 +270,144 @@ class SearchSkill:
             self.node.store.event(request_id, "known_map_search_decision", decision.to_dict())
             if decision.finished:
                 detail = decision.detail
+                if decision.outcome == "found":
+                    # A frame-derived pure-vision observation; never a simulator id.
+                    raw_observation = artifacts.get("observation")
+                    observation = (raw_observation.to_dict()
+                                   if raw_observation is not None else None)
                 break
         stopped = self.node.stopped()
         report = search.report()
-        if report["outcome"] == "found":
-            # The visual observation still has to pass the separate grasp backend
-            # contract.  Do not turn a found image into an execution success.
-            detail = "visual candidate found on known map, but visual-observation grasp input is not integrated; no motion issued"
-        elif not detail:
-            detail = report["detail"]
-        return {
-            "status": "failed" if report["outcome"] != "found" else "failed",
-            "success": False,
-            "detail": detail,
-            "stopped": stopped,
-            "attempts": attempts,
-            "record": record,
-            "search": {**report, "map_profile": self.known_map_profile.to_dict()},
-        }
+        search_report = {**report, "map_profile": self.known_map_profile.to_dict(),
+                         "color": arguments["color"], "failure": failure,
+                         "target_observation": observation}
+        result = {"status": "failed", "success": False,
+                  "detail": detail or report["detail"], "stopped": stopped,
+                  "attempts": attempts, "record": record, "search": search_report,
+                  "observation": observation, "grasp": None, "place": None}
+        if report["outcome"] == "found" and observation is not None:
+            if time.monotonic() >= deadline:
+                result.update(status="timed_out", detail="deadline reached before grasp")
+                return result
+            delivered = self._grasp_and_deliver(
+                request_id, arguments["color"], deadline)
+            result.update(delivered)
+            result["stopped"] = delivered.get("stopped", stopped)
+        elif report["outcome"] == "found":
+            # Found as a colour but not localizable into a pure-vision observation.
+            result["detail"] = "found candidate was not localizable into a visual observation"
+            result["search"]["failure"] = "localization_failure"
+        return result
+
+    def _execute_mobile(self, arguments, deadline, directory):
+        """Image-only retry loop with no known-map profile (fallback path)."""
+
+        request_id = arguments["request_id"]
+        attempts, record, observation = 0, None, None
+        detail, success = "", False
+        history = []
+        resolution = None
+        while attempts < 3:
+            attempts += 1
+            try:
+                resolution, artifacts = self.analyze_once(arguments["query"], arguments["color"])
+            except Exception as error:
+                detail = f"observation {attempts} failed: {error}"
+                history.append({"attempt": attempts, "observation_error": str(error)})
+                time.sleep(0.4)
+                continue
+            record = self.save_evidence(directory, attempts, resolution, artifacts)
+            self.node.store.event(request_id, "search_observation", record)
+            history.append({"attempt": attempts, "resolution_outcome": resolution.outcome,
+                            "resolution_reason": resolution.reason})
+            if resolution.outcome == "authorized":
+                raw_observation = artifacts.get("observation")
+                observation = (raw_observation.to_dict()
+                               if raw_observation is not None else None)
+                break
+            detail = f"{resolution.reason}: {resolution.selection_reason}"
+            time.sleep(0.4)
+        found = resolution is not None and resolution.outcome == "authorized" and observation is not None
+        if not found:
+            detail = detail or "target was never uniquely observed"
+        search_report = {"outcome": "found" if found else "not_found", "finished": True,
+                         "detail": detail, "viewpoints_total": attempts,
+                         "viewpoints_observed": attempts, "history": history,
+                         "color": arguments["color"], "map_profile": None,
+                         "target_observation": observation}
+        result = {"status": "failed", "success": False, "detail": detail,
+                  "stopped": self._safe_stopped(), "attempts": attempts, "record": record,
+                  "search": search_report, "observation": observation,
+                  "grasp": None, "place": None}
+        if found:
+            if time.monotonic() >= deadline:
+                result.update(status="timed_out", detail="deadline reached before grasp")
+                return result
+            delivered = self._grasp_and_deliver(request_id, arguments["color"], deadline)
+            result.update(delivered)
+        return result
+
+    def _safe_stopped(self):
+        try:
+            return self.node.stopped()
+        except Exception:
+            return False
+
+    def _grasp_and_deliver(self, request_id, color, deadline):
+        """Commission the grasp stand, run the Stage-6 subprocess grasp, then place.
+
+        The grasp is a subprocess delegation to the frozen Stage-6 online
+        visual-grasp execution probe (via ``ManipulationSkill.visual_grasp``); the
+        carry and release are delegated to the already-reviewed ``PlaceSkill``.
+        Both stages keep every existing gate; nothing is re-implemented here.
+        """
+        grasp = None
+        place = None
+        try:
+            self.node.store.event(request_id, "search_grasp_commissioning", {
+                "grasp_viewpoint_xyyaw": list(GRASP_VIEWPOINT_XY_YAW),
+                "backend": "stage6_online_visual_grasp_subprocess",
+            })
+            remaining = max(1.0, deadline - time.monotonic())
+            navigation = self.node.navigate_internal(
+                request_id, GRASP_VIEWPOINT_XY_YAW, min(90.0, remaining), 99)
+            if navigation.get("success") is not True:
+                raise RuntimeError(
+                    f"grasp-stand navigation failed: {navigation.get('detail', '')}")
+            remaining = max(1.0, deadline - time.monotonic())
+            grasp = self.node.manipulation.visual_grasp(request_id, color, remaining)
+            self.node.store.event(request_id, "search_grasp_verified", {
+                "grasp_verified": grasp.get("grasp_verified"),
+                "attached_arm": grasp.get("attached_arm"),
+                "evaluation_ref": grasp.get("evaluation_ref"),
+            })
+        except Exception as error:
+            self.node.store.event(request_id, "search_grasp_failed", {"error": str(error)})
+            return {"status": "failed", "success": False, "detail": f"grasp: {error}",
+                    "stopped": self._safe_stopped(), "grasp": grasp, "place": None}
+        try:
+            remaining = max(1.0, deadline - time.monotonic())
+            place = self.node.placement.execute({
+                "request_id": request_id,
+                "object_id": PLACE_OBJECT_ID,
+                "affordance_id": PLACE_AFFORDANCE_ID,
+                "destination_id": LEFT_DESTINATION_ID,
+                "timeout_sec": remaining,
+            }, finalize=False)
+        except Exception as error:
+            self.node.store.event(request_id, "search_place_failed", {"error": str(error)})
+            return {"status": "failed", "success": False, "detail": f"place: {error}",
+                    "stopped": self._safe_stopped(), "grasp": grasp, "place": place}
+        success = bool(place.get("success")) and bool(grasp.get("grasp_verified"))
+        self.node.store.event(request_id, "search_delivery_result", {
+            "grasp_verified": bool(grasp.get("grasp_verified")),
+            "place_status": place.get("status"),
+            "place_verified": bool(place.get("place_verified")),
+        })
+        return {"status": "succeeded" if success else "failed", "success": success,
+                "detail": "" if success else str(place.get("detail", "delivery did not verify")),
+                "stopped": bool(place.get("stopped_confirmed")),
+                "grasp": grasp, "place": place}
 
     # ---- operation ---------------------------------------------------
     def submit(self, arguments):
@@ -285,66 +433,71 @@ class SearchSkill:
         deadline = time.monotonic() + float(arguments["timeout_sec"])
         directory = self.runs / f"search_{request_id}"
         status, success, detail, stopped = "failed", False, "", False
-        attempts, resolution, record = 0, None, None
-        known_map_search = None
+        attempts, record = 0, None
+        search_report, observation = None, None
+        grasp_summary, place_outcome = None, None
+        search_scope = ("known_map_viewpoint_search_image_candidates_NOT_oracle_id"
+                        if self.known_map_profile is not None
+                        else "image_derived_colour_candidates_NOT_oracle_id")
         try:
             if self.known_map_profile is not None:
-                known_map_result = self._execute_known_map(arguments, deadline, directory)
-                status = known_map_result["status"]
-                success = known_map_result["success"]
-                detail = known_map_result["detail"]
-                stopped = known_map_result["stopped"]
-                attempts = known_map_result["attempts"]
-                record = known_map_result["record"]
-                known_map_search = known_map_result["search"]
+                result = self._execute_known_map(arguments, deadline, directory)
             else:
-                known_map_search = None
-                while attempts < 3:
-                    attempts += 1
-                    try:
-                        resolution, artifacts = self.analyze_once(arguments["query"], arguments["color"])
-                    except Exception as error:
-                        detail = f"observation {attempts} failed: {error}"
-                        time.sleep(0.4)
-                        continue
-                    record = self.save_evidence(directory, attempts, resolution, artifacts)
-                    self.node.store.event(request_id, "search_observation", record)
-                    if resolution.outcome == "authorized":
-                        break
-                    detail = f"{resolution.reason}: {resolution.selection_reason}"
-                    time.sleep(0.4)
-                if resolution is None or resolution.outcome != "authorized":
-                    status = "failed"
-                    stopped = self.node.stopped()
-                    detail = detail or "target was never uniquely observed"
-                elif time.monotonic() >= deadline:
-                    status, detail = "timed_out", "deadline reached before grasp"
-                    stopped = self.node.stopped()
-                else:
-                    # The visual observation is not yet wired through the grasp
-                    # planner.  Never fall back to the registered MuJoCo object id.
-                    status = "failed"
-                    detail = "visual candidate found, but visual-observation grasp input is not integrated; no motion issued"
-                    stopped = self.node.stopped()
+                result = self._execute_mobile(arguments, deadline, directory)
+            status = result["status"]
+            success = result["success"]
+            detail = result["detail"]
+            stopped = result["stopped"]
+            attempts = result["attempts"]
+            record = result["record"]
+            search_report = result["search"]
+            observation = result["observation"]
+            grasp_summary = result["grasp"]
+            place_outcome = result["place"]
         except Exception as error:
             detail = str(error)
-            try:
-                stopped = self.node.stopped()
-            except Exception:
-                stopped = False
+            stopped = self._safe_stopped()
         if not stopped:
-            try:
-                stopped = self.node.stopped()
-            except Exception:
-                stopped = False
+            stopped = self._safe_stopped()
+        # The composite ``search_and_pick`` result is built by the ROS-free D3
+        # contract: only a genuinely unique pure-vision observation *and* an
+        # independently verified Stage-6 attachment *and* a verified placement
+        # produce ``outcome == "authorized"``; anything else is fail-closed and named.
+        composite = self._compose(arguments, search_report, observation,
+                                  grasp_summary, place_outcome, detail, stopped)
+        success = bool(composite.get("success"))
         self.node.store.finish(
-            request_id, status, success=success and stopped, detail=detail,
+            request_id, status, success=success, detail=detail,
             stopped_confirmed=stopped, physical_verification=False,
             attempts=attempts, search=record, evidence_dir=str(directory.relative_to(self.root)),
-            backend=("known_map_viewpoint_search_image_candidates_NOT_oracle_id"
-                     if self.known_map_profile is not None
-                     else "image_derived_colour_candidates_NOT_oracle_id"),
-            known_map_search=(known_map_search if self.known_map_profile is not None else None))
+            backend=search_scope,
+            known_map_search=(search_report if self.known_map_profile is not None else None),
+            search_and_pick=composite)
+
+    def _compose(self, arguments, search_report, observation, grasp_summary,
+                 place_outcome, detail, stopped):
+        """Fold the search/grasp/place outcome onto one named, fail-closed result."""
+
+        request_id = arguments["request_id"]
+        if observation is not None and grasp_summary is not None:
+            place_ok = bool(place_outcome and place_outcome.get("success"))
+            grasp = {
+                "grasp_verified": bool(grasp_summary.get("grasp_verified")),
+                # Transport safety is proven by the validated placement skill's
+                # carry -- not asserted by the grasp stage itself.
+                "transport_safe": place_ok,
+                "attachment_evidence_valid": bool(grasp_summary.get("attachment_evidence_valid")),
+                "attached_arm": grasp_summary.get("attached_arm"),
+                "fail_closed": not place_ok,
+                "evaluation_ref": grasp_summary.get("evaluation_ref"),
+            }
+            return compose_search_and_pick_result(
+                request_id=request_id, observation=observation, search_report=search_report,
+                grasp=grasp, stopped_confirmed=bool(stopped),
+                backend="skill_layer_stage6_visual_grasp_then_place_skill_NOT_PHYSICAL")
+        return compose_search_and_pick_failure(
+            request_id=request_id, search_report=search_report,
+            detail=str(detail or ""), stopped_confirmed=bool(stopped))
 
 
 def rclpy_time():

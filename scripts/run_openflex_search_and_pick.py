@@ -10,8 +10,9 @@ through the real MCP skill gateway:
   registered slot while the object is still on the shelf - which must fail
   closed with no motion;
 * every round: a *match* operation - ``search_and_pick(query, color=<target>)``
-  must observe the target, authorise it from image-derived candidates and grasp
-  it with an independently verified attachment.
+  must observe the target, authorise it from image-derived candidates, grasp it
+  with an independently verified attachment and then place it at the verified
+  left delivery table.  A full-chain ``authorized`` requires all three.
 
 Failures stay in the denominator and are never rewritten.  Isolated MuJoCo
 only; ``physical_verification=false``; no hardware.
@@ -146,15 +147,25 @@ def judge(record, expectation):
     terminal = record.get("terminal")
     if not terminal:
         return False
-    search = terminal.get("search") or {}
+    # The skill layer now persists the whole D3 composite under ``search_and_pick``
+    # (``search`` still holds the raw final observation resolution for audit).
+    # A full-chain ``authorized`` therefore means the pure-vision observation was
+    # uniquely authorised *and* the Stage-6 attachment was independently verified
+    # *and* the placement skill verified the release.
+    composite = terminal.get("search_and_pick") or {}
+    search = composite.get("search") or terminal.get("search") or {}
+    outcome = search.get("outcome")
+    attachment = bool(search.get("attachment_verified"))
     if expectation == "authorized":
         return bool(terminal.get("status") == "succeeded" and terminal.get("success")
                     and terminal.get("stopped_confirmed")
-                    and search.get("outcome") == "authorized"
-                    and search.get("attachment_verified"))
+                    and composite.get("success")
+                    and outcome == "authorized" and attachment)
+    # Fail-closed negative control: a *named* refusal (wrong colour / occluded /
+    # empty slot ...), no attachment, and a confirmed stop.
     return bool(terminal.get("status") == "failed" and terminal.get("success") in (False, None)
                 and terminal.get("stopped_confirmed")
-                and not search.get("attachment_verified") and search.get("outcome") == "failed")
+                and not attachment and outcome not in (None, "authorized"))
 
 
 async def main_async(arguments):

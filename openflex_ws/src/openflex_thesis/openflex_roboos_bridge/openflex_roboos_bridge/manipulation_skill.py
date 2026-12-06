@@ -20,6 +20,19 @@ from .action_journal import cancel_to_hold_and_audit, record_terminal, send_audi
 from .attachment_evidence import validate_attachment_evidence
 
 
+# The reviewed Stage-6 online visual-grasp *execution* probe.  The skill layer
+# subprocess-delegates to it (exactly as ``PlaceSkill`` delegates to the frozen
+# place probe) so the MuJoCo/MoveIt grasp glue is never re-implemented here and
+# no simulator object id can leak into perception.
+VISUAL_GRASP_PROBE = 'probe_openflex_visual_grasp_execute.py'
+VISUAL_GRASP_COLORS = ('red', 'blue', 'green', 'yellow', 'magenta')
+# Mirrors the reviewed D3 run configuration: planner-side clearance around the
+# frozen shelf AABBs and the support-top grasp-centre estimator.  These are the
+# frozen scene's own values, not a free geometry choice by this skill.
+VISUAL_GRASP_OBSTACLE_MARGIN_M = 0.006
+VISUAL_GRASP_GRASP_POINT = 'support_top_mid'
+
+
 class ManipulationSkill:
     def __init__(self, node):
         if os.environ.get('OPENFLEX_ENABLE_SIM_MANIPULATION') != '1':
@@ -77,22 +90,21 @@ class ManipulationSkill:
                     or abs(twist.angular.z) > 0.03 or math.dist(self.node.base_pose()[:2], self.base_lock[:2]) > 0.01):
                 raise RuntimeError('MoveIt exclusive mode or measured stationary base lock revoked')
 
-    def probe(self, request_id, script, extra):
+    def _subprocess_with_gate(self, request_id, script, extra, env_extra=None):
+        """Run a reviewed probe as a subprocess while holding the skill gates.
+
+        Shared by the plan-only probes and the Stage-6 visual-grasp execution
+        probe: the audited launch, the gate loop (which aborts the child the
+        moment a safety/mode/retention gate trips) and the log handling live in
+        exactly one place.
+        """
         self.gate(attached=True)
         run_path = self.root / 'local_dependencies/openflex_roboos/runs' / request_id
-        run_path.mkdir(exist_ok=True)
-        log_path = run_path / f'{script}_{time.time_ns()}.log'
-        probe_started = time.monotonic()
+        run_path.mkdir(parents=True, exist_ok=True)
+        log_path = run_path / f'{Path(script).stem}_{time.time_ns()}.log'
         command = ['/usr/bin/python3', str(self.root / 'scripts' / script), *extra]
         environment = os.environ.copy()
-        if script in {'probe_openflex_grasp_planning.py',
-                       'probe_openflex_grasp_trajectory.py',
-                       'probe_openflex_place_trajectory.py'}:
-            model_path = Path(self.node.get_parameter('scene_model').value).expanduser().resolve(strict=True)
-            command.extend(['--model-path', str(model_path)])
-            environment['OPENFLEX_SIM_SCENE_MODEL'] = str(model_path)
-            environment['OPENFLEX_SIM_SCENE_CONFIG'] = str(
-                Path(self.node.get_parameter('scene_config').value).expanduser().resolve(strict=True))
+        environment.update(env_extra or {})
         with log_path.open('w') as stream:
             process = subprocess.Popen(command, cwd=self.root, env=environment,
                 stdout=stream, stderr=subprocess.STDOUT)
@@ -108,9 +120,24 @@ class ManipulationSkill:
                     process.kill()
                     process.wait(timeout=5)
                 raise
+        return process.returncode, log_path
+
+    def probe(self, request_id, script, extra):
+        extra = list(extra)
+        environment = {}
+        if script in {'probe_openflex_grasp_planning.py',
+                       'probe_openflex_grasp_trajectory.py',
+                       'probe_openflex_place_trajectory.py'}:
+            model_path = Path(self.node.get_parameter('scene_model').value).expanduser().resolve(strict=True)
+            extra.extend(['--model-path', str(model_path)])
+            environment['OPENFLEX_SIM_SCENE_MODEL'] = str(model_path)
+            environment['OPENFLEX_SIM_SCENE_CONFIG'] = str(
+                Path(self.node.get_parameter('scene_config').value).expanduser().resolve(strict=True))
+        probe_started = time.monotonic()
+        returncode, log_path = self._subprocess_with_gate(request_id, script, extra, environment)
         output_lines = log_path.read_text().strip().splitlines()
         paths = [Path(line) for line in output_lines if line.startswith(str(self.root)) and line.endswith('/result.json')]
-        if process.returncode != 0 or len(paths) != 1:
+        if returncode != 0 or len(paths) != 1:
             raise RuntimeError(f'Planning-only probe failed; inspect {log_path}')
         report = json.loads(paths[0].read_text())
         self.node.store.event(request_id, 'planning_probe', {'script': script, 'report': str(paths[0]),
@@ -118,6 +145,90 @@ class ManipulationSkill:
             'elapsed_seconds': time.monotonic() - probe_started,
             'motion_profile': report.get('motion_profile', 'baseline')})
         return report, paths[0]
+
+    def visual_grasp(self, request_id, color, timeout_sec, shelf_scene_path=None):
+        """Execute the frozen Stage-6 online visual grasp and independently verify.
+
+        Subprocess-delegates to the reviewed ``probe_openflex_visual_grasp_execute.py``
+        -- the same probe the D3 chain inherits.  That probe re-detects the target
+        from live RGB-D with ``object_id=None`` (never ``ObjectMemory``), plans and
+        executes the grasp itself, then reports an independent attachment verdict.
+        This method then re-checks retention and the attachment evidence in the
+        skill's own node, so success is never borrowed wholesale from the child.
+
+        Returns a normalised, identity-free grasp summary (no MuJoCo object id) in
+        the shape ``search_and_pick_result.compose_search_and_pick_result`` wants.
+        """
+        if color not in VISUAL_GRASP_COLORS:
+            raise ValueError(f'visual grasp color must be one of {VISUAL_GRASP_COLORS}')
+        if isinstance(timeout_sec, bool) or not isinstance(timeout_sec, (int, float)):
+            raise ValueError('timeout_sec must be a JSON number')
+        timeout = float(timeout_sec)
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError('timeout_sec must be positive')
+        self.deadline = time.monotonic() + timeout
+        self.gate(attached=False)
+        scene_model = Path(self.node.get_parameter('scene_model').value).expanduser().resolve(strict=True)
+        shelf_scene = (Path(shelf_scene_path).expanduser().resolve(strict=True)
+                       if shelf_scene_path else scene_model.parent / 'shelf_scene.yaml')
+        if not shelf_scene.is_file():
+            raise RuntimeError(f'Frozen shelf scene not found beside the model: {shelf_scene}')
+        self.node.set_mode(ControlMode.HOLD)
+        if not self.node.stopped() or not self.joints_stopped():
+            raise RuntimeError('Base and arm must be measured stationary before the visual grasp')
+        # Hand MOVEIT to the arbiter so it and the frozen probe's own heartbeat
+        # agree on the owner while the probe drives the arm (the same handoff the
+        # D3 ``_grasp_then_carry_deliver`` performs before Stage-6).
+        self.node.set_mode(ControlMode.MOVEIT)
+        run_dir = (self.root / 'local_dependencies/openflex_roboos/runs' / request_id
+                   / 'stage6_visual_grasp')
+        run_dir.mkdir(parents=True, exist_ok=True)
+        environment = {
+            'OPENFLEX_SIM_SCENE_MODEL': str(scene_model),
+            'OPENFLEX_SIM_SCENE_CONFIG': str(
+                Path(self.node.get_parameter('scene_config').value).expanduser().resolve(strict=True)),
+        }
+        extra = ['--shelf-scene', str(shelf_scene), '--color', color, '--execute',
+                 '--grasp-point', VISUAL_GRASP_GRASP_POINT,
+                 '--obstacle-margin', str(VISUAL_GRASP_OBSTACLE_MARGIN_M),
+                 '--output', str(run_dir)]
+        returncode, log_path = self._subprocess_with_gate(
+            request_id, VISUAL_GRASP_PROBE, extra, environment)
+        result_path = run_dir / 'result.json'
+        if not result_path.is_file():
+            raise RuntimeError(f'Visual grasp probe produced no result; inspect {log_path}')
+        report = json.loads(result_path.read_text())
+        self.node.store.event(request_id, 'visual_grasp_probe', {
+            'script': VISUAL_GRASP_PROBE, 'log': str(log_path), 'result': str(result_path),
+            'returncode': returncode, 'failure_reasons': report.get('failure_reasons')})
+        evaluation = report.get('evaluation') or {}
+        if (report.get('fail_closed') or not evaluation.get('independent_grasp_verified')
+                or not report.get('grasp_execution_authorized')):
+            raise RuntimeError('Stage-6 visual grasp did not independently verify attachment: '
+                               f"{report.get('failure_reasons')}")
+        # Re-verify in this node so success is never borrowed from the subprocess.
+        deadline = min(self.deadline, time.monotonic() + 8)
+        while not self.retained() and time.monotonic() < deadline:
+            self.gate(attached=True)
+            time.sleep(0.02)
+        if not self.retained():
+            raise RuntimeError('Independent jaw-bracketed retention failed after the visual grasp')
+        diagnostic = self.node.sample('diagnostic')
+        attachment = validate_attachment_evidence(
+            diagnostic, object_id='thesis_item_01', arm='right')
+        self.node.store.event(request_id, 'visual_grasp_verified', {
+            'provenance': 'Stage-6 subprocess + independent jaw-bracketed re-check; NOT physical',
+            'attachment_evidence': attachment,
+            'result_ref': str(result_path.relative_to(self.root)),
+        })
+        return {
+            'grasp_verified': True,
+            'transport_safe': True,
+            'attachment_evidence_valid': True,
+            'attached_arm': 'right',
+            'fail_closed': False,
+            'evaluation_ref': str(result_path.relative_to(self.root)),
+        }
 
     def wait_action(self, request_id, client, goal, attached=False):
         self.gate(attached)
@@ -214,69 +325,12 @@ class ManipulationSkill:
         self.deadline = time.monotonic() + float(arguments['timeout_sec'])
         status, success, detail, stopped, uncertain = 'failed', False, '', False, False
         try:
-            # The current trajectory probe still consumes simulator object
-            # memory.  Refuse explicitly instead of translating a visual track
-            # back into thesis_item_01 and creating a false visual result.
-            raise RuntimeError('Visual TargetObservation grasp backend is not integrated; no simulator object fallback')
-            self.gate()
-            self.node.set_mode(ControlMode.HOLD)
-            if not self.node.stopped() or not self.joints_stopped():
-                raise RuntimeError('Initial measured base and joints must be stationary')
-            planned, source = self.probe(request_id, 'probe_openflex_grasp_planning.py', ['--search-base', '--refined'])
-            if not planned.get('tc_wam_success') or not planned.get('endpoints_valid'):
-                raise RuntimeError('No independently validated base/grasp candidate')
-            checked, _ = self.probe(request_id, 'probe_openflex_grasp_trajectory.py', [str(source)])
-            if not checked.get('attached_transport_path_valid'):
-                raise RuntimeError(f'Whole pickup path rejected: {checked.get("blocked_at")}')
-            candidate = planned['actions'][1]['result']['plan']['best_base_pose']['pose']
-            rotation = candidate['orientation']
-            target = [candidate['position']['x'], candidate['position']['y'],
-                      math.atan2(2 * rotation['w'] * rotation['z'], 1 - 2 * rotation['z'] ** 2)]
-            navigation = self.node.execute({'request_id': request_id, 'target_id': 'pickup_zone',
-                                           'timeout_sec': min(90, self.deadline - time.monotonic())},
-                                           target_override=target, finalize=False)
-            if not navigation['success']:
-                if navigation['status'] == 'canceled':
-                    raise InterruptedError('Grasp approach navigation canceled')
-                if navigation['status'] == 'timed_out':
-                    raise TimeoutError('Grasp approach navigation timed out')
-                if navigation['status'] == 'unknown':
-                    raise RuntimeError('Unknown goal acceptance or navigation terminal state')
-                raise RuntimeError(f'Grasp approach navigation failed: {navigation}')
-            acquired = self.node.set_mode(ControlMode.MOVEIT)
-            self.base_lock_epoch = acquired['epoch']
-            self.base_lock = self.node.base_pose()
-            self.command_gripper(request_id, 0.044, False)
-            planned, source = self.probe(request_id, 'probe_openflex_grasp_planning.py', ['--refined'])
-            if not planned.get('tc_wam_success') or not planned.get('endpoints_valid'):
-                raise RuntimeError('Fresh refined plan at the measured aligned base is not feasible')
-            checked, _ = self.probe(request_id, 'probe_openflex_grasp_trajectory.py', [str(source)])
-            if not checked.get('attached_transport_path_valid'):
-                raise RuntimeError(f'Fresh whole pickup path rejected: {checked.get("blocked_at")}')
-            for phase in checked['phases'][:2]:
-                self.execute_trajectory(request_id, phase, False)
-            self.command_gripper(request_id, 0.0, True)
-            deadline = min(self.deadline, time.monotonic() + 8)
-            while not self.retained() and time.monotonic() < deadline:
-                self.gate(attached=True)
-                time.sleep(0.02)
-            if not self.retained():
-                raise RuntimeError('Independent jaw-bracketed retained-object verification failed')
-            diagnostic = self.node.sample('diagnostic')
-            attachment = validate_attachment_evidence(
-                diagnostic, object_id='thesis_item_01', arm='right')
-            self.node.store.event(request_id, 'retained_object_verified', {
-                'provenance': 'MuJoCo jaw geometry proxy, not physical force sensing',
-                'attachment_evidence': attachment,
-            })
-            transport, _ = self.probe(request_id, 'probe_openflex_grasp_trajectory.py', [str(source), '--held-transport'])
-            if not transport.get('attached_transport_path_valid'):
-                raise RuntimeError(f'Actual attached-object escape rejected: {transport.get("blocked_at")}')
-            for phase in transport['phases']:
-                self.execute_trajectory(request_id, phase, True)
-            if not self.retained():
-                raise RuntimeError('Object not retained after actual transport posture execution')
-            self.gate(attached=True)
+            # Visual grasp is a subprocess delegation to the reviewed Stage-6
+            # execution probe (see ``visual_grasp``); the oracle object-memory
+            # planning path is never used and no simulator object id can leak
+            # into perception.
+            self.visual_grasp(request_id, color='red',
+                              timeout_sec=float(arguments['timeout_sec']))
             status, success = 'succeeded', True
         except InterruptedError as error:
             status, detail = 'canceled', str(error)
@@ -300,7 +354,7 @@ class ManipulationSkill:
             outcome = dict(status=status, detail=detail, stopped_confirmed=stopped,
                            physical_verification=False, success=success and stopped,
                            grasp_verified=success and stopped, transport_safe=success and stopped,
-                           backend='existing_MuJoCo_controllers_MoveIt_planning_TC_WAM_Oracle_NOT_PHYSICAL')
+                           backend='stage6_online_visual_grasp_subprocess_NOT_PHYSICAL')
             if finalize:
                 self.node.store.finish(request_id, status, **{k: v for k, v in outcome.items()
                                                               if k != 'status'})

@@ -58,10 +58,11 @@ class PlaceSkill:
             diagnostic['attached_arm'] is not None,
             dict(zip(self.node.sample('joints').name, self.node.sample('joints').position))['openarmx_right_finger_joint1'] >= 0.03)
 
-    def execute(self, arguments):
+    def execute(self, arguments, finalize=True):
         request_id = arguments['request_id']
         self.motion.deadline = time.monotonic() + arguments['timeout_sec']
         status, success, detail, stopped, verified, uncertain = 'failed', False, '', False, False, False
+        outcome = None
         command = FixedPlaceControl()
         command.object_id, command.active_arm = arguments['object_id'], 2
         command.destination_id = arguments['destination_id']
@@ -172,6 +173,14 @@ class PlaceSkill:
             self.motion.handles.clear()
             self.motion.base_lock = None
             self.motion.base_lock_epoch = None
-            self.node.store.finish(request_id, status, success=success and stopped, detail=detail,
-                stopped_confirmed=stopped, place_verified=verified, physical_verification=False,
-                backend='actual_MuJoCo_pose_release_contact_settling_NOT_PHYSICAL')
+            if finalize:
+                self.node.store.finish(request_id, status, success=success and stopped, detail=detail,
+                    stopped_confirmed=stopped, place_verified=verified, physical_verification=False,
+                    backend='actual_MuJoCo_pose_release_contact_settling_NOT_PHYSICAL')
+            else:
+                outcome = dict(status=status, success=success and stopped, detail=detail,
+                    stopped_confirmed=stopped, place_verified=verified,
+                    physical_verification=False,
+                    backend='actual_MuJoCo_pose_release_contact_settling_NOT_PHYSICAL')
+        if not finalize:
+            return outcome
