@@ -127,7 +127,8 @@ class ManipulationSkill:
         environment = {}
         if script in {'probe_openflex_grasp_planning.py',
                        'probe_openflex_grasp_trajectory.py',
-                       'probe_openflex_place_trajectory.py'}:
+                       'probe_openflex_place_trajectory.py',
+                       'probe_openflex_release_place.py'}:
             model_path = Path(self.node.get_parameter('scene_model').value).expanduser().resolve(strict=True)
             extra.extend(['--model-path', str(model_path)])
             environment['OPENFLEX_SIM_SCENE_MODEL'] = str(model_path)

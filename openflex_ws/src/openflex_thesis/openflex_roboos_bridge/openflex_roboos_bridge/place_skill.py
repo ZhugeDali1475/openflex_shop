@@ -13,6 +13,15 @@ from .action_journal import cancel_to_hold_and_audit
 from .destination_contract import LEFT_DESTINATION_ID, canonical_destination_id
 
 
+# The place-planning leg uses the *derived* strict-yaw-search runner exactly as
+# the ReliabilityProbe/D3 chain did: it monkeypatches the frozen planner in memory
+# (frozen source SHA-256 asserted before use) so the CLI, report schema and
+# provenance are unchanged.  The frozen planner alone rejects the D1-c lowered
+# release height because it accepts the first pre-place-feasible yaw without ever
+# re-solving the place IK at another yaw.
+PLACE_PROBE_SCRIPT = 'probe_openflex_release_place.py'
+
+
 class PlaceSkill:
     def __init__(self, node):
         if os.environ.get('OPENFLEX_ENABLE_SIM_PLACE') != '1' or node.manipulation is None:
@@ -75,7 +84,7 @@ class PlaceSkill:
             self.node.set_mode(ControlMode.HOLD)
             if not self.node.stopped() or not self.motion.joints_stopped():
                 raise RuntimeError('Measured base and arm stop required before place planning')
-            planned, _ = self.motion.probe(request_id, 'probe_openflex_place_trajectory.py',
+            planned, _ = self.motion.probe(request_id, PLACE_PROBE_SCRIPT,
                                            ['--search-base', '--destination', arguments['destination_id']])
             if not planned.get('place_paths_valid'):
                 raise RuntimeError(f'Complete carried-object place path rejected: {planned.get("blocked_at")}')
@@ -92,7 +101,7 @@ class PlaceSkill:
             acquired = self.node.set_mode(ControlMode.MOVEIT)
             self.motion.base_lock_epoch = acquired['epoch']
             self.motion.base_lock = self.node.base_pose()
-            fresh, _ = self.motion.probe(request_id, 'probe_openflex_place_trajectory.py',
+            fresh, _ = self.motion.probe(request_id, PLACE_PROBE_SCRIPT,
                                          ['--destination', arguments['destination_id']])
             if not fresh.get('place_paths_valid'):
                 raise RuntimeError(f'Measured-base place path rejected: {fresh.get("blocked_at")}')
@@ -111,6 +120,9 @@ class PlaceSkill:
             self.publisher.publish(command)
             self.node.store.event(request_id, 'actual_pose_release_requested', {'target_map': target, 'teleportation': False})
             release_deadline = min(self.motion.deadline, time.monotonic() + 12)
+            observed_count = 0
+            sample_errors = []
+            last_observed = None
             while time.monotonic() < release_deadline:
                 self.motion.gate(attached=True)
                 self.node.require_control_ack(ControlMode.PLACE, release_control['epoch'])
@@ -118,9 +130,19 @@ class PlaceSkill:
                     raise RuntimeError('Exclusive release mode or base-stop revoked')
                 try:
                     observed = self.node.sample('place')
-                except RuntimeError:
+                except RuntimeError as error:
+                    if len(sample_errors) < 3:
+                        sample_errors.append(str(error))
                     time.sleep(0.02)
                     continue
+                observed_count += 1
+                last_observed = {'object_id': str(observed.object_id),
+                                 'destination_id': str(observed.destination_id),
+                                 'target_reached': bool(observed.target_reached),
+                                 'released': bool(observed.released),
+                                 'verified': bool(observed.verified),
+                                 'failure_code': int(observed.failure_code),
+                                 'detail': str(observed.detail)}
                 stamp = observed.header.stamp
                 if (observed.object_id != command.object_id
                         or observed.destination_id != command.destination_id
@@ -135,12 +157,15 @@ class PlaceSkill:
                     break
                 time.sleep(0.02)
             if not verified:
+                self.node.store.event(request_id, 'release_wait_timeout', {
+                    'observed_count': observed_count, 'sample_errors': sample_errors,
+                    'last_observed': last_observed})
                 raise TimeoutError('Actual contact and settled release not verified before deadline')
             self.motion.released_target = target
             acquired = self.node.set_mode(ControlMode.MOVEIT)
             self.motion.base_lock_epoch = acquired['epoch']
             self.motion.base_lock = self.node.base_pose()
-            retreat, _ = self.motion.probe(request_id, 'probe_openflex_place_trajectory.py',
+            retreat, _ = self.motion.probe(request_id, PLACE_PROBE_SCRIPT,
                                            ['--retreat', '--destination', arguments['destination_id']])
             if not retreat.get('place_paths_valid'):
                 raise RuntimeError(f'Post-release robot retreat rejected: {retreat.get("blocked_at")}')
