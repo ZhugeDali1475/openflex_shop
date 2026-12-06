@@ -819,13 +819,37 @@ E1 不依赖真实机械臂抓取，因此可以单独运行，但不能用 E1 �
 
 ## 11. 当前唯一下一步
 
-**阶段 8.5（P0–P4）已于 2026-12-04 完成。当前唯一下一步是阶段 8.6（D1–D3：放置/释放段稳定性 →
-Nav2 standoff + P3 接入 → NL/技能层/v9 接线）。** 在成功率与失败谱实质改善前，不进入阶段 9 论文统计；
-所有失败仍计入分母并具名归因。D1 先修撤臂垂直提取与释放几何；D2 再把「Nav2 到 standoff + P3 微调」
-接入端到端；D3 最后打通自然语言→技能层→v9 纯视觉后端。
+**阶段 8.5（P0–P4）已于 2026-12-04 完成；阶段 8.6（D1–D3）已于 2026-12-06 完成。当前唯一下一步是
+阶段 9（论文统计与证据整理）。** 阶段 8.6 在成功率与失败谱实质改善前不进入阶段 9 论文统计；所有失败均计入
+分母并具名归因。D1 修撤臂垂直提取与释放几何；D2 接入「Nav2 到 standoff + P3 微调」；D3 打通自然语言→技能层
+→v9 纯视觉后端。**D1 `19/20`、D2 条件 C `3/3`（E2E 共同托管记为具名阻塞）、D3 happy-path `1/2`。**
 **阶段 8.6 进展：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）、D1-d（2026-12-05）、D1-e（2026-12-05，含 D1 总验收新分母 20 → `19/20`）已完成。** D1-b 首跑暴露 P0 标称交付格带 1 次记录接触而被加严接触门误拒，已修为“迁到最近无接触可行格”，修正后端到端跑通（`20261205_run3` 成功、`run2` 撤臂基础设施中断计入分母）。D1-c（释放几何重定义）以派生 P0 交付图确认更低释放点可达（`d1c_low` 23/125、`d1c_low_deep` 27/125，源图 SHA `0786ca1d…`），并新增派生规划探针 `scripts/probe_openflex_release_place.py` + `scripts/openflex_derived_place_probe.py`：读取冻结 `probe_openflex_place_trajectory.py` 源码、校验冻结 SHA `f029f8f9…`，以一处字节精确补丁把 yaw 搜索改为“preplace **与** place 均解出才接受该 yaw”，其余逐字节等同冻结源码（0 规划漂移）；`20261205_d1c_run5` 端到端跑通：边缘余量 `2.648 cm ≥ 2 cm`、落差 `2 mm ≤ 2 mm`、倾角 `0.0°`。D1-d（台面间隙守卫）在同一派生探针上再追加一处字节精确补丁：审计期把 `thesis_delivery_top` 的 `geom_margin` 临时抬到 `2 mm` 保留带、任何机器人连杆进入即具名拒绝（`table_clearance`），并把 preplace 接近目标抬高 `5 mm`（两项均**只加严不放宽**）；`20261205_d1d_run1..4` 连续 **4/4** 端到端成功、`safety_stop=null`、0 次 `right_link4` 擦台停（`MUJOCO_SAFETY_STOP=0`）。D1-e（放置候选选择）已完成（2026-12-05）：新增 ROS-free 候选排序模块 + 派生探针第三处字节精确补丁（按关节裕度/可操作度选“最佳条件格”，保留有界重试 ≤4 并逐次记录、耗尽具名 `place_plan_rejected`），`20261205_d1e_run1` 端到端成功、边缘余量 `26.133 mm`、`safety_stop=null`，离线 46 passed；D1 总验收（同一冻结场景/同起点、新分母 20）已完成：**19/20 = 95% 端到端成功**（基线 happy-path `2/15`），唯一失败为具名 `closed_loop:place_plan_rejected:place_collision_audit`（用满 4 次有界重试），20/20 `safety_stop=null`、0 擦台停、边缘余量 `≥26.13 mm`、冻结哈希不变。下一步 D2、D3。
 
 **阶段 8.6 D2 已完成（2026-12-06，仅仿真，冻结探针/资产未改）**：把「Nav2 到 corridor standoff + 有界确定性末段 + P3 微调」接入交付导航段。新增 ROS-free 契约 `scripts/openflex_nav_standoff.py`（`plan_standoff_close`/`corridor_route`/`classify_standoff`/`classify_final_leg`/`classify_close`/`d2_acceptance`，具名终态 `nav2_no_valid_path`/`nav2_goal_aborted`/`standoff_timeout`/`adjust_exhausted`/`safety_stop`）与 16 项契约测试；新增导航段 A/B 探针 `scripts/probe_openflex_nav_standoff.py` + 单臂脚本 `scripts/run_openflex_nav_standoff.sh` + 编排 `scripts/run_d2_ab.sh`。**导航段 A/B（同场景/同起点/同站位，分母 A=3、C=3）：条件 A（确定性 baseline）`3/3` accept；条件 C（完整 v9 Nav2 到 standoff + 有界末段 + P3）`3/3` accept**——Nav2 均 `standoff_ready`（末腿 `arrived_outside_task_window`，残差 `0.0898–0.0939 m`，在 D2 transit 容差 `0.12 m` 内）、有界末段均 `arrived`、P3 均 2 步收口到 `≤1.83 mm`、命中 P0 窗口（`xy=0.010 m`）、无安全停、下游 IK 可行。诚实偏差：standoff 距离 `0.83 m` 不在计划 0.3–0.5 m 字面带内（贴架段 Nav2 不可达），记为 `standoff_distance_out_of_plan_literal_band`；P3 预算收到 `0.15 m`（严于 2 步上限 0.20 m）以吸收确定性停点约 7 mm 短停。**端到端接入（有界 ≤3 次，`e2e_run_20261206/`）如实记为具名阻塞**：`NavStandoffE2EProbe` 接线已实现（pickup/末段/停靠走 baseline，走廊→standoff 走 Nav2，P3 复用 D1），但 3 次均在抓取段前失败——根因是冻结 Stage-6 抓取假设真值 `map` 帧，而 v9 ICP 定位的 `map→odom` 在货架附近偏移（`translation≈(-0.585,0.233) m`、`yaw≈-0.41 rad`，`commanded_grasp_map.x≈0.46` vs 对象名义 `0.95`），叠加联合负载下 `MoveIt exclusivity revoked mid-trajectory` 心跳缺口；`integration_wired=false`、`nav2_wired_count=0`，未合并进 A/B。条件 B（Nav2 + 真值 TF 隔离）仍为具名阻塞 `nav2_ground_truth_tf_isolation_unavailable`（v9 链硬编码真值 TF 关闭），且被认定为解锁 E2E 全链路的关键未测项。脚手架首轮 3×3 中 3/6 `no_start_odometry`（prerequisite 只等单个 cerebellum 实例）保留在 `ab_run_20261206/`，修正后权威轮 `ab_run_20261206_b`。证据 `artifacts/stage8_6_reliability/d2_nav_standoff/D2_RESULTS_CN.md`。下一步 D3。
+
+**阶段 8.6 D3 已完成（2026-12-06，仅仿真，冻结探针/资产未改）**：打通「自然语言 → 技能层 → v9 纯视觉后端」。
+RoboBrain2.5（真实 GGUF）只做分解：`请把货架上的红色商品取下来，送到交付台并放稳。` →
+`search_and_pick(query="红色商品", color="red")`（`validated=true`，1 次尝试通过，无位姿/速度/坐标/`object_id`/槽位）。
+技能层新增 ROS-free 契约 `openflex_ws/.../openflex_roboos_bridge/search_and_pick_result.py`（具名失败折叠 +
+合成结果 + 身份门）与派生探针 `scripts/probe_openflex_d3_search_and_pick.py`
+（`D3SearchAndPickProbe(ReliabilityProbe)`，只重写搜索段：v9 `ActiveSearch` 只驱动 route-reachable 观察位 →
+`resolve_search_target(object_id=None)` 全帧 → `observation_from_resolution` 纯视觉 `TargetObservation`
+（`selected_object_id=null`）→ 阶段 6 抓取 → 阶段 7 携物 → D1 放置/释放），以及 NL 前端
+`scripts/openflex_d3_nl_dispatch.py` + 单跑 `scripts/run_openflex_d3_nl_v9.sh` + 契约测试
+`scripts/tests/test_openflex_d3_contract.py`（40 passed, 1 skipped）。**集成跑（真值 TF v9 栈，同场景/同起点，
+分母 2）**：`20261206_run2` 为 happy-path 贯通（`end_to_end_success=true`、`fail_closed=false`、
+`failure_reasons=[]`；v9 搜索 `authorized`（`shelf_00` 1/6，纯视觉 `track_8a67dd56908d_color[red]#2`，
+`selected_object_id=null`）；抓取 `independent_grasp_verified=true`；携物 `carry_success=true`、
+`safety_stop=null`；放置 `place_status.verified=true`、`release_status=verified`、
+`independent_release_verified=true`、`retreat_executed=true`）；`20261206_run1` 全链至释放均通过，仅撤臂
+`reverse:preplace` 因**已知间歇心跳缺口**（`error_code=-5`、`mode_receipt_age_sec=0.621>0.5 s`、
+`receipt_gap_max=0.605 s`、`safety_stop=false`）具名失败 `closed_loop:retreat_reverse_retrace_failed`，计入分母。
+分母：全链路（含撤臂）**1/2**、搜索→抓取→携物→释放段 **2/2**、NL 分解 **2/2**。条件 B（Nav2 + 真值 TF 隔离）
+仍为具名阻塞 `nav2_ground_truth_tf_isolation_unavailable`；感知/评测证据分离、无真值泄漏；
+全部 `physical_verification=false`。证据 `artifacts/stage8_6_reliability/d3_nl_v9/D3_RESULTS_CN.md`。
+
+**阶段 8.6（D1–D3）全部完成**：D1 `19/20`、D2 条件 C `3/3`（E2E 共同托管记为具名阻塞）、D3 happy-path `1/2`。
+**下一步进入阶段 9（论文统计与证据整理），使用新分母，不把 `2/15` 与 Wave 1/2/3 混算。**
 
 阶段 2 已按 §8 选项 b 收口为 **6/12**：冻结地图与 known-map profile 保持不动（静态完整 footprint 门 `free=12/unknown=0/occupied=0`），group-1 六个观察位记为具名路线不可达失败，启动门已从 footprint-free 收紧为 route-reachable（`validate_navigation_reachability()`，只驱动 `reachable_viewpoints()`）。仍不扩展未知地图探索，也不更新冻结 profile。
 
@@ -1079,6 +1103,43 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
   `nav2_ground_truth_tf_isolation_unavailable`**（`v9_nav2.launch.py` 硬编码真值 TF 关闭并启动 LIO/ICP），且被认定
   为解锁 E2E 全链路的关键未测项。离线测试 16 passed（与 D1 套件合跑 62 passed），全部 `physical_verification=false`。证据
   `artifacts/stage8_6_reliability/d2_nav_standoff/D2_RESULTS_CN.md`。**下一步 D3。**
+- **2026-12-06 阶段 8.6 D3 完成（自然语言 → 技能层 → v9 纯视觉后端；仅仿真，冻结探针/资产未改）**：
+  新增 ROS-free 契约 `openflex_ws/.../openflex_roboos_bridge/search_and_pick_result.py`
+  （`classify_search_report` 把 v9 `ActiveSearch` 全终态与探针具名中止折叠为唯一具名失败；
+  `compose_search_and_pick_result`/`compose_search_and_pick_failure` 只有「纯视觉观测授权 + 阶段 6 独立
+  验证附着 + 安全停确认」才产出 `outcome=="authorized"`，仅找到图像永不等于成功；`identity_gate` 只接受帧
+  派生 `track_`、仿真/oracle 身份硬拒绝；`validate_skill_call`/`model_facing_tool_schemas` 与技能层
+  allow-list 同源）；派生探针 `scripts/probe_openflex_d3_search_and_pick.py`
+  （`D3SearchAndPickProbe(ReliabilityProbe)`，**只重写搜索段**：`_approach` → `_v9_known_map_search`，
+  抓取/携物/放置与全部 D1 门禁逐字节继承）；自然语言分解前端 `scripts/openflex_d3_nl_dispatch.py`
+  （llama-server `/v1/chat/completions`，受限重提示 `--attempts`，每次尝试落盘）；单跑脚本
+  `scripts/run_openflex_d3_nl_v9.sh`（真实 RoboBrain2.5 GGUF → 停模型释放显存 → v9 真值栈 + 探针，NL 门
+  fail-closed）；契约测试 `scripts/tests/test_openflex_d3_contract.py`。**架构**：中文指令 → RoboBrain2.5
+  （仅分解，禁止位姿/速度/坐标/`object_id`/槽位）→ 恰一个 `search_and_pick(query,color)` → v9 `ActiveSearch`
+  （只驱动 route-reachable 观察位 `shelf_00..05`）→ `resolve_search_target(object_id=None)` 全帧 →
+  `observation_from_resolution` 纯视觉 `TargetObservation`（`selected_object_id=null`）→ 阶段 6 在线视觉抓取
+  → 阶段 7 携物 → D1 放置/释放（D1-a/b/c/e）。**NL 分解（真实 GGUF，2/2 一致）**：
+  `请把货架上的红色商品取下来，送到交付台并放稳。` → `search_and_pick(query="红色商品", color="red")`，
+  `validated=true`、`satisfies_required_skill=true`、1 次尝试通过，无位姿/坐标/`object_id`。
+  **集成跑（真值 TF v9 栈，同场景/同起点，分母 2）**：`20261206_run1` NL→搜索→抓取→携物→释放均通过，
+  仅在撤臂 `reverse:preplace` 因**已知间歇心跳缺口**失败（`error_code=-5`、`mode_receipt_age_sec=0.621>0.5 s`、
+  `receipt_gap_max=0.605 s`、`safety_stop=false`，非几何安全停），具名 `closed_loop:retreat_reverse_retrace_failed`；
+  `20261206_run2`（**happy-path 贯通**）`end_to_end_success=true`、`fail_closed=false`、`failure_reasons=[]`：
+  v9 搜索 `authorized`（`shelf_view_thesis_shelf_00` 1/6）、纯视觉身份 `track_8a67dd56908d_color[red]#2`、
+  `selected_object_id=null`、`position_map_xyz≈(0.9122,0.5344,0.9566)`、`depth_valid_fraction≈0.7704`、
+  `confidence=0.99`；抓取 `independent_grasp_verified=true`；携物 `carry_success=true`、`safety_stop=null`；
+  放置 `place_status.verified=true`、`release_status=verified`、`independent_release_verified=true`、
+  `retreat_executed=true`；D1-a 撤臂位移 `1.56e-5 m ≤ 2 cm`、倾角 `0.0°`；合成 `search_and_pick.success=true`、
+  `search.outcome=authorized`、`grasp.{grasp_verified,transport_safe}=true`（感知段无真值身份）。两次运行 v9 定位
+  可重复（`position_map` 相差 <0.1 mm、`depth_fraction` 0.7704/0.7704）。**契约测试 40 passed, 1 skipped**
+  （与既有套件合跑 108 passed, 1 skipped）；1 skipped 的 `mcp` 门已用 `.venvs/openflex-mcp` 手工复核（使能门与
+  广告面一致）。**分母（诚实报告）**：全链路（含撤臂）**1/2**（唯一失败为已知心跳缺口，计入分母）；搜索→抓取→
+  携物→释放段 **2/2**；NL 分解 **2/2**。**诚实边界**：条件 B（Nav2 + 真值 TF 隔离）仍为具名阻塞
+  `nav2_ground_truth_tf_isolation_unavailable`，D3 happy path 运行在真值 TF v9 栈上；授权集成载体为本派生探针
+  （真值栈未启动技能世界 `navigation_node`），MCP/skill 契约由 ROS-free 契约测试独立坐实；全部
+  `physical_verification=false`、无真值泄漏。证据 `artifacts/stage8_6_reliability/d3_nl_v9/D3_RESULTS_CN.md`
+  与 `20261206_run{1,2}/`。**下一步：阶段 9（论文统计与证据整理）。阶段 8.6 全部完成（D1 `19/20`、D2 条件 C
+  `3/3`、D3 happy-path `1/2`）。**
 
 ### 当前第一优先级
 
@@ -1092,7 +1153,7 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 ### 后续顺序
 
 1. ~~接通视觉目标到抓取后端的实际链路（阶段 5：由在线 `TargetObservation` 生成 plan-only 请求）~~ **已完成**；
-2. ~~执行抓取与独立附着验证（阶段 6）~~ **已完成**；~~携物导航、放置/释放和端到端闭环（阶段 7–8）~~ **阶段 7（7a+7b）与阶段 8 happy-path 首个贯通均已完成**；阶段 8 Wave-1 与 Wave-2 失败注入矩阵均已完成；**阶段 8.5（P0–P4 成功率提升）已完成**（P0 可行域图、P1 多段导航、P2 Nav2 A/B、P3 调姿恢复、P4 Wave 3 矩阵）；**阶段 8.6（D1–D3 端到端可靠性收口与主链路接线）进行中：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）、D1-d（2026-12-05）、D1-e（2026-12-05，含 D1 总验收新分母 20 → `19/20`）、D2（2026-12-06，导航段 A/B 条件 A `3/3`、条件 C `3/3`，端到端接入记为具名阻塞）已完成，D3 待办**；完成后再进入阶段 9（合并完整分母、统计与论文证据）；
+2. ~~执行抓取与独立附着验证（阶段 6）~~ **已完成**；~~携物导航、放置/释放和端到端闭环（阶段 7–8）~~ **阶段 7（7a+7b）与阶段 8 happy-path 首个贯通均已完成**；阶段 8 Wave-1 与 Wave-2 失败注入矩阵均已完成；**阶段 8.5（P0–P4 成功率提升）已完成**（P0 可行域图、P1 多段导航、P2 Nav2 A/B、P3 调姿恢复、P4 Wave 3 矩阵）；**阶段 8.6（D1–D3 端到端可靠性收口与主链路接线）已完成：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）、D1-d（2026-12-05）、D1-e（2026-12-05，含 D1 总验收新分母 20 → `19/20`）、D2（2026-12-06，导航段 A/B 条件 A `3/3`、条件 C `3/3`，端到端接入记为具名阻塞）、D3（2026-12-06，真实 RoboBrain2.5 分解 → v9 纯视觉全链路 happy-path `1/2`，唯一失败为已知心跳缺口）均已完成**；完成后再进入阶段 9（合并完整分母、统计与论文证据）；
 3. 执行 E2 站位选择对照、正式统计和论文证据整理。
 
 ## 17. 历史来源
