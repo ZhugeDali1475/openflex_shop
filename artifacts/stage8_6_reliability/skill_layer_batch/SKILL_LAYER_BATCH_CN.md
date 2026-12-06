@@ -63,6 +63,8 @@
 - **条件 B（Nav2 + 真值 TF 隔离）发射接线**（提交 `9a71378`）：本批世界正是以
   `publish_ground_truth_tf=true` + `publish_ground_truth_odom_tf=true`（`map≡world`）、
   `start_lio_odom_tf_bridge=false`、ICP 关闭启动，冻结的 `map` 帧抓取/放置与真值定位共存。
+  **（注：本批的移动载体是 `sim_navigation` baseline，并未拉起真实 Nav2 `v9_nav2.launch.py`；
+  真实 Nav2 的条件 B 运行时共驻仍待补跑——见 `../condition_b/CONDITION_B_CN.md` §6。）**
 - 冻结资产未改动；下列 SHA-256 为本批引用版本。
 
 ## 6. 冻结资产 SHA-256

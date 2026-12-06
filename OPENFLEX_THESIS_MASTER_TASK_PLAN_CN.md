@@ -1147,7 +1147,9 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
   每次独立在线 track、`selected_object_id=null`、释放目标一致 `map≈(-1.8473,3.5238,0.845)`、撤臂后独立复核成立；
   唯一失败（轮 4）为具名 `no_valid_base_and_ik_candidate`（place 预规划几何/IK 不可行，非心跳/非真值/非超时），
   计入分母。运行时桥来自 overlay（`--symlink-install`）重建，已在运行时确认心跳参数生效。全部
-  `physical_verification=false`、无真值泄漏、冻结资产未改。证据
+  `physical_verification=false`、无真值泄漏、冻结资产未改。**注意边界**：该批次的移动导航载体是
+  `sim_navigation` baseline（非 Nav2），且未把真实 RoboBrain2.5 放进运行时环路（脑分解由 D3 独立坐实 2/2）；
+  因此「真实 Nav2（条件 B）+ 冻结 Stage-6 抓取」运行时共驻、以及「脑在环」的端到端命中仍**待补跑**。证据
   `artifacts/stage8_6_reliability/d3_nl_v9/D3_RESULTS_CN.md` 与 `20261206_run{1,2}/`、
   `artifacts/stage8_6_reliability/heartbeat_fix/HEARTBEAT_FIX_CN.md`、
   `artifacts/stage8_6_reliability/condition_b/CONDITION_B_CN.md`、
