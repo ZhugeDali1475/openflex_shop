@@ -1155,6 +1155,26 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
   `artifacts/stage8_6_reliability/condition_b/CONDITION_B_CN.md`、
   `artifacts/stage8_6_reliability/skill_layer_batch/SKILL_LAYER_BATCH_CN.md`。**下一步：阶段 9（论文统计与证据整理）。
   阶段 8.6 全部完成（D1 `19/20`、D2 条件 C `3/3`、D3 happy-path `1/2`、正式技能层全链路 `4/5`）。**
+- **2026-12-06 阶段 8.6 真实 Nav2 条件 B 运行时共驻 + 全链路批次（仅仿真，冻结探针/资产未改）**：
+  把**真实 Nav2**（`v9_nav2.launch.py`，真值 `map->odom`/`odom->base_link`、ICP 关、fail-closed
+  真值 `/localization_ok`）与 MoveIt、**确定性精腿 baseline** 及正式技能层 `navigation_node` 同域共驻，
+  驱动 MCP `search_and_pick(query,color)` 全链路。**接线**：技能层新增**可选、默认关闭**的第二导航后端
+  `OPENFLEX_FINE_NAV_ACTION`（`navigation_node.py`；空则单一 `/navigate_to_pose`、既有行为逐字节不变）；
+  `search_skill` 抓取站位腿与 `place_skill` 投递接近腿 `fine=True`；审计事件 `controller_goal_intent.endpoint`
+  记录**真实 action 名**，使粗/精分工可核验。真实 Nav2 承载长距离转场（搜索货架视点，~6 cm 粗），
+  精腿 baseline（容差 2 mm / 0.003 rad）承载精密终端站位（Stage-6 抓取站位与投递接近，~1.7 mm）。
+  版本化 runner `scripts/run_openflex_v9_nav2_search_and_pick.sh`。**运行时结果（每轮整套世界冷重启，诚实分母）**：
+  batch1（5 轮）**0/5**；batch8（8 轮）**1/8**；**合计 1/13**。**抓取腿 13/13 全部 `grasp_verified=true`**
+  （精腿使抓取站位达亚厘米级，冻结 Stage-6 视觉抓取在真值 TF 世界稳定共驻——相对此前「载体为
+  `sim_navigation` baseline」批次的实质进展）。**放置腿 1/13**；全部失败已命名归因
+  （`no_valid_base_and_ik_candidate`、`postplace_retract_planning`、`postplace_clearance_cartesian`），
+  无一省略。唯一成功轮 round 7：`outcome=authorized`、`attachment_verified=true`、
+  `selected_object_id=null`、`actual_release_settled`、后撤再验证通过。**根因**：条件 B 下 Stage-6 把物体
+  系统性检出/夹持得更高（持物 z≈1.005、夹爪附着 z≈0 对比 baseline 批次 0.982/−7 mm），放大了**既有**
+  放置腿 `/compute_ik` 脆弱性（探针级失败率约 60% 对 15%）；将失败单独归因，**绝不与条件 C 合并**。
+  全部 `physical_verification=false`。证据 `artifacts/stage8_6_reliability/condition_b_nav2/CONDITION_B_NAV2_RUNTIME_CN.md`
+  （含 13 轮 summary）与 `artifacts/stage8_6_reliability/condition_b/CONDITION_B_CN.md`。**至此真实 Nav2 条件 B
+  运行时共驻已达（导航/抓取 13/13）；放置腿可靠性为剩余具名项。下一步：阶段 9（论文统计与证据整理）。**
 
 ### 当前第一优先级
 

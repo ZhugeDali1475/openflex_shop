@@ -52,6 +52,18 @@ class NavigationNode(Node):
         self.group = ReentrantCallbackGroup()
         self.mode_client = self.create_client(SetControlMode, "/thesis/set_control_mode", callback_group=self.group)
         self.action = ActionClient(self, NavigateToPose, "/navigate_to_pose", callback_group=self.group)
+        # Optional second, higher-precision navigation backend.  When the coarse
+        # carrier is real Nav2 (condition B), the fine *terminal* stands -- the
+        # Stage-6 grasp stand and the placement approach -- are driven by the
+        # deterministic baseline on its own action name, exactly as the reviewed
+        # D2 end-to-end chain does (Nav2 owns the long translations, the bounded
+        # deterministic final leg owns the precision stand).  Unset means every
+        # leg keeps using the single ``/navigate_to_pose`` backend, so the
+        # existing baselines' behaviour is byte-for-byte unchanged.
+        self.fine_action_name = os.environ.get("OPENFLEX_FINE_NAV_ACTION", "").strip()
+        self.fine_action = (
+            ActionClient(self, NavigateToPose, self.fine_action_name, callback_group=self.group)
+            if self.fine_action_name else None)
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.listeners = [
@@ -249,9 +261,12 @@ class NavigationNode(Node):
         return record
 
     def execute(self, arguments, target_override=None, finalize=True, allow_attached=False,
-                journal_request_id=None):
+                journal_request_id=None, fine=False):
         request_id = arguments["request_id"]
         event_request_id = journal_request_id or request_id
+        # ``fine`` selects the optional precision backend when one is configured;
+        # otherwise it is the same single ``/navigate_to_pose`` client.
+        client = self.fine_action if (fine and self.fine_action is not None) else self.action
         handle, result_future = None, None
         status, detail, success, released = "failed", "", False, False
         deadline = time.monotonic() + float(arguments["timeout_sec"])
@@ -275,7 +290,7 @@ class NavigationNode(Node):
             self.store.event(event_request_id, "offline_geometry_preflight", check)
             if not check["accepted"]:
                 raise RuntimeError("Sampled path intersects robot/environment geometry")
-            if not self.action.wait_for_server(timeout_sec=2):
+            if not client.wait_for_server(timeout_sec=2):
                 raise RuntimeError("Existing simulator navigation action unavailable")
             self.store.event(event_request_id, "control_acquired", self.set_mode(ControlMode.NAV2))
             for waypoint in check["waypoints"]:
@@ -295,8 +310,11 @@ class NavigationNode(Node):
                 goal.pose.pose.orientation.z = math.sin(waypoint[2] / 2)
                 goal.pose.pose.orientation.w = math.cos(waypoint[2] / 2)
                 try:
-                    handle = send_audited_goal(self, event_request_id, self.action, goal,
-                                              '/navigate_to_pose', 'navigation_waypoint')
+                    label = (self.fine_action_name
+                             if (fine and self.fine_action is not None)
+                             else "/navigate_to_pose")
+                    handle = send_audited_goal(self, event_request_id, client, goal,
+                                              label, 'navigation_waypoint')
                 except GoalAcceptanceUnknown:
                     status = "unknown"
                     raise
@@ -408,13 +426,18 @@ class NavigationNode(Node):
             else:
                 return dict(status=status, **result)
 
-    def navigate_internal(self, parent_request_id, target_xyyaw, timeout_sec, sequence):
+    def navigate_internal(self, parent_request_id, target_xyyaw, timeout_sec, sequence, fine=False):
         """Navigate a host-owned search leg under the parent operation journal.
 
         This is intentionally not exposed through MCP.  A known-map search owns
         the parent operation and may request several static shelf viewpoints;
         each leg reuses the same audited navigation gates without opening a
         second concurrent operation in ``OperationStore``.
+
+        ``fine=True`` routes the leg to the optional precision backend (used for
+        the Stage-6 grasp stand and the placement approach when a coarse carrier
+        such as real Nav2 owns the long transits); with no precision backend
+        configured it is the same ``/navigate_to_pose`` leg as before.
         """
 
         if not isinstance(parent_request_id, str) or not parent_request_id:
@@ -430,7 +453,8 @@ class NavigationNode(Node):
         child_id = f"{parent_request_id[:60]}__view{int(sequence):02d}"
         return self.execute(
             {"target_id": "pickup_zone", "request_id": child_id, "timeout_sec": timeout},
-            target_override=target, finalize=False, journal_request_id=parent_request_id)
+            target_override=target, finalize=False, journal_request_id=parent_request_id,
+            fine=fine)
 
     def destroy_node(self):
         if self.store.active_id is not None:

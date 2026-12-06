@@ -370,7 +370,7 @@ class SearchSkill:
             })
             remaining = max(1.0, deadline - time.monotonic())
             navigation = self.node.navigate_internal(
-                request_id, GRASP_VIEWPOINT_XY_YAW, min(90.0, remaining), 99)
+                request_id, GRASP_VIEWPOINT_XY_YAW, min(90.0, remaining), 99, fine=True)
             if navigation.get("success") is not True:
                 raise RuntimeError(
                     f"grasp-stand navigation failed: {navigation.get('detail', '')}")

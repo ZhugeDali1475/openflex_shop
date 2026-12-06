@@ -90,7 +90,8 @@ class PlaceSkill:
                 raise RuntimeError(f'Complete carried-object place path rejected: {planned.get("blocked_at")}')
             approach = self.node.execute({'request_id': request_id, 'target_id': 'delivery_zone',
                 'timeout_sec': min(90, self.motion.deadline - time.monotonic())},
-                target_override=planned['selected_base_xyyaw'], finalize=False, allow_attached=True)
+                target_override=planned['selected_base_xyyaw'], finalize=False, allow_attached=True,
+                fine=True)
             if not approach['success']:
                 if approach['status'] == 'canceled':
                     raise InterruptedError('Place approach canceled')
