@@ -92,7 +92,11 @@ D3 端到端批跑（`artifacts/stage8_6_reliability/d3_nl_v9/`）中，run1 出
 新增回归守卫 `test_exclusivity_window_tolerates_a_transient_stall`：0.8 s 停顿（`< 2.0`）必须
 **接受**互斥；2.5 s 年龄（`> 2.0`）必须**拒绝**互斥。
 
-> **运行时证据待补**：端到端稳定性由最终「重复全链批跑」给出（见 §6），本文件先固化根因与设计。
+> **运行时证据（已回填，2026-12-6）**：正式技能层全链路批次（整套世界每轮冷重启、MCP 18556、600 s 预算、
+> 分母 5）在**已修复的桥**上跑出 **全链路 4/5**（`artifacts/stage8_6_reliability/skill_layer_batch/SKILL_LAYER_BATCH_CN.md`）；
+> 运行时桥来自 `local_dependencies/overlay_ws`（`--symlink-install`）重建，已在运行时确认
+> `exclusivity_receipt_max_age_sec=2.0`、`diagnostic_rate_hz=10.0` 生效，批次内未再出现
+> `mode_receipt_age_sec>0.5` 引发的 `error_code=-5`（唯一失败为具名 place 预规划 `no_valid_base_and_ik_candidate`）。
 
 ---
 
@@ -113,6 +117,11 @@ D3 端到端批跑（`artifacts/stage8_6_reliability/d3_nl_v9/`）中，run1 出
 
 ---
 
-## 6. 待办
+## 6. 运行时回填（已完成）
 
-- 最终批量重复全链执行，记录成功率并回填 §4「运行时证据」；失败仍计入分母。
+- 正式技能层全链路批次（每轮整套世界冷重启，MCP 18556，600 s 预算，分母 5）全链路 **4/5**：
+  4 次 `authorized`（`stopped_confirmed ∧ search_and_pick.success ∧ attachment_verified`），
+  唯一失败为具名 place 预规划 `no_valid_base_and_ik_candidate`。
+- 批次运行时桥即本条心跳修复后的代码（overlay `--symlink-install` 重建，运行时确认
+  `exclusivity_receipt_max_age_sec=2.0`、`diagnostic_rate_hz=10.0`），未再观测到由心跳窗口引发的 `error_code=-5`。
+- 证据 `artifacts/stage8_6_reliability/skill_layer_batch/SKILL_LAYER_BATCH_CN.md`。

@@ -1134,12 +1134,25 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
   可重复（`position_map` 相差 <0.1 mm、`depth_fraction` 0.7704/0.7704）。**契约测试 40 passed, 1 skipped**
   （与既有套件合跑 108 passed, 1 skipped）；1 skipped 的 `mcp` 门已用 `.venvs/openflex-mcp` 手工复核（使能门与
   广告面一致）。**分母（诚实报告）**：全链路（含撤臂）**1/2**（唯一失败为已知心跳缺口，计入分母）；搜索→抓取→
-  携物→释放段 **2/2**；NL 分解 **2/2**。**诚实边界**：条件 B（Nav2 + 真值 TF 隔离）仍为具名阻塞
-  `nav2_ground_truth_tf_isolation_unavailable`，D3 happy path 运行在真值 TF v9 栈上；授权集成载体为本派生探针
-  （真值栈未启动技能世界 `navigation_node`），MCP/skill 契约由 ROS-free 契约测试独立坐实；全部
-  `physical_verification=false`、无真值泄漏。证据 `artifacts/stage8_6_reliability/d3_nl_v9/D3_RESULTS_CN.md`
-  与 `20261206_run{1,2}/`。**下一步：阶段 9（论文统计与证据整理）。阶段 8.6 全部完成（D1 `19/20`、D2 条件 C
-  `3/3`、D3 happy-path `1/2`）。**
+  携物→释放段 **2/2**；NL 分解 **2/2**。**历史诚实边界（D3 当时）**：条件 B（Nav2 + 真值 TF 隔离）当时为具名阻塞
+  `nav2_ground_truth_tf_isolation_unavailable`，D3 happy path 运行在真值 TF v9 栈上；授权集成载体为派生探针。
+  **以上三项已在 D3 之后收口（2026-12-06 续作）**：(1) **心跳间隙修复**（提交 `084360d`：桥
+  `exclusivity_receipt_max_age_sec=2.0`、`diagnostic_rate_hz=10.0`、仲裁发布加锁）；(2) **条件 B 发射接线**
+  （提交 `9a71378`：真值 `map->odom` + `odom->base_link`、ICP 关闭、fail-closed `/localization_ok` 替身，与条件 C
+  隔离、单独报告）；(3) **正式技能层真正接线为执行载体**（提交 `c96ef10` + `d8baec4`：`SearchSkill → v9 纯视觉搜索
+  → `ManipulationSkill.visual_grasp`（子进程委托冻结 Stage-6）→ `PlaceSkill`（D1-c/d/e 派生严格偏航释放规划器）
+  → ROS-free 契约折叠为单一 fail-closed `search_and_pick`），脑只发一个 `search_and_pick(query,color)`。
+  **正式技能层运行时批次（同场景、整套世界每轮冷重启、MCP 18556、600 s 预算，分母 5）**：**全链路 4/5**，
+  4 次成功均 `succeeded ∧ stopped_confirmed ∧ search_and_pick.success ∧ outcome=authorized ∧ attachment_verified`、
+  每次独立在线 track、`selected_object_id=null`、释放目标一致 `map≈(-1.8473,3.5238,0.845)`、撤臂后独立复核成立；
+  唯一失败（轮 4）为具名 `no_valid_base_and_ik_candidate`（place 预规划几何/IK 不可行，非心跳/非真值/非超时），
+  计入分母。运行时桥来自 overlay（`--symlink-install`）重建，已在运行时确认心跳参数生效。全部
+  `physical_verification=false`、无真值泄漏、冻结资产未改。证据
+  `artifacts/stage8_6_reliability/d3_nl_v9/D3_RESULTS_CN.md` 与 `20261206_run{1,2}/`、
+  `artifacts/stage8_6_reliability/heartbeat_fix/HEARTBEAT_FIX_CN.md`、
+  `artifacts/stage8_6_reliability/condition_b/CONDITION_B_CN.md`、
+  `artifacts/stage8_6_reliability/skill_layer_batch/SKILL_LAYER_BATCH_CN.md`。**下一步：阶段 9（论文统计与证据整理）。
+  阶段 8.6 全部完成（D1 `19/20`、D2 条件 C `3/3`、D3 happy-path `1/2`、正式技能层全链路 `4/5`）。**
 
 ### 当前第一优先级
 

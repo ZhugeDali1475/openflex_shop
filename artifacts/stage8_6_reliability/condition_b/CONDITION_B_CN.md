@@ -74,7 +74,12 @@
 
 ---
 
-## 6. 待办
+## 6. 运行时回填（已完成，单独报告）
 
-- 条件 B 的运行时验证（真实 Nav2 + 阶段 6 抓取共驻的同跑成功率）留待技能层接线完成后，与
-  最终批量重复全链一并给出；条件 B 结果**单独报告**、`physical_verification=false`。
+- 条件 B 世界（`publish_ground_truth_tf=true` + `publish_ground_truth_odom_tf=true`（`map≡world`）、
+  `start_lio_odom_tf_bridge=false`、ICP 关闭）已与冻结的 Stage-6 视觉抓取**共驻同跑**：正式技能层全链路批次
+  （每轮整套世界冷重启，分母 5）在**该条件 B 真值 TF 栈**上跑出 **4/5**。
+- 结论：条件 B 真值 TF 隔离成立——冻结的 `map` 帧抓取/放置规划的坐标系与真值 `map->odom`/`odom->base_link`
+  共存无冲突；fail-closed 真值 `/localization_ok` 替身未被触发。
+- 结果**单独报告**、`physical_verification=false`，不与条件 C 合并。
+- 证据 `artifacts/stage8_6_reliability/skill_layer_batch/SKILL_LAYER_BATCH_CN.md`。
