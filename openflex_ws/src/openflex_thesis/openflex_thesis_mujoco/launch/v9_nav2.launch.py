@@ -22,6 +22,7 @@ from launch.actions import (
     SetLaunchConfiguration,
     TimerAction,
 )
+from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
@@ -85,9 +86,16 @@ def generate_launch_description():
             "lidar_rate_hz": "10.0",
             "lidar_azimuth_bins": "240",
             "lidar_channels": "8",
-            "publish_ground_truth_tf": "false",
-            "publish_ground_truth_odom_tf": "false",
-            "start_lio_odom_tf_bridge": "true",
+            # Condition C (default): truth TF is off, FAST-LIO + ICP own the
+            # map frame and the lio_odom_tf_bridge publishes odom->base_link.
+            # Condition B (isolated, separately reported): the simulator
+            # publishes ground-truth map->odom + odom->base_link and ICP is not
+            # started, so the frozen Stage-6 grasp - which plans in the
+            # ground-truth ``map`` frame - can co-host.  Defaults preserve the
+            # condition-C behaviour exactly.
+            "publish_ground_truth_tf": LaunchConfiguration("publish_ground_truth_tf"),
+            "publish_ground_truth_odom_tf": LaunchConfiguration("publish_ground_truth_odom_tf"),
+            "start_lio_odom_tf_bridge": LaunchConfiguration("start_lio_odom_tf_bridge"),
             "align_lio_odom_to_wheel": "true",
             # Wheel odometry owns the continuous odom->base_link frame; ICP
             # owns map->odom.  FAST-LIO's world odometry is kept only as the
@@ -115,6 +123,9 @@ def generate_launch_description():
         # aligned so the complete localization profile is actually applied.
         name="icp_registration",
         output="screen",
+        # Condition B skips ICP entirely: its map->odom offset is exactly what
+        # makes the ground-truth ``map``-frame grasp diverge.
+        condition=IfCondition(LaunchConfiguration("start_icp_localization")),
         parameters=[
             str(icp_params),
             str(icp_v9_params),
@@ -241,6 +252,20 @@ def generate_launch_description():
         )],
     )
 
+    # Condition-B substitute for ICP's latched ``/localization_ok``: enable it
+    # only when the simulator owns the map frame (start_icp_localization=false
+    # and publish_ground_truth_tf=true).  It is fail-closed on the truth TF
+    # stream itself, so a dead bridge still latches the gate shut.
+    truth_localization_ok = ExecuteProcess(
+        condition=IfCondition(LaunchConfiguration("publish_truth_localization_ok")),
+        cmd=[
+            sys.executable,
+            str(root / "scripts/publish_truth_localization_ok.py"),
+            "--freshness-sec", LaunchConfiguration("truth_localization_freshness_sec"),
+        ],
+        output="screen",
+    )
+
     nav2_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(str(nav2_share / "launch/navigation_launch.py")),
         launch_arguments={
@@ -277,6 +302,36 @@ def generate_launch_description():
         DeclareLaunchArgument("initial_pose_x", default_value="0.0"),
         DeclareLaunchArgument("initial_pose_y", default_value="0.0"),
         DeclareLaunchArgument("initial_pose_yaw", default_value="0.0"),
+        # --- localization ownership toggles -----------------------------------
+        # Defaults reproduce condition C exactly (FAST-LIO + ICP own the map
+        # frame, bridge publishes no truth TF).  Condition B flips all three and
+        # starts the truth-driven /localization_ok substitute instead of ICP.
+        DeclareLaunchArgument(
+            "publish_ground_truth_tf", default_value="false",
+            description="Condition B: simulator publishes ground-truth map->odom "
+                        "and odom->base_link (leaks simulator pose into navigation; "
+                        "isolated, never merged with condition C)."),
+        DeclareLaunchArgument(
+            "publish_ground_truth_odom_tf", default_value="false",
+            description="Condition B: simulator publishes the ground-truth "
+                        "odom->base_link edge as well."),
+        DeclareLaunchArgument(
+            "start_lio_odom_tf_bridge", default_value="true",
+            description="Condition C: the LIO/wheel odom->base_link broadcaster. "
+                        "Condition B disables it because the bridge publishes the "
+                        "truth odom->base_link edge directly."),
+        DeclareLaunchArgument(
+            "start_icp_localization", default_value="true",
+            description="Condition C: ICP owns map->odom and /localization_ok. "
+                        "Condition B skips ICP entirely."),
+        DeclareLaunchArgument(
+            "publish_truth_localization_ok", default_value="false",
+            description="Condition B: start the fail-closed /localization_ok "
+                        "substitute driven by fresh ground-truth truth TF."),
+        DeclareLaunchArgument(
+            "truth_localization_freshness_sec", default_value="2.0",
+            description="Condition B truth-TF freshness window for the "
+                        "/localization_ok substitute (wall clock)."),
         OpaqueFunction(function=_validate_assets),
         core_launch,
         lio_node,
@@ -287,6 +342,7 @@ def generate_launch_description():
         nav_cmd_gate,
         velocity_arbiter,
         initial_pose_publisher,
+        truth_localization_ok,
         localization_ready,
         nav2_after_localization,
     ])

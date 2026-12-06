@@ -97,3 +97,50 @@ def test_v9_launch_separates_sim_spawn_pose_from_map_initial_pose():
     assert '"initial_base_x": LaunchConfiguration("sim_initial_base_x")' in source
     assert '"initial_base_y": LaunchConfiguration("sim_initial_base_y")' in source
     assert '"initial_base_yaw": LaunchConfiguration("sim_initial_base_yaw")' in source
+
+
+def _declared_launch_arguments(tree):
+    result = {}
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id == "DeclareLaunchArgument"):
+            name = node.args[0].value if node.args else None
+            default = None
+            for keyword in node.keywords:
+                if keyword.arg == "default_value":
+                    default = _literal_string(keyword.value)
+            result[name] = default
+    return result
+
+
+def test_v9_launch_exposes_condition_b_truth_tf_toggles_over_condition_c_defaults():
+    """Condition B (isolated truth TF) is a launch-arg variant of the same file.
+
+    The defaults must reproduce condition C exactly (FAST-LIO + ICP own the map
+    frame, the bridge publishes no simulator TF), so nothing changes for the
+    existing nav runs; condition B flips the toggles explicitly.
+    """
+    source = LAUNCH.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    arguments = _declared_launch_arguments(tree)
+    assert arguments["publish_ground_truth_tf"] == "false"
+    assert arguments["publish_ground_truth_odom_tf"] == "false"
+    assert arguments["start_lio_odom_tf_bridge"] == "true"
+    assert arguments["start_icp_localization"] == "true"
+    assert arguments["publish_truth_localization_ok"] == "false"
+    assert arguments["truth_localization_freshness_sec"] == "2.0"
+
+    # The bridge launch now forwards the truth-TF edges from launch config.
+    for toggle in ("publish_ground_truth_tf", "publish_ground_truth_odom_tf",
+                   "start_lio_odom_tf_bridge"):
+        assert f'LaunchConfiguration("{toggle}")' in source
+
+    # ICP (and therefore its map->odom / /localization_ok ownership) is gated.
+    icp = next(node for node in _node_calls(tree)
+               if _literal_string(node.get("name")) == "icp_registration")
+    assert icp.get("condition") is not None
+
+    # Condition B's fail-closed /localization_ok substitute is wired by name.
+    assert "publish_truth_localization_ok.py" in source
+    assert ('condition=IfCondition(LaunchConfiguration('
+            '"publish_truth_localization_ok"))') in source
