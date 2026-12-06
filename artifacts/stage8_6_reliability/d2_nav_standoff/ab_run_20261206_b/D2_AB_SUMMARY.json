@@ -1,0 +1,166 @@
+{
+  "scope": "stage8_6_d2_nav_standoff_ab_summary",
+  "physical_verification": false,
+  "object_memory_used": false,
+  "repeats": 3,
+  "condition_B": {
+    "status": "named_blocker_not_run",
+    "reason": "v9_nav2.launch.py hardcodes publish_ground_truth_tf=false and starts the LIO/ICP localization chain; an isolated ground-truth-TF condition would need a launch the frozen v9 chain does not expose, so condition B is reported separately and never merged into C."
+  },
+  "runs": {
+    "A": [
+      {
+        "run": 1,
+        "condition": "A",
+        "present": true,
+        "fail_closed": false,
+        "failure_reasons": [],
+        "standoff_outcome": "standoff_ready",
+        "final_leg_outcome": null,
+        "close_outcome": "close_ready",
+        "inside_window": true,
+        "downstream_ik_feasible": true,
+        "accept": true,
+        "safety_stop": null,
+        "path_length_m": 3.0999999999999996,
+        "elapsed_sec": 39.533,
+        "final_error_m": 0.0017461976190224614,
+        "standoff_error_m": null,
+        "station_xyyaw": [
+          -1.35,
+          3.55,
+          3.228859
+        ],
+        "probe_sha256": "1347e3550f2f604837cbc863efd6499bc05c442fd267eda159ff5603cec89524"
+      },
+      {
+        "run": 2,
+        "condition": "A",
+        "present": true,
+        "fail_closed": false,
+        "failure_reasons": [],
+        "standoff_outcome": "standoff_ready",
+        "final_leg_outcome": null,
+        "close_outcome": "close_ready",
+        "inside_window": true,
+        "downstream_ik_feasible": true,
+        "accept": true,
+        "safety_stop": null,
+        "path_length_m": 3.0999999999999996,
+        "elapsed_sec": 38.834,
+        "final_error_m": 0.001765550133224444,
+        "standoff_error_m": null,
+        "station_xyyaw": [
+          -1.35,
+          3.55,
+          3.228859
+        ],
+        "probe_sha256": "591e64b6ce951a021b3eb5cbbd2ce98caafb2fdcef5ce7b62760d0be487f194f"
+      },
+      {
+        "run": 3,
+        "condition": "A",
+        "present": true,
+        "fail_closed": false,
+        "failure_reasons": [],
+        "standoff_outcome": "standoff_ready",
+        "final_leg_outcome": null,
+        "close_outcome": "close_ready",
+        "inside_window": true,
+        "downstream_ik_feasible": true,
+        "accept": true,
+        "safety_stop": null,
+        "path_length_m": 3.0999999999999996,
+        "elapsed_sec": 39.595,
+        "final_error_m": 0.0017659207897151748,
+        "standoff_error_m": null,
+        "station_xyyaw": [
+          -1.35,
+          3.55,
+          3.228859
+        ],
+        "probe_sha256": "f7470cec3fdbe1296a863e8de8a8286cf0194096a7e78ece9f94eae3343c8b6e"
+      }
+    ],
+    "C": [
+      {
+        "run": 1,
+        "condition": "C",
+        "present": true,
+        "fail_closed": false,
+        "failure_reasons": [],
+        "standoff_outcome": "standoff_ready",
+        "final_leg_outcome": "arrived",
+        "close_outcome": "close_ready",
+        "inside_window": true,
+        "downstream_ik_feasible": true,
+        "accept": true,
+        "safety_stop": null,
+        "path_length_m": 3.1036585714302367,
+        "elapsed_sec": 45.439,
+        "final_error_m": 0.0017835461188932982,
+        "standoff_error_m": 0.09110181072301997,
+        "station_xyyaw": [
+          -1.35,
+          3.55,
+          3.228859
+        ],
+        "probe_sha256": "be3fc2848e43415169f1a46af79af54394a2dffbdb419248718fa52da786398f"
+      },
+      {
+        "run": 2,
+        "condition": "C",
+        "present": true,
+        "fail_closed": false,
+        "failure_reasons": [],
+        "standoff_outcome": "standoff_ready",
+        "final_leg_outcome": "arrived",
+        "close_outcome": "close_ready",
+        "inside_window": true,
+        "downstream_ik_feasible": true,
+        "accept": true,
+        "safety_stop": null,
+        "path_length_m": 3.10358344543641,
+        "elapsed_sec": 44.732,
+        "final_error_m": 0.0017877158682935526,
+        "standoff_error_m": 0.08975693803210087,
+        "station_xyyaw": [
+          -1.35,
+          3.55,
+          3.228859
+        ],
+        "probe_sha256": "419d64b50ea0e3238f182eb6b4411a1cf56d08ae3968c0f3238576b6411e411a"
+      },
+      {
+        "run": 3,
+        "condition": "C",
+        "present": true,
+        "fail_closed": false,
+        "failure_reasons": [],
+        "standoff_outcome": "standoff_ready",
+        "final_leg_outcome": "arrived",
+        "close_outcome": "close_ready",
+        "inside_window": true,
+        "downstream_ik_feasible": true,
+        "accept": true,
+        "safety_stop": null,
+        "path_length_m": 3.103574842437927,
+        "elapsed_sec": 44.946,
+        "final_error_m": 0.0018297051061925932,
+        "standoff_error_m": 0.0938586672285211,
+        "station_xyyaw": [
+          -1.35,
+          3.55,
+          3.228859
+        ],
+        "probe_sha256": "c1e8841904ba8d36758a6c32929fcaacbd8dff31f01609009e3d017b3cda7854"
+      }
+    ]
+  },
+  "A_accept_count": 3,
+  "A_denominator": 3,
+  "C_accept_count": 3,
+  "C_denominator": 3,
+  "A_success_rate": "3/3",
+  "C_success_rate": "3/3"
+}

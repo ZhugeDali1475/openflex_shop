@@ -1,0 +1,38 @@
+{
+  "scope": "stage8_6_d2_nav_standoff_ab",
+  "mode": "execute",
+  "condition": "C",
+  "physical_verification": false,
+  "object_memory_used": false,
+  "navigation_regime": "v9_nav2_to_corridor_standoff_plus_deterministic_bounded_final_leg",
+  "feasibility_dir": "/home/wgb/openflex_shop/artifacts/stage8_5_success_rate/base_pose_feasibility/full_20261204_105201",
+  "p0_plan": null,
+  "station_xyyaw": null,
+  "d2_plan": null,
+  "window": null,
+  "start_xyyaw": null,
+  "nav_leg": null,
+  "standoff_outcome": null,
+  "final_leg": null,
+  "final_leg_outcome": null,
+  "corridor_waypoint_reached": null,
+  "close": null,
+  "close_outcome": null,
+  "final_xyyaw": null,
+  "final_error": null,
+  "inside_window": false,
+  "downstream_ik": null,
+  "downstream_ik_feasible": false,
+  "path_length_m": null,
+  "elapsed_sec": 0.512,
+  "safety_stop": null,
+  "acceptance": null,
+  "fail_closed": true,
+  "failure_reasons": [
+    "no_start_odometry"
+  ],
+  "prerequisite": {
+    "ready": true,
+    "missing": []
+  }
+}

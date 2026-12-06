@@ -1,0 +1,813 @@
+{
+  "scope": "stage8_6_d2_nav_standoff_ab",
+  "mode": "execute",
+  "condition": "A",
+  "physical_verification": false,
+  "object_memory_used": false,
+  "navigation_regime": "frozen_e1_truth_map_stack_plus_deterministic_baseline_NOT_nav2",
+  "feasibility_dir": "/home/wgb/openflex_shop/artifacts/stage8_5_success_rate/base_pose_feasibility/full_20261204_105201",
+  "p0_plan": {
+    "task": "delivery",
+    "source": "fine_verified",
+    "fallback": false,
+    "base_xyyaw": [
+      -1.3,
+      3.55,
+      3.228859117
+    ],
+    "exact_task_orientation_feasible": false,
+    "requires_wrist_yaw_adjustment": true,
+    "station_quality": "fragmented",
+    "joint_margin_rad": 0.040088478691252094,
+    "manipulability_min_sv": 0.14814477190024464,
+    "tolerance": {
+      "all_feasible": true,
+      "axis": {
+        "x_minus": 0.0,
+        "x_plus": 0.0,
+        "y_minus": 0.0,
+        "y_plus": 0.020000000000000018,
+        "yaw_minus": 0.01745329299999998,
+        "yaw_plus": 0.01745329299999998
+      },
+      "center_feasible": true,
+      "center_xyyaw": [
+        -1.3,
+        3.55,
+        3.228859117
+      ],
+      "dx_m": 0.0,
+      "dy_m": 0.0,
+      "dyaw_deg": 1.0000000275052232,
+      "dyaw_rad": 0.017453293,
+      "sampled_poses_in_box": 5
+    },
+    "axis_tolerance": {
+      "x_minus": 0.0,
+      "x_plus": 0.0,
+      "y_minus": 0.0,
+      "y_plus": 0.020000000000000018,
+      "yaw_minus": 0.01745329299999998,
+      "yaw_plus": 0.01745329299999998
+    },
+    "feasibility_dir": "artifacts/stage8_5_success_rate/base_pose_feasibility/full_20261204_105201"
+  },
+  "station_xyyaw": [
+    -1.35,
+    3.55,
+    3.228859
+  ],
+  "d2_plan": {
+    "ok": true,
+    "reason": null,
+    "outcome": "standoff_ready",
+    "station_xyyaw": [
+      -1.35,
+      3.55,
+      3.228859
+    ],
+    "corridor_row_y": 2.7,
+    "standoff_xyyaw": [
+      -1.35,
+      2.7,
+      3.228859
+    ],
+    "approach_xyyaw": [
+      -1.35,
+      3.4,
+      3.228859
+    ],
+    "gap_m": 0.8499999999999996,
+    "standoff_distance_m": 0.8499999999999996,
+    "final_leg_m": 0.6999999999999997,
+    "p3_budget_m": 0.15,
+    "p3_max_steps": 2,
+    "bounds": {
+      "max_final_leg_m": 0.75,
+      "p3_budget_m": 0.15,
+      "standoff_min_m": 0.3,
+      "standoff_max_m": 0.5,
+      "standoff_xy_tolerance_m": 0.05,
+      "standoff_yaw_tolerance_rad": 0.1
+    },
+    "standoff_distance_in_plan_literal_band": false,
+    "deviations": [
+      "standoff_distance_out_of_plan_literal_band"
+    ]
+  },
+  "window": {
+    "xy_tolerance_m": 0.010000000000000009,
+    "yaw_tolerance_rad": 0.0087266465,
+    "source": "p0_half_axis",
+    "p0_box": {
+      "dx_m": 0.0,
+      "dy_m": 0.0,
+      "dyaw_rad": 0.017453293
+    },
+    "p0_axis": {
+      "x_minus": 0.0,
+      "x_plus": 0.0,
+      "y_minus": 0.0,
+      "y_plus": 0.020000000000000018,
+      "yaw_minus": 0.01745329299999998,
+      "yaw_plus": 0.01745329299999998
+    },
+    "station_quality": "fragmented"
+  },
+  "start_xyyaw": [
+    0.0,
+    3.6,
+    -1.5707963267948963
+  ],
+  "nav_leg": {
+    "ok": true,
+    "outcome": "arrived",
+    "detail": null,
+    "route": [
+      [
+        0.0,
+        2.7,
+        -1.5707963267948963
+      ],
+      [
+        0.0,
+        2.7,
+        3.228859
+      ],
+      [
+        -1.35,
+        2.7,
+        3.228859
+      ],
+      [
+        -1.35,
+        3.55,
+        3.228859
+      ]
+    ],
+    "waypoint_count": 4,
+    "segments": [
+      {
+        "ok": true,
+        "outcome": "arrived",
+        "target_xyyaw": [
+          0.0,
+          2.7,
+          -1.5707963267948963
+        ],
+        "tolerance": {
+          "xy_tolerance_m": 0.05,
+          "yaw_tolerance_rad": 0.1
+        },
+        "measured_xyyaw": [
+          -3.035221739571611e-18,
+          2.7018076063001177,
+          -1.5707963267948963
+        ],
+        "error": {
+          "dx_m": 0.001807606300117559,
+          "dy_m": 2.523168549324132e-18,
+          "distance_m": 0.001807606300117559,
+          "dyaw_rad": 0.0,
+          "dyaw_deg": 0.0,
+          "signed_distance_m": 0.0
+        },
+        "action_status": 4,
+        "stopped_before": {
+          "outcome": "stopped",
+          "ok": true,
+          "stopped": true
+        },
+        "detail": null,
+        "attempts": [
+          {
+            "ok": true,
+            "outcome": "arrived",
+            "status": 4,
+            "detail": null
+          }
+        ],
+        "elapsed_sec": 9.675,
+        "named_failures": [],
+        "control_mode_before": {
+          "mode": 1,
+          "epoch": 1,
+          "owner": "nav2",
+          "inputs_healthy": true,
+          "age_sec": 0.0
+        },
+        "control_acquired": null,
+        "control_mode_after": null,
+        "stopped_after": {
+          "outcome": "stopped",
+          "ok": true,
+          "stopped": true
+        },
+        "relocalization": {
+          "pose_xyyaw": [
+            -3.035221739571611e-18,
+            2.7018076063001177,
+            -1.5707963267948963
+          ],
+          "samples": 333,
+          "rejected": 0,
+          "spread_xy_m": 0.00015076984132633697,
+          "spread_yaw_rad": 0.0,
+          "stable": true
+        },
+        "index": 0,
+        "phase": "transit"
+      },
+      {
+        "ok": true,
+        "outcome": "arrived",
+        "target_xyyaw": [
+          0.0,
+          2.7,
+          3.228859
+        ],
+        "tolerance": {
+          "xy_tolerance_m": 0.05,
+          "yaw_tolerance_rad": 0.1
+        },
+        "measured_xyyaw": [
+          -8.658262476976287e-15,
+          2.7017977128402015,
+          -3.051990570388989
+        ],
+        "error": {
+          "dx_m": 0.00015668078974558547,
+          "dy_m": 0.0017908720183054789,
+          "distance_m": 0.0017977128402013598,
+          "dyaw_rad": -0.002335736790596954,
+          "dyaw_deg": -0.1338278601546376,
+          "signed_distance_m": 0.0
+        },
+        "action_status": 4,
+        "stopped_before": {
+          "outcome": "stopped",
+          "ok": true,
+          "stopped": true
+        },
+        "detail": null,
+        "attempts": [
+          {
+            "ok": true,
+            "outcome": "arrived",
+            "status": 4,
+            "detail": null
+          }
+        ],
+        "elapsed_sec": 7.558,
+        "named_failures": [],
+        "control_mode_before": {
+          "mode": 1,
+          "epoch": 1,
+          "owner": "nav2",
+          "inputs_healthy": true,
+          "age_sec": 0.064
+        },
+        "control_acquired": null,
+        "control_mode_after": null,
+        "stopped_after": {
+          "outcome": "stopped",
+          "ok": true,
+          "stopped": true
+        },
+        "relocalization": {
+          "pose_xyyaw": [
+            -8.658262476976287e-15,
+            2.7017977128402015,
+            -3.051990570388989
+          ],
+          "samples": 333,
+          "rejected": 0,
+          "spread_xy_m": 1.509903313490213e-14,
+          "spread_yaw_rad": 0.0005962281040914341,
+          "stable": true
+        },
+        "index": 1,
+        "phase": "transit"
+      },
+      {
+        "ok": true,
+        "outcome": "arrived",
+        "target_xyyaw": [
+          -1.35,
+          2.7,
+          3.228859
+        ],
+        "tolerance": {
+          "xy_tolerance_m": 0.05,
+          "yaw_tolerance_rad": 0.1
+        },
+        "measured_xyyaw": [
+          -1.3482429994892144,
+          2.700154620274869,
+          -3.0520257965574724
+        ],
+        "error": {
+          "dx_m": 0.0017637906381847124,
+          "dy_m": 8.994184504287461e-07,
+          "distance_m": 0.0017637908675071385,
+          "dyaw_rad": -0.0023005106221134497,
+          "dyaw_deg": -0.13180954937211606,
+          "signed_distance_m": -0.0017637908675071385
+        },
+        "action_status": 4,
+        "stopped_before": {
+          "outcome": "stopped",
+          "ok": true,
+          "stopped": true
+        },
+        "detail": null,
+        "attempts": [
+          {
+            "ok": true,
+            "outcome": "arrived",
+            "status": 4,
+            "detail": null
+          }
+        ],
+        "elapsed_sec": 11.906,
+        "named_failures": [],
+        "control_mode_before": {
+          "mode": 1,
+          "epoch": 1,
+          "owner": "nav2",
+          "inputs_healthy": true,
+          "age_sec": 0.1
+        },
+        "control_acquired": null,
+        "control_mode_after": null,
+        "stopped_after": {
+          "outcome": "stopped",
+          "ok": true,
+          "stopped": true
+        },
+        "relocalization": {
+          "pose_xyyaw": [
+            -1.3482429994892144,
+            2.700154620274869,
+            -3.0520257965574724
+          ],
+          "samples": 338,
+          "rejected": 0,
+          "spread_xy_m": 0.00019293957160485388,
+          "spread_yaw_rad": 0.0,
+          "stable": true
+        },
+        "index": 2,
+        "phase": "transit"
+      },
+      {
+        "ok": true,
+        "outcome": "arrived",
+        "target_xyyaw": [
+          -1.35,
+          3.55,
+          3.228859
+        ],
+        "tolerance": {
+          "xy_tolerance_m": 0.05,
+          "yaw_tolerance_rad": 0.1
+        },
+        "measured_xyyaw": [
+          -1.3498650728208712,
+          3.5482150381139568,
+          -3.0520257965574724
+        ],
+        "error": {
+          "dx_m": -2.1155730506669962e-05,
+          "dy_m": -0.0017899292481438353,
+          "distance_m": 0.0017900542668573003,
+          "dyaw_rad": -0.0023005106221134497,
+          "dyaw_deg": -0.13180954937211606,
+          "signed_distance_m": -0.0017900542668573003
+        },
+        "action_status": 4,
+        "stopped_before": {
+          "outcome": "stopped",
+          "ok": true,
+          "stopped": true
+        },
+        "detail": null,
+        "attempts": [
+          {
+            "ok": true,
+            "outcome": "arrived",
+            "status": 4,
+            "detail": null
+          }
+        ],
+        "elapsed_sec": 9.415,
+        "named_failures": [],
+        "control_mode_before": {
+          "mode": 1,
+          "epoch": 1,
+          "owner": "nav2",
+          "inputs_healthy": true,
+          "age_sec": 0.065
+        },
+        "control_acquired": null,
+        "control_mode_after": null,
+        "stopped_after": {
+          "outcome": "stopped",
+          "ok": true,
+          "stopped": true
+        },
+        "relocalization": {
+          "pose_xyyaw": [
+            -1.3498650728208712,
+            3.5482150381139568,
+            -3.0520257965574724
+          ],
+          "samples": 337,
+          "rejected": 0,
+          "spread_xy_m": 0.00017742402322380482,
+          "spread_yaw_rad": 0.0,
+          "stable": true
+        },
+        "index": 3,
+        "phase": "final"
+      }
+    ],
+    "failed_segment": null,
+    "target_xyyaw": [
+      -1.35,
+      3.55,
+      3.228859
+    ],
+    "measured_xyyaw": [
+      -1.3498650728208712,
+      3.5482150381139568,
+      -3.0520257965574724
+    ],
+    "error": {
+      "dx_m": -2.1155730506669962e-05,
+      "dy_m": -0.0017899292481438353,
+      "distance_m": 0.0017900542668573003,
+      "dyaw_rad": -0.0023005106221134497,
+      "dyaw_deg": -0.13180954937211606,
+      "signed_distance_m": -0.0017900542668573003
+    },
+    "relocalization": {
+      "pose_xyyaw": [
+        -1.3498650728208712,
+        3.5482150381139568,
+        -3.0520257965574724
+      ],
+      "samples": 337,
+      "rejected": 0,
+      "spread_xy_m": 0.00017742402322380482,
+      "spread_yaw_rad": 0.0,
+      "stable": true
+    },
+    "tolerance": {
+      "xy_tolerance_m": 0.05,
+      "yaw_tolerance_rad": 0.1
+    },
+    "control_mode_before": null,
+    "control_acquired": {
+      "accepted": true,
+      "outcome": null,
+      "mode": 1,
+      "epoch": 1,
+      "message": "accepted"
+    },
+    "control_release": {
+      "accepted": true,
+      "outcome": null,
+      "mode": 0,
+      "epoch": 2,
+      "message": "accepted"
+    },
+    "control_mode_after": {
+      "mode": 0,
+      "epoch": 2,
+      "owner": "base_lock",
+      "inputs_healthy": true,
+      "age_sec": 0.0
+    },
+    "named_failures": [],
+    "elapsed_sec": 38.557
+  },
+  "standoff_outcome": "standoff_ready",
+  "final_leg": null,
+  "final_leg_outcome": null,
+  "corridor_waypoint_reached": true,
+  "close": {
+    "target_xyyaw": [
+      -1.35,
+      3.55,
+      3.228859
+    ],
+    "window": {
+      "xy_tolerance_m": 0.010000000000000009,
+      "yaw_tolerance_rad": 0.0087266465,
+      "source": "p0_half_axis",
+      "p0_box": {
+        "dx_m": 0.0,
+        "dy_m": 0.0,
+        "dyaw_rad": 0.017453293
+      },
+      "p0_axis": {
+        "x_minus": 0.0,
+        "x_plus": 0.0,
+        "y_minus": 0.0,
+        "y_plus": 0.020000000000000018,
+        "yaw_minus": 0.01745329299999998,
+        "yaw_plus": 0.01745329299999998
+      },
+      "station_quality": "fragmented"
+    },
+    "max_steps": 2,
+    "steps": [],
+    "checks": [
+      {
+        "attempt": 0,
+        "xyyaw": [
+          -1.3498658549504092,
+          3.5482253849649146,
+          -3.0520257965574724
+        ],
+        "inside_window": true,
+        "ik": {
+          "sampled": true,
+          "feasible": true,
+          "sample": {
+            "phase": "coarse",
+            "xyyaw": [
+              -1.35,
+              3.55,
+              3.228859
+            ],
+            "offset": [
+              -0.05,
+              -0.05,
+              0.087266
+            ],
+            "feasible": true,
+            "task_orientation_feasible": false,
+            "feasible_attempts": 1,
+            "attempt_total": 10,
+            "mujoco_contact_count": 0,
+            "base_navigation_contact": false,
+            "joint_margin_rad": 0.04778622501017182,
+            "manipulability_min_sv": 0.22052671243810346
+          }
+        }
+      }
+    ],
+    "steps_used": 0,
+    "initial_xyyaw": [
+      -1.3498658549504092,
+      3.5482253849649146,
+      -3.0520257965574724
+    ],
+    "final_xyyaw": [
+      -1.3498658549504092,
+      3.5482253849649146,
+      -3.0520257965574724
+    ],
+    "initial_error": {
+      "dx_m": -2.1033097530885196e-05,
+      "dy_m": -0.0017795536029826706,
+      "distance_m": 0.0017796778970028111,
+      "dyaw_rad": -0.0023005106221134497,
+      "dyaw_deg": -0.13180954937211606,
+      "signed_distance_m": -0.0017796778970028111
+    },
+    "final_error": {
+      "dx_m": -2.1033097530885196e-05,
+      "dy_m": -0.0017795536029826706,
+      "distance_m": 0.0017796778970028111,
+      "dyaw_rad": -0.0023005106221134497,
+      "dyaw_deg": -0.13180954937211606,
+      "signed_distance_m": -0.0017796778970028111
+    },
+    "inside_window": true,
+    "downstream_ik": {
+      "sampled": true,
+      "feasible": true,
+      "sample": {
+        "phase": "coarse",
+        "xyyaw": [
+          -1.35,
+          3.55,
+          3.228859
+        ],
+        "offset": [
+          -0.05,
+          -0.05,
+          0.087266
+        ],
+        "feasible": true,
+        "task_orientation_feasible": false,
+        "feasible_attempts": 1,
+        "attempt_total": 10,
+        "mujoco_contact_count": 0,
+        "base_navigation_contact": false,
+        "joint_margin_rad": 0.04778622501017182,
+        "manipulability_min_sv": 0.22052671243810346
+      }
+    },
+    "outcome": "close_ready"
+  },
+  "close_outcome": "close_ready",
+  "final_xyyaw": [
+    -1.3498658549504092,
+    3.5482253849649146,
+    -3.0520257965574724
+  ],
+  "final_error": {
+    "dx_m": -2.1033097530885196e-05,
+    "dy_m": -0.0017795536029826706,
+    "distance_m": 0.0017796778970028111,
+    "dyaw_rad": -0.0023005106221134497,
+    "dyaw_deg": -0.13180954937211606,
+    "signed_distance_m": -0.0017796778970028111
+  },
+  "inside_window": true,
+  "downstream_ik": {
+    "sampled": true,
+    "feasible": true,
+    "sample": {
+      "phase": "coarse",
+      "xyyaw": [
+        -1.35,
+        3.55,
+        3.228859
+      ],
+      "offset": [
+        -0.05,
+        -0.05,
+        0.087266
+      ],
+      "feasible": true,
+      "task_orientation_feasible": false,
+      "feasible_attempts": 1,
+      "attempt_total": 10,
+      "mujoco_contact_count": 0,
+      "base_navigation_contact": false,
+      "joint_margin_rad": 0.04778622501017182,
+      "manipulability_min_sv": 0.22052671243810346
+    }
+  },
+  "downstream_ik_feasible": true,
+  "path_length_m": 3.0999999999999996,
+  "elapsed_sec": 39.302,
+  "safety_stop": null,
+  "acceptance": {
+    "standoff_reached": true,
+    "p3_closed": true,
+    "downstream_ik_feasible": true,
+    "safety_stop": false,
+    "accept": true
+  },
+  "fail_closed": false,
+  "failure_reasons": [],
+  "prerequisite": {
+    "ready": true,
+    "missing": []
+  },
+  "target_selection": {
+    "ok": true,
+    "outcome": null,
+    "plan_center_xyyaw": [
+      -1.3,
+      3.55,
+      3.228859117
+    ],
+    "plan_center_nearest_sample": "coarse",
+    "plan_center_nearest_feasible": false,
+    "plan_center_contact_count": 1,
+    "search_xy_m": 0.05,
+    "search_yaw_rad": 0.03490658503988659,
+    "target_xyyaw": [
+      -1.31,
+      3.54,
+      3.228859
+    ],
+    "target_source": "nearest_contact_free_p0_cell",
+    "target_phase": "fine",
+    "target_offset_xy_m": 0.014142135623730807,
+    "target_offset_yaw_rad": 1.1699999991066079e-07,
+    "target_joint_margin_rad": 0.020408279883914693
+  },
+  "candidate_selection": {
+    "target_xyyaw": [
+      -1.35,
+      3.55,
+      3.228859
+    ],
+    "candidate_count": 4
+  },
+  "standoff_route": {
+    "ok": true,
+    "reason": null,
+    "row_alignment_rad": 0.0,
+    "row_alignment_tolerance_rad": 0.08726646259971647,
+    "turn_row_y": 2.7,
+    "start_xyyaw": [
+      0.0,
+      3.6,
+      -1.5707963267948963
+    ],
+    "goal_xyyaw": [
+      -1.35,
+      3.55,
+      3.228859
+    ],
+    "route": [
+      [
+        0.0,
+        2.7,
+        -1.5707963267948963
+      ],
+      [
+        0.0,
+        2.7,
+        3.228859
+      ],
+      [
+        -1.35,
+        2.7,
+        3.228859
+      ],
+      [
+        -1.35,
+        3.55,
+        3.228859
+      ]
+    ],
+    "segment_count": 4,
+    "segments": [
+      {
+        "from_xyyaw": [
+          0.0,
+          3.6,
+          -1.5707963267948963
+        ],
+        "to_xyyaw": [
+          0.0,
+          2.7,
+          -1.5707963267948963
+        ],
+        "translation_m": 0.8999999999999999,
+        "dyaw_rad": 0.0,
+        "dyaw_deg": 0.0,
+        "kind": "translate"
+      },
+      {
+        "from_xyyaw": [
+          0.0,
+          2.7,
+          -1.5707963267948963
+        ],
+        "to_xyyaw": [
+          0.0,
+          2.7,
+          3.228859
+        ],
+        "translation_m": 0.0,
+        "dyaw_rad": -1.4835299803846898,
+        "dyaw_deg": -85.00000665716853,
+        "kind": "rotate"
+      },
+      {
+        "from_xyyaw": [
+          0.0,
+          2.7,
+          3.228859
+        ],
+        "to_xyyaw": [
+          -1.35,
+          2.7,
+          3.228859
+        ],
+        "translation_m": 1.35,
+        "dyaw_rad": 0.0,
+        "dyaw_deg": 0.0,
+        "kind": "translate"
+      },
+      {
+        "from_xyyaw": [
+          -1.35,
+          2.7,
+          3.228859
+        ],
+        "to_xyyaw": [
+          -1.35,
+          3.55,
+          3.228859
+        ],
+        "translation_m": 0.8499999999999996,
+        "dyaw_rad": 0.0,
+        "dyaw_deg": 0.0,
+        "kind": "translate"
+      }
+    ],
+    "path_length_m": 3.0999999999999996
+  }
+}

@@ -825,6 +825,8 @@ Nav2 standoff + P3 接入 → NL/技能层/v9 接线）。** 在成功率与失�
 接入端到端；D3 最后打通自然语言→技能层→v9 纯视觉后端。
 **阶段 8.6 进展：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）、D1-d（2026-12-05）、D1-e（2026-12-05，含 D1 总验收新分母 20 → `19/20`）已完成。** D1-b 首跑暴露 P0 标称交付格带 1 次记录接触而被加严接触门误拒，已修为“迁到最近无接触可行格”，修正后端到端跑通（`20261205_run3` 成功、`run2` 撤臂基础设施中断计入分母）。D1-c（释放几何重定义）以派生 P0 交付图确认更低释放点可达（`d1c_low` 23/125、`d1c_low_deep` 27/125，源图 SHA `0786ca1d…`），并新增派生规划探针 `scripts/probe_openflex_release_place.py` + `scripts/openflex_derived_place_probe.py`：读取冻结 `probe_openflex_place_trajectory.py` 源码、校验冻结 SHA `f029f8f9…`，以一处字节精确补丁把 yaw 搜索改为“preplace **与** place 均解出才接受该 yaw”，其余逐字节等同冻结源码（0 规划漂移）；`20261205_d1c_run5` 端到端跑通：边缘余量 `2.648 cm ≥ 2 cm`、落差 `2 mm ≤ 2 mm`、倾角 `0.0°`。D1-d（台面间隙守卫）在同一派生探针上再追加一处字节精确补丁：审计期把 `thesis_delivery_top` 的 `geom_margin` 临时抬到 `2 mm` 保留带、任何机器人连杆进入即具名拒绝（`table_clearance`），并把 preplace 接近目标抬高 `5 mm`（两项均**只加严不放宽**）；`20261205_d1d_run1..4` 连续 **4/4** 端到端成功、`safety_stop=null`、0 次 `right_link4` 擦台停（`MUJOCO_SAFETY_STOP=0`）。D1-e（放置候选选择）已完成（2026-12-05）：新增 ROS-free 候选排序模块 + 派生探针第三处字节精确补丁（按关节裕度/可操作度选“最佳条件格”，保留有界重试 ≤4 并逐次记录、耗尽具名 `place_plan_rejected`），`20261205_d1e_run1` 端到端成功、边缘余量 `26.133 mm`、`safety_stop=null`，离线 46 passed；D1 总验收（同一冻结场景/同起点、新分母 20）已完成：**19/20 = 95% 端到端成功**（基线 happy-path `2/15`），唯一失败为具名 `closed_loop:place_plan_rejected:place_collision_audit`（用满 4 次有界重试），20/20 `safety_stop=null`、0 擦台停、边缘余量 `≥26.13 mm`、冻结哈希不变。下一步 D2、D3。
 
+**阶段 8.6 D2 已完成（2026-12-06，仅仿真，冻结探针/资产未改）**：把「Nav2 到 corridor standoff + 有界确定性末段 + P3 微调」接入交付导航段。新增 ROS-free 契约 `scripts/openflex_nav_standoff.py`（`plan_standoff_close`/`corridor_route`/`classify_standoff`/`classify_final_leg`/`classify_close`/`d2_acceptance`，具名终态 `nav2_no_valid_path`/`nav2_goal_aborted`/`standoff_timeout`/`adjust_exhausted`/`safety_stop`）与 16 项契约测试；新增导航段 A/B 探针 `scripts/probe_openflex_nav_standoff.py` + 单臂脚本 `scripts/run_openflex_nav_standoff.sh` + 编排 `scripts/run_d2_ab.sh`。**导航段 A/B（同场景/同起点/同站位，分母 A=3、C=3）：条件 A（确定性 baseline）`3/3` accept；条件 C（完整 v9 Nav2 到 standoff + 有界末段 + P3）`3/3` accept**——Nav2 均 `standoff_ready`（末腿 `arrived_outside_task_window`，残差 `0.0898–0.0939 m`，在 D2 transit 容差 `0.12 m` 内）、有界末段均 `arrived`、P3 均 2 步收口到 `≤1.83 mm`、命中 P0 窗口（`xy=0.010 m`）、无安全停、下游 IK 可行。诚实偏差：standoff 距离 `0.83 m` 不在计划 0.3–0.5 m 字面带内（贴架段 Nav2 不可达），记为 `standoff_distance_out_of_plan_literal_band`；P3 预算收到 `0.15 m`（严于 2 步上限 0.20 m）以吸收确定性停点约 7 mm 短停。**端到端接入（有界 ≤3 次，`e2e_run_20261206/`）如实记为具名阻塞**：`NavStandoffE2EProbe` 接线已实现（pickup/末段/停靠走 baseline，走廊→standoff 走 Nav2，P3 复用 D1），但 3 次均在抓取段前失败——根因是冻结 Stage-6 抓取假设真值 `map` 帧，而 v9 ICP 定位的 `map→odom` 在货架附近偏移（`translation≈(-0.585,0.233) m`、`yaw≈-0.41 rad`，`commanded_grasp_map.x≈0.46` vs 对象名义 `0.95`），叠加联合负载下 `MoveIt exclusivity revoked mid-trajectory` 心跳缺口；`integration_wired=false`、`nav2_wired_count=0`，未合并进 A/B。条件 B（Nav2 + 真值 TF 隔离）仍为具名阻塞 `nav2_ground_truth_tf_isolation_unavailable`（v9 链硬编码真值 TF 关闭），且被认定为解锁 E2E 全链路的关键未测项。脚手架首轮 3×3 中 3/6 `no_start_odometry`（prerequisite 只等单个 cerebellum 实例）保留在 `ab_run_20261206/`，修正后权威轮 `ab_run_20261206_b`。证据 `artifacts/stage8_6_reliability/d2_nav_standoff/D2_RESULTS_CN.md`。下一步 D3。
+
 阶段 2 已按 §8 选项 b 收口为 **6/12**：冻结地图与 known-map profile 保持不动（静态完整 footprint 门 `free=12/unknown=0/occupied=0`），group-1 六个观察位记为具名路线不可达失败，启动门已从 footprint-free 收紧为 route-reachable（`validate_navigation_reachability()`，只驱动 `reachable_viewpoints()`）。仍不扩展未知地图探索，也不更新冻结 profile。
 
 阶段 3（已知地图在线搜索）已按 §9 在正式 v9 链路上**完成并归档**：只驱动 6 个可达
@@ -1052,6 +1054,31 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
   `closed_loop:place_plan_rejected:place_collision_audit`（`run6` 用满 4 次有界重试，无有效计划即 fail-closed）；
   20/20 `safety_stop=null`、0 次擦台停、边缘余量 `26.134–26.153 mm`、`physical_verification=false`、冻结哈希不变。
   结果并入 `D1E_RESULTS_CN.md` §6.2/§7。
+- **2026-12-06 阶段 8.6 D2 完成（Nav2 到 corridor standoff + 有界确定性末段 + P3 接入；仅仿真，冻结探针/资产未改）**：
+  新增 ROS-free 契约 `scripts/openflex_nav_standoff.py`（`plan_standoff_close`/`corridor_route`/`classify_standoff`/
+  `classify_final_leg`/`classify_close`/`d2_acceptance`，具名终态 `nav2_no_valid_path`/`nav2_goal_aborted`/
+  `standoff_timeout`/`adjust_exhausted`/`safety_stop`）与测试 `scripts/tests/test_openflex_nav_standoff.py`（16 passed）；
+  新增导航段 A/B 探针 `scripts/probe_openflex_nav_standoff.py`、单臂脚本 `scripts/run_openflex_nav_standoff.sh`、
+  编排 `scripts/run_d2_ab.sh`。**导航段 A/B（同一 P0 站位 `[-1.35,3.55,3.228859]`、窗口 `xy=0.010 m`、同起点；
+  分母 A=3、C=3）：条件 A（确定性 baseline）`3/3` accept；条件 C（完整 v9 Nav2 到 standoff + 有界末段 + P3）
+  `3/3` accept**——Nav2 均 `standoff_ready`（末腿 `arrived_outside_task_window`，残差 `0.0898–0.0939 m`，在 D2
+  transit 容差 `0.12 m` 内、超出计划字面 `0.05 m`）、有界末段均 `arrived`、P3 均 2 步收口到 `≤1.83 mm`、
+  命中 P0 窗口、无安全停、下游 IK 可行。**诚实偏差**：standoff 距离 `0.83 m`（本场景 `y=2.70`→站 `y≈3.53`）
+  不在计划 0.3–0.5 m 字面带内（贴架段 Nav2 因 ICP 退化不可达），记为 `standoff_distance_out_of_plan_literal_band`；
+  P3 预算收到 `0.15 m`（严于 2 步上限 `0.20 m`）以吸收确定性停点约 7 mm 短停；条件 C 的 baseline 停点容差收紧到
+  `0.002/0.003 m`（与 D1 一致，**只加严不放宽**）。脚手架首轮 `ab_run_20261206/` 中 3/6 `no_start_odometry`
+  （prerequisite 只等 `nav2` 单个 cerebellum 实例，起点读自 `baseline` 实例）保留不删，修正后权威轮 `ab_run_20261206_b`。
+  **端到端接入（有界 ≤3 次，`e2e_run_20261206/`）如实记为具名阻塞**：`NavStandoffE2EProbe` 接线已实现
+  （pickup/末段/停靠走 baseline、走廊→standoff 走 `/navigate_to_pose`、P3 复用 D1 `_dock_delivery_base`），控制权
+  始终经 `velocity_arbiter`、同一时刻单一 action owner；但 3 次均在抓取段前失败（`closed_loop:upstream_carry_not_successful`，
+  `nav2_call_count=0`、`baseline_call_count=7/4/4`，`integration_wired=false`）。根因：冻结 Stage-6 抓取假设真值
+  `map` 帧，而 v9 ICP 定位的 `map→odom` 在货架附近偏移（`translation≈(-0.585,0.233) m`、`yaw≈-0.41 rad`，
+  `commanded_grasp_map.x≈0.46` vs 对象名义 `0.95`），叠加联合负载下 `MoveIt exclusivity revoked mid-trajectory`
+  心跳缺口（与 D1-b run2 同类）。**故 D2 对「交付导航段不再以 baseline 为唯一路径」的主张以 §4 条件 C（Nav2
+  到 standoff 3/3）为主证据**，E2E 不合并进 A/B、不谎报已接线。**条件 B（Nav2 + 真值 TF 隔离）仍为具名阻塞
+  `nav2_ground_truth_tf_isolation_unavailable`**（`v9_nav2.launch.py` 硬编码真值 TF 关闭并启动 LIO/ICP），且被认定
+  为解锁 E2E 全链路的关键未测项。离线测试 16 passed（与 D1 套件合跑 62 passed），全部 `physical_verification=false`。证据
+  `artifacts/stage8_6_reliability/d2_nav_standoff/D2_RESULTS_CN.md`。**下一步 D3。**
 
 ### 当前第一优先级
 
@@ -1065,7 +1092,7 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
 ### 后续顺序
 
 1. ~~接通视觉目标到抓取后端的实际链路（阶段 5：由在线 `TargetObservation` 生成 plan-only 请求）~~ **已完成**；
-2. ~~执行抓取与独立附着验证（阶段 6）~~ **已完成**；~~携物导航、放置/释放和端到端闭环（阶段 7–8）~~ **阶段 7（7a+7b）与阶段 8 happy-path 首个贯通均已完成**；阶段 8 Wave-1 与 Wave-2 失败注入矩阵均已完成；**阶段 8.5（P0–P4 成功率提升）已完成**（P0 可行域图、P1 多段导航、P2 Nav2 A/B、P3 调姿恢复、P4 Wave 3 矩阵）；**阶段 8.6（D1–D3 端到端可靠性收口与主链路接线）进行中：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）、D1-d（2026-12-05）、D1-e（2026-12-05，含 D1 总验收新分母 20 → `19/20`）已完成，D2、D3 待办**；完成后再进入阶段 9（合并完整分母、统计与论文证据）；
+2. ~~执行抓取与独立附着验证（阶段 6）~~ **已完成**；~~携物导航、放置/释放和端到端闭环（阶段 7–8）~~ **阶段 7（7a+7b）与阶段 8 happy-path 首个贯通均已完成**；阶段 8 Wave-1 与 Wave-2 失败注入矩阵均已完成；**阶段 8.5（P0–P4 成功率提升）已完成**（P0 可行域图、P1 多段导航、P2 Nav2 A/B、P3 调姿恢复、P4 Wave 3 矩阵）；**阶段 8.6（D1–D3 端到端可靠性收口与主链路接线）进行中：D1-a（2026-12-04）、D1-b（2026-12-05）、D1-c（2026-12-05）、D1-d（2026-12-05）、D1-e（2026-12-05，含 D1 总验收新分母 20 → `19/20`）、D2（2026-12-06，导航段 A/B 条件 A `3/3`、条件 C `3/3`，端到端接入记为具名阻塞）已完成，D3 待办**；完成后再进入阶段 9（合并完整分母、统计与论文证据）；
 3. 执行 E2 站位选择对照、正式统计和论文证据整理。
 
 ## 17. 历史来源

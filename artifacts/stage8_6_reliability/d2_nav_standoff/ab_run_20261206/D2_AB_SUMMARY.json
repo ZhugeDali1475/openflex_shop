@@ -1,0 +1,160 @@
+{
+  "scope": "stage8_6_d2_nav_standoff_ab_summary",
+  "physical_verification": false,
+  "object_memory_used": false,
+  "repeats": 3,
+  "condition_B": {
+    "status": "named_blocker_not_run",
+    "reason": "v9_nav2.launch.py hardcodes publish_ground_truth_tf=false and starts the LIO/ICP localization chain; an isolated ground-truth-TF condition would need a launch the frozen v9 chain does not expose, so condition B is reported separately and never merged into C."
+  },
+  "runs": {
+    "A": [
+      {
+        "run": 1,
+        "condition": "A",
+        "present": true,
+        "fail_closed": false,
+        "failure_reasons": [],
+        "standoff_outcome": "standoff_ready",
+        "final_leg_outcome": null,
+        "close_outcome": "close_ready",
+        "inside_window": true,
+        "downstream_ik_feasible": true,
+        "accept": true,
+        "safety_stop": null,
+        "path_length_m": 3.0999999999999996,
+        "elapsed_sec": 39.302,
+        "final_error_m": 0.0017796778970028111,
+        "standoff_error_m": null,
+        "station_xyyaw": [
+          -1.35,
+          3.55,
+          3.228859
+        ],
+        "probe_sha256": "5495d908a197defb562d3b4a15ffa275e54b0c5b5315b9bb51e1519890e90b54"
+      },
+      {
+        "run": 2,
+        "condition": "A",
+        "present": true,
+        "fail_closed": true,
+        "failure_reasons": [
+          "no_start_odometry"
+        ],
+        "standoff_outcome": null,
+        "final_leg_outcome": null,
+        "close_outcome": null,
+        "inside_window": false,
+        "downstream_ik_feasible": false,
+        "accept": null,
+        "safety_stop": null,
+        "path_length_m": null,
+        "elapsed_sec": 0.037,
+        "final_error_m": null,
+        "standoff_error_m": null,
+        "station_xyyaw": null,
+        "probe_sha256": "bbba13ca2ce74fe0f94560d4ea592ddb398fb75010ccfcd27ea0ff92c7c85daa"
+      },
+      {
+        "run": 3,
+        "condition": "A",
+        "present": true,
+        "fail_closed": false,
+        "failure_reasons": [],
+        "standoff_outcome": "standoff_ready",
+        "final_leg_outcome": null,
+        "close_outcome": "close_ready",
+        "inside_window": true,
+        "downstream_ik_feasible": true,
+        "accept": true,
+        "safety_stop": null,
+        "path_length_m": 3.0999999999999996,
+        "elapsed_sec": 39.58,
+        "final_error_m": 0.0017382269971613193,
+        "standoff_error_m": null,
+        "station_xyyaw": [
+          -1.35,
+          3.55,
+          3.228859
+        ],
+        "probe_sha256": "78fa673f5a8b59f2a25ec684403837fc3629ae8af9ce1d9312934f4cee889101"
+      }
+    ],
+    "C": [
+      {
+        "run": 1,
+        "condition": "C",
+        "present": true,
+        "fail_closed": true,
+        "failure_reasons": [
+          "no_start_odometry"
+        ],
+        "standoff_outcome": null,
+        "final_leg_outcome": null,
+        "close_outcome": null,
+        "inside_window": false,
+        "downstream_ik_feasible": false,
+        "accept": null,
+        "safety_stop": null,
+        "path_length_m": null,
+        "elapsed_sec": 0.512,
+        "final_error_m": null,
+        "standoff_error_m": null,
+        "station_xyyaw": null,
+        "probe_sha256": "1da91c7fc7d64031dad03ad0a22ed7b512296f8e513c21e31e05209e4416b3ff"
+      },
+      {
+        "run": 2,
+        "condition": "C",
+        "present": true,
+        "fail_closed": false,
+        "failure_reasons": [],
+        "standoff_outcome": "standoff_ready",
+        "final_leg_outcome": "arrived",
+        "close_outcome": "close_ready",
+        "inside_window": true,
+        "downstream_ik_feasible": true,
+        "accept": true,
+        "safety_stop": null,
+        "path_length_m": 3.1036026596191406,
+        "elapsed_sec": 45.233,
+        "final_error_m": 0.0017539790135006176,
+        "standoff_error_m": 0.08413159866453829,
+        "station_xyyaw": [
+          -1.35,
+          3.55,
+          3.228859
+        ],
+        "probe_sha256": "8567c5c99715f00e9047a19d817f09de8c4ebf78b29ed1d12332842f18cccec3"
+      },
+      {
+        "run": 3,
+        "condition": "C",
+        "present": true,
+        "fail_closed": true,
+        "failure_reasons": [
+          "no_start_odometry"
+        ],
+        "standoff_outcome": null,
+        "final_leg_outcome": null,
+        "close_outcome": null,
+        "inside_window": false,
+        "downstream_ik_feasible": false,
+        "accept": null,
+        "safety_stop": null,
+        "path_length_m": null,
+        "elapsed_sec": 1.587,
+        "final_error_m": null,
+        "standoff_error_m": null,
+        "station_xyyaw": null,
+        "probe_sha256": "45a99779d3ab1a5fc773911ff938e1e114b32f00130edba03e08c23a45664f39"
+      }
+    ]
+  },
+  "A_accept_count": 2,
+  "A_denominator": 3,
+  "C_accept_count": 1,
+  "C_denominator": 3,
+  "A_success_rate": "2/3",
+  "C_success_rate": "1/3"
+}

@@ -1,0 +1,238 @@
+{
+  "scope": "stage8_6_d2_navstandoff_e2e_summary",
+  "physical_verification": false,
+  "object_memory_used": false,
+  "max_attempts": 3,
+  "attempts": [
+    {
+      "attempt": 1,
+      "present": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "nav2_reached": false,
+      "nav2_call_count": 0,
+      "baseline_call_count": 7,
+      "standoff_plan": null,
+      "navigation_calls": [
+        {
+          "target_xyyaw": [
+            0.25,
+            2.7,
+            0.0
+          ],
+          "client": "baseline",
+          "status": 4,
+          "ok": true,
+          "error": null
+        },
+        {
+          "target_xyyaw": [
+            0.25,
+            0.6,
+            0.0
+          ],
+          "client": "baseline",
+          "status": 4,
+          "ok": true,
+          "error": null
+        },
+        {
+          "target_xyyaw": [
+            0.25,
+            0.605,
+            0.0
+          ],
+          "client": "baseline",
+          "status": 4,
+          "ok": true,
+          "error": null
+        },
+        {
+          "target_xyyaw": [
+            0.25,
+            0.595,
+            0.0
+          ],
+          "client": "baseline",
+          "status": 4,
+          "ok": true,
+          "error": null
+        },
+        {
+          "target_xyyaw": [
+            0.255,
+            0.6,
+            0.0
+          ],
+          "client": "baseline",
+          "status": 4,
+          "ok": true,
+          "error": null
+        },
+        {
+          "target_xyyaw": [
+            0.245,
+            0.6,
+            0.0
+          ],
+          "client": "baseline",
+          "status": 4,
+          "ok": true,
+          "error": null
+        },
+        {
+          "target_xyyaw": [
+            0.253,
+            0.603,
+            0.0
+          ],
+          "client": "baseline",
+          "status": 4,
+          "ok": true,
+          "error": null
+        }
+      ],
+      "carry_success": false,
+      "deliver_success": false,
+      "safety_stop": null,
+      "result_sha256": "e1cc6cb929213aa092b2f90cf1f9348de6e7c2a3a3aa6ede3f3c55eb6538731f"
+    },
+    {
+      "attempt": 2,
+      "present": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "nav2_reached": false,
+      "nav2_call_count": 0,
+      "baseline_call_count": 4,
+      "standoff_plan": null,
+      "navigation_calls": [
+        {
+          "target_xyyaw": [
+            0.25,
+            2.7,
+            0.0
+          ],
+          "client": "baseline",
+          "status": 4,
+          "ok": true,
+          "error": null
+        },
+        {
+          "target_xyyaw": [
+            0.25,
+            0.6,
+            0.0
+          ],
+          "client": "baseline",
+          "status": 4,
+          "ok": true,
+          "error": null
+        },
+        {
+          "target_xyyaw": [
+            0.25,
+            0.605,
+            0.0
+          ],
+          "client": "baseline",
+          "status": 4,
+          "ok": true,
+          "error": null
+        },
+        {
+          "target_xyyaw": [
+            0.25,
+            0.595,
+            0.0
+          ],
+          "client": "baseline",
+          "status": null,
+          "ok": false,
+          "error": "nav2-baseline((0.25, 0.595, 0.0)): timeout"
+        }
+      ],
+      "carry_success": false,
+      "deliver_success": false,
+      "safety_stop": null,
+      "result_sha256": "f15cbce7d713cfa36d71e1f9680c3e3b7953a5dc136fd78aafc271e47c85540d"
+    },
+    {
+      "attempt": 3,
+      "present": true,
+      "end_to_end_success": false,
+      "fail_closed": true,
+      "failure_reasons": [
+        "closed_loop:upstream_carry_not_successful"
+      ],
+      "nav2_reached": false,
+      "nav2_call_count": 0,
+      "baseline_call_count": 4,
+      "standoff_plan": null,
+      "navigation_calls": [
+        {
+          "target_xyyaw": [
+            0.25,
+            2.7,
+            0.0
+          ],
+          "client": "baseline",
+          "status": 4,
+          "ok": true,
+          "error": null
+        },
+        {
+          "target_xyyaw": [
+            0.25,
+            0.6,
+            0.0
+          ],
+          "client": "baseline",
+          "status": 4,
+          "ok": true,
+          "error": null
+        },
+        {
+          "target_xyyaw": [
+            0.25,
+            0.605,
+            0.0
+          ],
+          "client": "baseline",
+          "status": 4,
+          "ok": true,
+          "error": null
+        },
+        {
+          "target_xyyaw": [
+            0.25,
+            0.595,
+            0.0
+          ],
+          "client": "baseline",
+          "status": null,
+          "ok": false,
+          "error": "nav2-baseline((0.25, 0.595, 0.0)): timeout"
+        }
+      ],
+      "carry_success": false,
+      "deliver_success": false,
+      "safety_stop": null,
+      "result_sha256": "7475a84e089253404ae2d85f296da6db68b2c960d929320405c90ef18866f0c0"
+    }
+  ],
+  "integration_wired": false,
+  "wired_attempt": null,
+  "condition_B": {
+    "status": "named_blocker_not_run",
+    "reason": "v9_nav2.launch.py hardcodes publish_ground_truth_tf=false and starts the LIO/ICP localization chain; an isolated ground-truth-TF condition would need a launch the frozen v9 chain does not expose. This is exactly the map-frame mismatch that blocks the co-hosted grasp, so condition B is reported separately, never merged into C."
+  },
+  "attempt_count": 3,
+  "nav2_wired_count": 0
+}
