@@ -118,7 +118,7 @@ OpenFlex 执行层
 | 观察位生成 | 由静态货架 AABB、相机水平视场、观察距离、横向步长和安全间隙生成 | 12 个 v9 观察位已生成并审计；6 个可达位已由正式 Nav2 在线访问 |
 | 主动搜索 | `ActiveSearch` 顺序状态机，停稳/过期帧/无效深度/歧义/超时均 fail-closed | 离线契约 13/13；在线 Nav2 6/6 巡回取得终态 `not_found`，另含 `found` 与 live 深度门/TF 探针 |
 | 红色目标检测 | RGB 色彩候选、几何/深度有效率过滤、唯一候选授权 | 单视点与 v9 多视点在线批次均已完成；在线授权 `selected_object_id=null`，不读取槽位/真值 |
-| 站位和全身求解 | TC-WAM 站位评价、MoveIt 碰撞检查、分层 A/B/C、路由消融、11-DOF direct solver | C1 E1 frozen；历史首轮因缺 `map` 帧丢失碰撞场景而作废、修正后重做；**正式 1440 条已完成并通过校验**（`no_route` 10/360 反超 `routed` 5/360，路由在碰撞约束下有害） |
+| 站位和全身求解 | TC-WAM 站位评价、MoveIt 碰撞检查、分层 A/B/C、路由消融、11-DOF direct solver | C1 E1 frozen；历史首轮因缺 `map` 帧丢失碰撞场景而作废、修正后重做；**正式 1440 条已完成并通过校验**（`no_route` 10/360 反超 `routed` 5/360，路由在碰撞约束下有害）。**E2 站位选择四策略（B0–B3，128 行）已完成（plan-only，`df8148e`）：`B0 4 < B1 14 < B2 16 = B3 16`（分母 32，确定性路径补丁 v4）** |
 | 抓取 | TargetObservation → GraspNet/几何抓取候选 → MoveIt pregrasp/grasp | 视觉目标到正式抓取后端尚待接通 |
 | 任务协调 | RoboBrain2.5 + RoboOS Master/Worker/Redis + MCP + OpenFlex skills | 接口和历史联调有证据，当前 v9 主线闭环尚未完成 |
 | 安全 | 控制权仲裁、请求幂等、取消确认、停稳确认、独立附着/释放验证 | 底层契约已存在，需贯穿正式 Nav2/视觉抓取主线 |
@@ -366,7 +366,7 @@ runner/验证脚本把货架盒放 `map`、把目标位姿与底盘放 `odom`，
 - known-map 启动门保留完整 footprint coverage 检查：共用 Nav2 trinary 阈值和 PGM 行方向，任何 unknown/outside footprint 都拒绝任务启动；人工修改或重采样若破坏覆盖，启动门会再次 fail-closed。
 - `TargetObservation` 到视觉抓取后端的运行时适配；
 - 预抓取、抓取、附着、携物导航、放置和释放验证；
-- E2 站位选择实验（B0–B3，设计已冻结 128 行）和端到端正式统计；**E2 尚未运行（无执行器/无结果），是进入正式论文统计前的剩余核心实验（见 §11 阶段 9 段落）。**
+- E2 站位选择实验（B0–B3，128 行）和端到端正式统计；**E2 已完成（plan-only，commit `df8148e`）：`B0 4 < B1 14 < B2 16 = B3 16`（分母 32，128/128 校验通过，确定性路径补丁 v4）——详见后文与 §11 阶段 9 段落。**
 
 ## 9. 从现在开始的严格执行顺序
 
@@ -856,12 +856,19 @@ RoboBrain2.5（真实 GGUF）只做分解：`请把货架上的红色商品取�
 `artifacts/stage9_thesis_statistics/stage9_evidence_index.json`（每个数字 → 分母 / 载体 / 条件层 / 证据路径）：
 把阶段 0–8.6 已归档批次按 §9 分项合并（导航成功率与定位质量、红色商品发现率、抓取/附着/放置/端到端、
 E1 四策略、失败归因总表、纯视觉 vs Oracle、建图准备），失败/超时/基础设施中断一律计入分母、具名归因，
-**条件 A/B/C 分层报告、绝不合并成功率**。**阶段 9 盘点确认剩余核心缺口如下**：
-（1）**E2 四策略站位选择对照（B0_fixed_station / B1_reachability_score / B2_condition_preserving /
-B3_condition_and_path_validation）——设计已冻结**（`E2_conditioned_stand_and_path`，`2 高度 × 2 深度 × 2 侧
-× 2 诊断任务 × 2 重复 × 4 法 = 128` 行，已核对于 `artifacts/l1_e1_formal_run/l1_protocol_manifest_1568.jsonl`
-与 `l1_protocol_audit.json` `passed=true`），**但无 E2 执行器、无 E2 结果产物**（`scripts/run_l1_e1_formal.py`
-只取 `E1_` 行），**E2 尚未运行，是进入正式论文统计前的剩余核心实验**。
+**条件 A/B/C 分层报告、绝不合并成功率**。**阶段 9 盘点：原先唯一剩余的核心实验 E2 已于 2026-12-07 完成
+（下条），其余剩余核心缺口如下**：
+（1）~~E2 四策略站位选择对照~~ **已完成（2026-12-07，plan-only，commit `df8148e`）**：
+以明确标注的**新增/打补丁**（`l1_e2_station_frozen.yaml` supplement v4，不改 E1）运行冻结 E2 矩阵
+（`E2_conditioned_stand_and_path`，`2 高度 × 2 深度 × 2 侧 × 2 诊断任务 × 2 重复 × 4 法 = 128` 行，
+`l1_protocol_audit.json` `passed=true`、`sha256=28de4272…`）。
+**128/128 通过 `validate_result`**；满门（arrival∧endpoint∧approach∧retreat，分母 32）：
+**`B0_fixed_station 4 < B1_reachability_score 14 < B2_condition_preserving 16 = B3_condition_and_path_validation 16`**，
+2 次重复满门翻转 **0/16**。固定站位→可达评分→条件保留为**单调增益**；**B3 未优于 B2**：将 B3 的“路径验证”
+由**不可复现的 OMPL 采样规划**改为**确定性碰撞判别**（端点位姿沿接近轴平移 0.15 m、30 步
+`/check_state_validity`，不调 IK/规划器）后，确定性路径在浅槽冻结场景内**不区分**（端点可行处退缩一致通过）；
+早先采样变体测到的 `B3 12 > B2 8` 经重复复核为 OMPL 噪声，**不作为可复现结论**。证据
+`artifacts/l1_e2_formal_run/L1_E2_FORMAL_RESULTS_CN.md`（`physical_verification=false`、失败全部计入分母）。
 
 **真脑在环正式批次已完成（2026-12-07，仅仿真，冻结探针/资产未改）**：真实 RoboBrain2.5 每轮把中文指令
 分解为唯一的 `search_and_pick(query="红色商品", color="red")`（**NL 分解 5/5，各 1 次尝试，`validated=true`**，
@@ -1199,8 +1206,9 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
   （含 13 轮 summary）与 `artifacts/stage8_6_reliability/condition_b/CONDITION_B_CN.md`。**至此真实 Nav2 条件 B
   运行时共驻已达（导航/抓取 13/13）；放置腿可靠性为剩余具名项。**下一步：阶段 9（论文统计与证据整理），
    已于 2026-12-07 启动并产出汇总入口 `artifacts/stage9_thesis_statistics/STAGE9_STATISTICS_CN.md` +
-   证据索引 `stage9_evidence_index.json`；盘点确认剩余核心实验为 **E2 四策略站位选择对照（设计已冻结 128 行、
-   但无执行器/无结果）**；真脑在环正式批次（`scripts/run_openflex_brain_in_loop_batch.sh`）已完成，**分母 5、
+   证据索引 `stage9_evidence_index.json`；**E2 四策略站位选择对照已完成（2026-12-07，plan-only，commit
+    `df8148e`，128/128 校验通过，`B0 4 < B1 14 < B2 16 = B3 16`，确定性路径补丁 v4，B3 未优于 B2 系场景内
+    不区分、诚实报告）**；真脑在环正式批次（`scripts/run_openflex_brain_in_loop_batch.sh`）已完成，**分母 5、
    全链路 2/5**（NL 分解 5/5；失败全在抓取后的放置腿、具名）。**
 
 ### 当前第一优先级

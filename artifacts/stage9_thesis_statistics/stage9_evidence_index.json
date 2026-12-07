@@ -132,10 +132,34 @@
       "evidence": ["artifacts/l1_e1_formal_run/L1_E1_FORMAL_RESULTS_CN.md"]
     },
     {
-      "id": "e2_conditioned_stand_and_path", "stage": "9", "condition": "A", "carrier": "frozen design only",
-      "denominator": 128, "success": null, "metric": "NOT RUN",
-      "detail": "E2 B0_fixed_station/B1_reachability_score/B2_condition_preserving/B3_condition_and_path_validation; rows frozen in l1_protocol_manifest_1568.jsonl (E1 1440 + E2 128); no E2 executor in run_l1_e1_formal.py (E1_ only) and no E2 result artifacts => named gap",
-      "evidence": ["openflex_ws/src/openflex_thesis/openflex_thesis_experiments/config/l1_core_experiment_protocol.yaml", "artifacts/l1_e1_formal_run/l1_protocol_manifest_1568.jsonl", "artifacts/l1_e1_formal_run/l1_protocol_audit.json"]
+      "id": "e2_b0_fixed_station", "stage": "9", "condition": "A", "carrier": "plan-only (MoveIt)",
+      "denominator": 32, "success_full_gate": 4, "condition_matched": 16, "metric": "full gate (arrival+endpoint+approach+retreat)",
+      "detail": "fixed station; v4 deterministic-path patch; failures counted in denominator",
+      "evidence": ["artifacts/l1_e2_formal_run/L1_E2_FORMAL_RESULTS_CN.md", "artifacts/l1_e2_formal_run/B0_fixed_station.jsonl"]
+    },
+    {
+      "id": "e2_b1_reachability_score", "stage": "9", "condition": "A", "carrier": "plan-only (MoveIt)",
+      "denominator": 32, "success_full_gate": 14, "condition_matched": 17, "metric": "full gate (arrival+endpoint+approach+retreat)",
+      "detail": "band-ignoring reachability score; 3/16 station flips, 0/16 gate flips across reps",
+      "evidence": ["artifacts/l1_e2_formal_run/L1_E2_FORMAL_RESULTS_CN.md", "artifacts/l1_e2_formal_run/B1_reachability_score.jsonl"]
+    },
+    {
+      "id": "e2_b2_condition_preserving", "stage": "9", "condition": "A", "carrier": "plan-only (MoveIt)",
+      "denominator": 32, "success_full_gate": 16, "condition_matched": 32, "metric": "full gate (arrival+endpoint+approach+retreat)",
+      "detail": "lift-band condition-preserving, adjacency only; 0/16 gate flips",
+      "evidence": ["artifacts/l1_e2_formal_run/L1_E2_FORMAL_RESULTS_CN.md", "artifacts/l1_e2_formal_run/B2_condition_preserving.jsonl"]
+    },
+    {
+      "id": "e2_b3_condition_and_path_validation", "stage": "9", "condition": "A", "carrier": "plan-only (MoveIt)",
+      "denominator": 32, "success_full_gate": 16, "condition_matched": 32, "metric": "full gate (arrival+endpoint+approach+retreat)",
+      "detail": "B3 == B2 (16/32): deterministic path check does not discriminate in the shallow-slot frozen scene; sampling variant (earlier B3 12 > B2 8) proven non-reproducible and NOT reported; 0/16 gate flips",
+      "evidence": ["artifacts/l1_e2_formal_run/L1_E2_FORMAL_RESULTS_CN.md", "artifacts/l1_e2_formal_run/B3_condition_and_path_validation.jsonl"]
+    },
+    {
+      "id": "e2_validation", "stage": "9", "condition": "A", "carrier": "offline",
+      "denominator": 128, "success": 128, "metric": "validate_result passed; ordered B0 < B1 < B2 = B3",
+      "detail": "128/128 validate_result; frozen manifest dimension unchanged (E1 1440 + E2 128, sha256=28de4272); commit df8148e",
+      "evidence": ["artifacts/l1_e2_formal_run/L1_E2_FORMAL_RESULTS_CN.md", "artifacts/l1_e2_formal_run/l1_e2_formal_summary.json"]
     },
     {
       "id": "condition_b_real_nav2", "stage": "8.6-B", "condition": "B", "carrier": "real Nav2 + fine baseline",
@@ -150,7 +174,7 @@
     }
   ],
   "outstanding_named_gaps": [
-    {"id": "e2_four_strategy_ablation", "detail": "E2 B0-B3 station selection frozen but not run (no executor, no results); THE remaining core experiment before formal statistics"},
+    {"id": "e2_four_strategy_ablation", "detail": "DONE 2026-12-07 (plan-only, commit df8148e): B0 4 < B1 14 < B2 16 = B3 16 (denominator 32, 128/128 validate_result); B3 does not beat B2 because the deterministic path check does not discriminate in the shallow-slot frozen scene; sampling variant proven non-reproducible and not reported; 0/16 gate flips; evidence artifacts/l1_e2_formal_run/"},
     {"id": "d2_e2e_nav_standoff_wiring", "detail": "D2 Nav2-standoff end-to-end co-hosting integration_wired=false (named blocker); nav leg A/C 3/3 each"},
     {"id": "condition_b_place_leg", "detail": "real-Nav2 condition B place leg 1/13 (existing place-IK brittleness amplified); does not block the thesis, reported as limitation"},
     {"id": "brain_in_the_loop_batch", "detail": "DONE 2026-12-07: NL decomposition 5/5, full chain 2/5, failures post-grasp place leg (named); evidence artifacts/stage8_6_reliability/brain_in_loop_batch/"}

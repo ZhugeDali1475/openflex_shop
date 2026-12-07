@@ -180,21 +180,33 @@ LIO odom 桥关、ICP 关）。即**基线载体**，与本文件 §7 的真实 
 
 ---
 
-## 5. E2 站位选择基线与消融 —— **设计已冻结，运行未完成（具名缺口）**
+## 5. E2 站位选择基线与消融 —— **已完成（plan-only，确定性路径补丁 v4）**
 
-- 协议已冻结：`E2_conditioned_stand_and_path`，四法
+- 协议：`E2_conditioned_stand_and_path`，四法
   `B0_fixed_station / B1_reachability_score / B2_condition_preserving / B3_condition_and_path_validation`，
   `2 高度 × 2 深度 × 2 侧 × 2 诊断任务 × 2 重复 × 4 法 = 128` 行；指标
   `selected_station_id/arrival_reachable/manipulation_feasible/approach_path_valid/retreat_path_valid/...`。
-- 冻结 manifest 已含 128 行（核对通过）：`artifacts/l1_e1_formal_run/l1_protocol_manifest_1568.jsonl`
-  （`E1 1440 + E2 128`，`l1_protocol_audit.json` `passed=true`）。
-- **现状：无 E2 结果产物；`run_l1_e1_formal.py` 只取 `E1_` 行，无 E2 执行器** →
-  **E2 四策略对照尚未运行**，记为具名未完成项，**不得用现有片段冒充 E2 结论**。
-- 可复用的**部分相关证据**（作为 E2 的先行对照，但**不是**受控四臂 E2）：
-  - 条件 A（固定站位）：阶段 8.5 P2 baseline `3/3` 到达（§1.2）；
-  - 条件 C（条件+路径验证代理）：D2 导航段 `3/3 accept`（§5.1）；P0 基座可行域图（`fragmented`，见
-    `artifacts/stage8_5_success_rate/base_pose_feasibility/full_20261204_105201/BASE_POSE_FEASIBILITY_CN.md`）。
-- **结论**：E2 是进入论文统计前的**剩余核心实验**；本阶段 9 如实标注为缺口，待补跑（见 §9）。
+- **128/128 通过 `openflex_l1_results.validate_result`**；冻结 manifest 维度不变
+  （`E1 1440 + E2 128`，`l1_protocol_audit.json` `passed=true`，`sha256=28de4272…`）。
+- 补丁（**明确标注“新增/打补丁”，不改 E1**）：`l1_e2_station_frozen.yaml` supplement v4；
+  B3 的“路径验证”由**不可复现的 OMPL 采样规划**改为**确定性碰撞判别**
+  （端点位姿沿接近轴平移 `0.15 m`、`30` 步 `/check_state_validity` 采样，不调 IK/规划器）。
+- **结果（满门 = arrival ∧ endpoint ∧ approach ∧ retreat，分母 32）**：
+
+  | 方法 | 满门成功 | 条件匹配 |
+  | --- | ---: | ---: |
+  | `B0_fixed_station` | **4/32** | 16/32 |
+  | `B1_reachability_score` | **14/32** | 17/32 |
+  | `B2_condition_preserving` | **16/32** | 32/32 |
+  | `B3_condition_and_path_validation` | **16/32** | 32/32 |
+
+- **结论（诚实归因）**：`B0 4 < B1 14 < B2 16 = B3 16`；2 次重复满门翻转 **0/16**。
+  固定站位→可达评分→条件保留为**单调增益**；**B3 未优于 B2**：确定性路径验证在本浅槽冻结
+  场景内**不区分**（端点可行处确定性退缩一致通过，不存在“端点可行但路径受碰撞阻塞”的站点）。
+  早先采样变体曾测到 `B3 12 > B2 8`，经重复复核为 OMPL 噪声，**不作为可复现结论**。
+- 证据：`artifacts/l1_e2_formal_run/L1_E2_FORMAL_RESULTS_CN.md` +
+  `l1_e2_formal_summary.json` + 四份 `*.jsonl`（运行 manifest 记 `git_revision=5b952cf`、
+  supplement `5d7a0446…`）。提交 `df8148e`。`physical_verification=false`、`trajectory_execution=false`。
 
 ---
 
@@ -258,7 +270,7 @@ LIO odom 桥关、ICP 关）。即**基线载体**，与本文件 §7 的真实 
 
 **进入正式论文统计前仍需的具名项**：
 
-1. **E2 四策略站位选择对照**（B0–B3，128 行）——设计已冻结、执行器/结果**缺失**（§5）。**当前唯一未运行的核心实验。**
+1. ~~**E2 四策略站位选择对照**（B0–B3，128 行）~~ **已完成（§5，`df8148e`；`B0 4 < B1 14 < B2 16 = B3 16`，128/128 校验通过）。**
 2. **E2E 共同托管接线**（D2 的 Nav2-standoff→端到端）——当前记为具名阻塞（`integration_wired=false`）。
 3. **条件 B 放置腿可靠性**（1/13）——已如实单列，**不卡论文**（可作为局限性）。
 4. ~~真脑在环正式批次~~ **已完成（§3.7，分母 5、全链路 2/5；NL 分解 5/5）**。
