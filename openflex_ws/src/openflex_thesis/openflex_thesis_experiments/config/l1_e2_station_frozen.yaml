@@ -1,0 +1,407 @@
+supplement_version: l1_e2_station_selection_supplement_v4_neighborhood_whole_body_deterministic_path
+status: frozen
+dated: '2026-12-07'
+layer: L1
+protocol_version: l1_core_methods_v1
+source_protocol: config/l1_core_experiment_protocol.yaml
+source_target_rule: config/l1_e1_scene_target_frozen.yaml
+frame_id: odom
+evidence_source: simulation_geometry_only
+plan_only: true
+execution: forbidden
+physical_verification: false
+supersedes: 'l1_e2_station_selection_supplement_v3_neighborhood_whole_body (neighborhood whole-body model;
+  its sampling-based path validation was measured to be non-reproducible: the stow->endpoint OMPL plan
+  succeeds only ~20-60% and is non-monotone in planning budget, so B2/B3 gates flipped between repetitions).
+  v4 keeps the v3 station/neighborhood/target remap byte-identical and replaces only the path-validation
+  primitive with a deterministic collision check.'
+amendment:
+  reason: Reproducibility finding on the sampling path primitive. (1) The frozen E2 factor levels target_height
+    {low,high} x target_depth {near,far} map via the E1 target rule to z=0.16/1.76, y=1.55/2.01, which
+    lie outside the arm+lift workspace (0 feasible bases). (2) With the base free, right_whole_body collision-aware
+    IK reaches near targets from most shelf-front stations, so a station ablation over unbounded whole-body
+    reachability degenerates. (3) With the base fixed, right_arm_with_lift collision-aware IK is a near
+    single-point manifold. (4) The stow->endpoint right_arm_with_lift OMPL plan-only path succeeds only
+    ~20-60% and is non-monotone in attempts/time/tolerance, so a sampling trajectory cannot serve as a
+    reproducible discriminator.
+  action: 'This supplement keeps the frozen 128-row matrix, its trial_id/scenario_id/seed, the four factor
+    labels and the four policy ids UNCHANGED, and re-maps the factor level -> coordinate via target_remap
+    to measured-reachable bands. It uses a limited-neighborhood whole-body model: the station defines
+    a base pose plus a small admissible neighborhood (10 cm, 5 deg) within which right_whole_body collision-aware
+    IK may adjust the base to reach the target under the station''s lift band. Path validation (B3) is
+    a DETERMINISTIC collision check: the committed endpoint posture (solved joints and planar base) is
+    translated along the approach axis by a fixed offset, the configuration-space segment is sampled at
+    a fixed resolution, and every sample must pass /check_state_validity. No IK and no sampling planner
+    are used for the path, so the primitive is reproducible. The original frozen manifest and every E1
+    row/asset are left byte-identical.'
+target_remap:
+  position_semantics: hand_link_target_point
+  orientation_xyzw:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  target_tolerance:
+    position_m: 0.01
+    orientation_rad: 0.1
+  category_coordinates_m:
+    target_height:
+      low: 0.56
+      high: 1.36
+    target_depth:
+      near: 2.01
+      far: 1.78
+    target_side:
+      left: 1.35
+      right: 0.85
+  measured_reachability:
+    method: right_whole_body /compute_ik (collision-aware, base bounded to the station neighborhood, lift_joint
+      band-constrained) over a shelf-front base grid
+    note: near targets are whole-body reachable from a bounded neighborhood; far targets are mostly not;
+      the low lift band is unreachable from the frozen stowed posture unless the arm is extended (path
+      start uses the frozen nominal, not the band stow)
+condition_rule:
+  work_arm: right
+  lift_band_for_height:
+    low: low
+    high: high
+  lift_joint_band:
+    low:
+    - -0.65
+    - -0.35
+    high:
+    - -0.1
+    - 0.3
+  lift_joint_band_center:
+    low: -0.5
+    high: 0.1
+  position_semantics: hand_link_target_point
+  ik_group: right_whole_body
+  ik_link: openarmx_right_hand
+  base_neighborhood:
+    position_m: 0.1
+    orientation_rad: 0.0872665
+  endpoint_feasibility: collision-aware right_whole_body IK with lift_joint constrained to the station
+    band and the base held within the station neighborhood
+  path_model: deterministic_base_translation_retreat_collision_check
+  path_validation: the committed endpoint posture (solved joints + planar base) is translated along the
+    approach axis by pre_grasp_offset_m; the configuration-space segment between the endpoint and the
+    translated posture is sampled at path_check_steps and every sample must pass /check_state_validity
+    (no IK, no sampling planner, so the primitive is reproducible)
+  approach_axis_odom:
+  - 0.0
+  - 1.0
+  - 0.0
+  pre_grasp_offset_m: 0.15
+  path_check_steps: 30
+  reachability_score: collision-aware right_whole_body IK with the base bounded to the station neighborhood
+    and NO lift-band constraint (the condition-ignoring score)
+fixed_station_id:
+  condition_mixture: cm_low_105_245
+  blocked_direct_transfer: bt_low_105_245
+rosters:
+  condition_mixture:
+  - id: cm_low_85_240
+    base_xyyaw:
+    - 0.85
+    - 2.4
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: cm_low_85_245
+    base_xyyaw:
+    - 0.85
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: cm_low_85_250
+    base_xyyaw:
+    - 0.85
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: cm_low_105_240
+    base_xyyaw:
+    - 1.05
+    - 2.4
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: cm_low_105_245
+    base_xyyaw:
+    - 1.05
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: cm_low_105_250
+    base_xyyaw:
+    - 1.05
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: cm_low_125_240
+    base_xyyaw:
+    - 1.25
+    - 2.4
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: cm_low_125_245
+    base_xyyaw:
+    - 1.25
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: cm_low_125_250
+    base_xyyaw:
+    - 1.25
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: cm_low_145_240
+    base_xyyaw:
+    - 1.45
+    - 2.4
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: cm_low_145_245
+    base_xyyaw:
+    - 1.45
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: cm_low_145_250
+    base_xyyaw:
+    - 1.45
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: cm_high_85_240
+    base_xyyaw:
+    - 0.85
+    - 2.4
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: cm_high_85_245
+    base_xyyaw:
+    - 0.85
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: cm_high_85_250
+    base_xyyaw:
+    - 0.85
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: cm_high_105_240
+    base_xyyaw:
+    - 1.05
+    - 2.4
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: cm_high_105_245
+    base_xyyaw:
+    - 1.05
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: cm_high_105_250
+    base_xyyaw:
+    - 1.05
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: cm_high_125_240
+    base_xyyaw:
+    - 1.25
+    - 2.4
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: cm_high_125_245
+    base_xyyaw:
+    - 1.25
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: cm_high_125_250
+    base_xyyaw:
+    - 1.25
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: cm_high_145_240
+    base_xyyaw:
+    - 1.45
+    - 2.4
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: cm_high_145_245
+    base_xyyaw:
+    - 1.45
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: cm_high_145_250
+    base_xyyaw:
+    - 1.45
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  blocked_direct_transfer:
+  - id: bt_low_85_245
+    base_xyyaw:
+    - 0.85
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: bt_low_85_250
+    base_xyyaw:
+    - 0.85
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: bt_low_105_245
+    base_xyyaw:
+    - 1.05
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: bt_low_105_250
+    base_xyyaw:
+    - 1.05
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: bt_low_125_245
+    base_xyyaw:
+    - 1.25
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: bt_low_125_250
+    base_xyyaw:
+    - 1.25
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: bt_low_145_245
+    base_xyyaw:
+    - 1.45
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: bt_low_145_250
+    base_xyyaw:
+    - 1.45
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: low
+  - id: bt_high_85_245
+    base_xyyaw:
+    - 0.85
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: bt_high_85_250
+    base_xyyaw:
+    - 0.85
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: bt_high_105_245
+    base_xyyaw:
+    - 1.05
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: bt_high_105_250
+    base_xyyaw:
+    - 1.05
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: bt_high_125_245
+    base_xyyaw:
+    - 1.25
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: bt_high_125_250
+    base_xyyaw:
+    - 1.25
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: bt_high_145_245
+    base_xyyaw:
+    - 1.45
+    - 2.45
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+  - id: bt_high_145_250
+    base_xyyaw:
+    - 1.45
+    - 2.5
+    - -1.5707963268
+    work_arm: right
+    lift_band: high
+policies:
+- id: B0_fixed_station
+  description: Always select the single fixed nominal station; ignore target and condition.
+- id: B1_reachability_score
+  description: Score every station by collision-aware neighborhood whole-body reachability with the lift
+    band ignored, nearest first; may select a band-mismatched station (condition mixing), which then fails
+    the band-constrained solve.
+- id: B2_condition_preserving
+  description: Restrict to lift-band-matching stations, nearest first; accept the first endpoint-feasible
+    station (geometric adjacency only, no path validation).
+- id: B3_condition_and_path_validation
+  description: Restrict to lift-band-matching stations, nearest first; require endpoint feasibility AND
+    a deterministic collision-free local approach/retreat path; fail closed with a named reason when the
+    pool is exhausted.
+diagnostic_tasks:
+- id: condition_mixture
+  roster: condition_mixture
+  description: Candidate pool spans both lift bands across near/far depth, exposing condition-ignoring
+    policies to lift-band mixing.
+- id: blocked_direct_transfer
+  roster: blocked_direct_transfer
+  description: Shallower candidate pool where band-matching endpoint-feasible stations exist whose local
+    approach/retreat is collision-blocked, exposing adjacency-only selection to path invalidity.

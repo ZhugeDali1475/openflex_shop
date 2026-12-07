@@ -1,0 +1,14 @@
+{
+  "scope": "E2_FORMAL_RUN_VERSION_MANIFEST",
+  "method": "B0_fixed_station",
+  "git_revision": "5b952cf4b15f887282a7da1707e4b478e53182cf",
+  "frozen_manifest_sha256": "291c2d8b66843726b3625028dce26c3c6deeaf7047f8bf9b66212d58de6a37c2",
+  "supplement_sha256": "5d7a04460f57489beed1f4b8ba830bf75cef924b1070a61dc1478cf4387d7715",
+  "protocol_manifest_sha256": "28de42722629159c4eab74331fec3eca444acaba7c7597ec2a13bcb1102b6cb5",
+  "start_state_hash": "cf0861163d4530c69d2cde5caee9f526f6bd05721a12213587b62a1adb57fc08",
+  "planning_time_sec": 3.0,
+  "repetitions": 2,
+  "output": "artifacts/l1_e2_formal_run/B0_fixed_station.jsonl",
+  "physical_verification": false,
+  "trajectory_execution": false
+}

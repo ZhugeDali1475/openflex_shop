@@ -1,0 +1,182 @@
+{
+  "scope": "E2_FORMAL_MOVEIT_PLAN_ONLY_SUMMARY",
+  "physical_verification": false,
+  "trajectory_execution": false,
+  "protocol_manifest": "artifacts/l1_e2_formal_run/l1_protocol_manifest_1568.jsonl",
+  "protocol_manifest_sha256": "28de42722629159c4eab74331fec3eca444acaba7c7597ec2a13bcb1102b6cb5",
+  "rows_validated": 128,
+  "methods": {
+    "B0_fixed_station": {
+      "rows": 32,
+      "manipulation_feasible": 4,
+      "approach_path_valid": 4,
+      "retreat_path_valid": 4,
+      "arrival_reachable": 32,
+      "condition_matched": 16,
+      "full_gate": 4,
+      "failure_stage": {
+        "manipulation_infeasible": 28,
+        "none": 4
+      },
+      "selected_stations": {
+        "bt_low_105_245": 16,
+        "cm_low_105_245": 16
+      },
+      "mean_planning_calls": 9.75,
+      "mean_elapsed_sec": 0.24115237055229954,
+      "by_diagnostic": {
+        "condition_mixture": {
+          "rows": 16,
+          "manipulation_feasible": 2,
+          "approach_valid": 2,
+          "retreat_valid": 2,
+          "condition_match": 8
+        },
+        "blocked_direct_transfer": {
+          "rows": 16,
+          "manipulation_feasible": 2,
+          "approach_valid": 2,
+          "retreat_valid": 2,
+          "condition_match": 8
+        }
+      }
+    },
+    "B1_reachability_score": {
+      "rows": 32,
+      "manipulation_feasible": 14,
+      "approach_path_valid": 14,
+      "retreat_path_valid": 14,
+      "arrival_reachable": 32,
+      "condition_matched": 17,
+      "full_gate": 14,
+      "failure_stage": {
+        "manipulation_infeasible": 18,
+        "none": 14
+      },
+      "selected_stations": {
+        "bt_high_105_245": 3,
+        "bt_high_105_250": 1,
+        "bt_high_145_245": 4,
+        "bt_low_85_245": 8,
+        "cm_high_105_240": 2,
+        "cm_high_105_245": 1,
+        "cm_high_145_240": 2,
+        "cm_high_145_245": 2,
+        "cm_low_105_245": 1,
+        "cm_low_145_240": 1,
+        "cm_low_85_240": 7
+      },
+      "mean_planning_calls": 49.125,
+      "mean_elapsed_sec": 4.384365722587972,
+      "by_diagnostic": {
+        "condition_mixture": {
+          "rows": 16,
+          "manipulation_feasible": 6,
+          "approach_valid": 6,
+          "retreat_valid": 6,
+          "condition_match": 9
+        },
+        "blocked_direct_transfer": {
+          "rows": 16,
+          "manipulation_feasible": 8,
+          "approach_valid": 8,
+          "retreat_valid": 8,
+          "condition_match": 8
+        }
+      }
+    },
+    "B2_condition_preserving": {
+      "rows": 32,
+      "manipulation_feasible": 16,
+      "approach_path_valid": 16,
+      "retreat_path_valid": 16,
+      "arrival_reachable": 32,
+      "condition_matched": 32,
+      "full_gate": 16,
+      "failure_stage": {
+        "manipulation_infeasible": 16,
+        "none": 16
+      },
+      "selected_stations": {
+        "bt_high_105_245": 2,
+        "bt_high_145_245": 4,
+        "bt_high_85_245": 2,
+        "bt_low_105_250": 2,
+        "bt_low_145_245": 4,
+        "bt_low_85_245": 2,
+        "cm_high_105_240": 2,
+        "cm_high_145_240": 4,
+        "cm_high_85_240": 2,
+        "cm_low_105_250": 2,
+        "cm_low_145_240": 2,
+        "cm_low_145_245": 2,
+        "cm_low_85_240": 2
+      },
+      "mean_planning_calls": 38.25,
+      "mean_elapsed_sec": 1.549753529150621,
+      "by_diagnostic": {
+        "condition_mixture": {
+          "rows": 16,
+          "manipulation_feasible": 8,
+          "approach_valid": 8,
+          "retreat_valid": 8,
+          "condition_match": 16
+        },
+        "blocked_direct_transfer": {
+          "rows": 16,
+          "manipulation_feasible": 8,
+          "approach_valid": 8,
+          "retreat_valid": 8,
+          "condition_match": 16
+        }
+      }
+    },
+    "B3_condition_and_path_validation": {
+      "rows": 32,
+      "manipulation_feasible": 16,
+      "approach_path_valid": 16,
+      "retreat_path_valid": 16,
+      "arrival_reachable": 32,
+      "condition_matched": 32,
+      "full_gate": 16,
+      "failure_stage": {
+        "none": 16,
+        "pool_exhausted": 16
+      },
+      "selected_stations": {
+        "bt_high_105_245": 2,
+        "bt_high_145_245": 4,
+        "bt_high_85_245": 2,
+        "bt_low_105_250": 2,
+        "bt_low_145_245": 4,
+        "bt_low_85_245": 2,
+        "cm_high_105_240": 2,
+        "cm_high_145_240": 4,
+        "cm_high_85_240": 2,
+        "cm_low_105_245": 1,
+        "cm_low_105_250": 1,
+        "cm_low_145_240": 2,
+        "cm_low_145_245": 2,
+        "cm_low_85_240": 2
+      },
+      "mean_planning_calls": 38.1875,
+      "mean_elapsed_sec": 1.5425780579462298,
+      "by_diagnostic": {
+        "condition_mixture": {
+          "rows": 16,
+          "manipulation_feasible": 8,
+          "approach_valid": 8,
+          "retreat_valid": 8,
+          "condition_match": 16
+        },
+        "blocked_direct_transfer": {
+          "rows": 16,
+          "manipulation_feasible": 8,
+          "approach_valid": 8,
+          "retreat_valid": 8,
+          "condition_match": 16
+        }
+      }
+    }
+  }
+}
