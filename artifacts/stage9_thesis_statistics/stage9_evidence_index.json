@@ -1,0 +1,151 @@
+{
+  "scope": "stage9_thesis_statistics_index_NOT_PHYSICAL",
+  "physical_verification": false,
+  "rule": "failures_timed_out_and_infrastructure_breaks_always_counted_in_denominator; conditions A/B/C reported separated and never merged",
+  "generated_from": "already archived evidence only; no new experiment run",
+  "metrics": [
+    {
+      "id": "nav_thesis_6_viewpoints", "stage": "2", "condition": "C", "carrier": "real Nav2",
+      "denominator": 18, "success": 18, "metric": "SUCCEEDED",
+      "detail": "3 independent single-process runs x 6 thesis viewpoints; arrival 0.020-0.071 m / yaw 0.013-0.086 rad; 0 safety stop, 0 DEGRADED/LOST, 0 dual-ICP",
+      "evidence": ["artifacts/v9_thesis_all6_wheel_odom_navigation_20261201.json", "artifacts/v9_thesis_all6_yaw_freeze_navigation_20261201.json"]
+    },
+    {
+      "id": "nav_group1_6_viewpoints", "stage": "2", "condition": "C", "carrier": "real Nav2",
+      "denominator": 6, "success": 0, "metric": "route_unreachable_named",
+      "detail": "shelf_group_1 six viewpoints route-geometry unreachable (0/6), localization healthy",
+      "evidence": ["artifacts/v9_group1_reachability_probe_20261202.json"]
+    },
+    {
+      "id": "nav_12_viewpoint_acceptance", "stage": "2", "condition": "C", "carrier": "real Nav2",
+      "denominator": 12, "success": 6, "metric": "reachable_viewpoints",
+      "detail": "6 reachable / 6 named route-unreachable; static footprint gate free=12/unknown=0/occupied=0",
+      "evidence": ["artifacts/v9_viewpoint_reachability_20261130_fullfree.json"]
+    },
+    {
+      "id": "nav_backend_ab_baseline", "stage": "8.5-P2", "condition": "A", "carrier": "sim_navigation baseline",
+      "denominator": 3, "success": 3, "metric": "arrived",
+      "evidence": ["artifacts/stage8_5_success_rate/p2_nav2_ab/run_20261204_delivery_final/P2_NAV2_AB_RESULTS_CN.md"]
+    },
+    {
+      "id": "nav_backend_ab_nav2", "stage": "8.5-P2", "condition": "C", "carrier": "real Nav2",
+      "denominator": 3, "success": 0, "metric": "arrived",
+      "detail": "navigation_cancelled (ICP localization degeneracy at the shelf-final leg)",
+      "evidence": ["artifacts/stage8_5_success_rate/p2_nav2_ab/run_20261204_delivery_final/P2_NAV2_AB_RESULTS_CN.md"]
+    },
+    {
+      "id": "online_search_red", "stage": "3", "condition": "C", "carrier": "real Nav2",
+      "denominator": 6, "success": 1, "metric": "found (viewpoints_observed 1/6)",
+      "detail": "outcome=found, finished=true, discovered at the first observed viewpoint",
+      "evidence": ["artifacts/v9_stage3_online_search_evidence_20261202.md"]
+    },
+    {
+      "id": "online_search_magenta", "stage": "3", "condition": "C", "carrier": "real Nav2",
+      "denominator": 6, "success": 0, "metric": "not_found (6/6 negative)",
+      "detail": "outcome=not_found over the full 6/6 tour; named wrong_class/target_absent",
+      "evidence": ["artifacts/v9_stage3_online_search_evidence_20261202.md"]
+    },
+    {
+      "id": "active_search_audit", "stage": "3", "condition": "A", "carrier": "offline",
+      "denominator": 13, "success": 13, "metric": "audit scenarios passed",
+      "evidence": ["scripts/audit_openflex_active_search.py"]
+    },
+    {
+      "id": "grasp_execute_attachment", "stage": "6", "condition": "A", "carrier": "truth map TF stack",
+      "denominator": 7, "success": 7, "metric": "independent_grasp_verified",
+      "detail": "6/6 reliability reruns + 1 canonical; position vs command 2.4-9.6 mm; 0 safety stop",
+      "evidence": ["artifacts/stage6_visual_grasp_execute/STAGE6_VISUAL_GRASP_EXECUTE_RESULTS_CN.md"]
+    },
+    {
+      "id": "carry_7a", "stage": "7", "condition": "A", "carrier": "truth map TF stack",
+      "denominator": 3, "success": 1, "metric": "carry navigation",
+      "evidence": ["artifacts/stage7_carry_deliver/STAGE7_CARRY_DELIVER_RESULTS_CN.md"]
+    },
+    {
+      "id": "deliver_7b", "stage": "7", "condition": "A", "carrier": "truth map TF stack",
+      "denominator": 3, "success": 1, "metric": "delivery/place",
+      "evidence": ["artifacts/stage7_carry_deliver/STAGE7_CARRY_DELIVER_RESULTS_CN.md"]
+    },
+    {
+      "id": "end_to_end_stage8", "stage": "8", "condition": "A", "carrier": "truth map TF stack",
+      "denominator": 15, "success": 2, "metric": "end_to_end_success",
+      "detail": "2/15=13.3%; all 13 failures fail_closed and named-stage; success samples arrival 0.00197 m / 0.00241 rad, zero safety stop",
+      "evidence": ["artifacts/stage8_end_to_end/STAGE8_END_TO_END_RESULTS_CN.md"]
+    },
+    {
+      "id": "wave1_injection", "stage": "8-W1", "condition": "A", "carrier": "injection matrix",
+      "denominator": 21, "success": 1, "fail_closed": 20, "attribution": "21/21",
+      "evidence": ["artifacts/stage8_failure_injection/20261203_wave1_final/STAGE8_FAILURE_INJECTION_RESULTS_CN.md"]
+    },
+    {
+      "id": "wave2_injection", "stage": "8-W2", "condition": "A", "carrier": "injection matrix",
+      "denominator": 9, "success": 0, "fail_closed": 9, "attribution": "9/9",
+      "evidence": ["artifacts/stage8_failure_injection/20261203_wave2_final/STAGE8_FAILURE_INJECTION_RESULTS_CN.md"]
+    },
+    {
+      "id": "wave3_injection", "stage": "8.5-W3", "condition": "A", "carrier": "injection matrix",
+      "denominator": 12, "success": 7, "fail_closed": 5, "attribution": "12/12",
+      "evidence": ["artifacts/stage8_5_success_rate/wave3/run_20261204_delivery/STAGE8_5_WAVE3_RESULTS_CN.md"]
+    },
+    {
+      "id": "d1_place_release_e2e", "stage": "8.6-D1", "condition": "A", "carrier": "truth map TF stack",
+      "denominator": 20, "success": 19, "metric": "end_to_end_success",
+      "detail": "19/20=95% vs baseline happy-path 2/15; 0 safety stop; edge margin >=20 mm; sole failure closed_loop:place_plan_rejected:place_collision_audit",
+      "evidence": ["artifacts/stage8_6_reliability/d1_place_release/D1E_RESULTS_CN.md"]
+    },
+    {
+      "id": "skill_layer_full_chain", "stage": "8.6", "condition": "A", "carrier": "formal skill layer + sim_navigation baseline + MCP; world = truth-TF isolation (map==world), NOT real Nav2",
+      "denominator": 5, "success": 4, "metric": "search_and_pick authorized",
+      "detail": "4/5=80%; sole failure round4 no_valid_base_and_ik_candidate; baseline-carrier batch, distinct from the real-Nav2 condition-B batch (condition_b_real_nav2)",
+      "evidence": ["artifacts/stage8_6_reliability/skill_layer_batch/SKILL_LAYER_BATCH_CN.md"]
+    },
+    {
+      "id": "e1_direct_full_space", "stage": "4", "condition": "A", "carrier": "plan-only (MoveIt)",
+      "denominator": 360, "success_ik": 0, "success_collision_free": 0,
+      "evidence": ["artifacts/l1_e1_formal_run/L1_E1_FORMAL_RESULTS_CN.md"]
+    },
+    {
+      "id": "e1_hierarchical_no_analytic", "stage": "4", "condition": "A", "carrier": "plan-only (MoveIt)",
+      "denominator": 360, "success_ik": 0, "success_collision_free": 0,
+      "evidence": ["artifacts/l1_e1_formal_run/L1_E1_FORMAL_RESULTS_CN.md"]
+    },
+    {
+      "id": "e1_hierarchical_routed", "stage": "4", "condition": "A", "carrier": "plan-only (MoveIt)",
+      "denominator": 360, "success_ik": 22, "success_collision_free": 5,
+      "evidence": ["artifacts/l1_e1_formal_run/L1_E1_FORMAL_RESULTS_CN.md"]
+    },
+    {
+      "id": "e1_hierarchical_no_route", "stage": "4", "condition": "A", "carrier": "plan-only (MoveIt)",
+      "denominator": 360, "success_ik": 18, "success_collision_free": 10,
+      "evidence": ["artifacts/l1_e1_formal_run/L1_E1_FORMAL_RESULTS_CN.md"]
+    },
+    {
+      "id": "e1_validation", "stage": "4", "condition": "A", "carrier": "offline",
+      "denominator": 1440, "success": 1440, "metric": "validate_result passed",
+      "evidence": ["artifacts/l1_e1_formal_run/L1_E1_FORMAL_RESULTS_CN.md"]
+    },
+    {
+      "id": "e2_conditioned_stand_and_path", "stage": "9", "condition": "A", "carrier": "frozen design only",
+      "denominator": 128, "success": null, "metric": "NOT RUN",
+      "detail": "E2 B0_fixed_station/B1_reachability_score/B2_condition_preserving/B3_condition_and_path_validation; rows frozen in l1_protocol_manifest_1568.jsonl (E1 1440 + E2 128); no E2 executor in run_l1_e1_formal.py (E1_ only) and no E2 result artifacts => named gap",
+      "evidence": ["openflex_ws/src/openflex_thesis/openflex_thesis_experiments/config/l1_core_experiment_protocol.yaml", "artifacts/l1_e1_formal_run/l1_protocol_manifest_1568.jsonl", "artifacts/l1_e1_formal_run/l1_protocol_audit.json"]
+    },
+    {
+      "id": "condition_b_real_nav2", "stage": "8.6-B", "condition": "B", "carrier": "real Nav2 + fine baseline",
+      "denominator": 13, "success": 1, "metric": "search_and_pick authorized",
+      "detail": "1/13; grasp leg 13/13 verified; place leg 1/13 named; root cause systematic higher grip under condition B; reported SEPARATELY, never merged with condition C",
+      "evidence": ["artifacts/stage8_6_reliability/condition_b_nav2/CONDITION_B_NAV2_RUNTIME_CN.md"]
+    },
+    {
+      "id": "mapping_pose_consistency", "stage": "prep", "condition": "A", "carrier": "mapping",
+      "denominator": null, "success": null, "metric": "PGO keyframe odom uses wheel odom; point cloud/keyframe unified to base_link",
+      "evidence": ["artifacts/v9_mapping_pose_consistency_20261130.json"]
+    }
+  ],
+  "outstanding_named_gaps": [
+    {"id": "e2_four_strategy_ablation", "detail": "E2 B0-B3 station selection frozen but not run (no executor, no results)"},
+    {"id": "d2_e2e_nav_standoff_wiring", "detail": "D2 Nav2-standoff end-to-end co-hosting integration_wired=false (named blocker); nav leg A/C 3/3 each"},
+    {"id": "condition_b_place_leg", "detail": "real-Nav2 condition B place leg 1/13 (existing place-IK brittleness amplified); does not block the thesis, reported as limitation"},
+    {"id": "brain_in_the_loop_batch", "detail": "real RoboBrain2.5 NL -> search_and_pick -> formal skill layer MCP batch committed after this index"}
+  ]
+}
