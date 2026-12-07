@@ -856,15 +856,23 @@ RoboBrain2.5（真实 GGUF）只做分解：`请把货架上的红色商品取�
 `artifacts/stage9_thesis_statistics/stage9_evidence_index.json`（每个数字 → 分母 / 载体 / 条件层 / 证据路径）：
 把阶段 0–8.6 已归档批次按 §9 分项合并（导航成功率与定位质量、红色商品发现率、抓取/附着/放置/端到端、
 E1 四策略、失败归因总表、纯视觉 vs Oracle、建图准备），失败/超时/基础设施中断一律计入分母、具名归因，
-**条件 A/B/C 分层报告、绝不合并成功率**。**阶段 9 盘点确认两项剩余核心缺口（具名，不得用片段冒充结论）**：
+**条件 A/B/C 分层报告、绝不合并成功率**。**阶段 9 盘点确认剩余核心缺口如下**：
 （1）**E2 四策略站位选择对照（B0_fixed_station / B1_reachability_score / B2_condition_preserving /
 B3_condition_and_path_validation）——设计已冻结**（`E2_conditioned_stand_and_path`，`2 高度 × 2 深度 × 2 侧
 × 2 诊断任务 × 2 重复 × 4 法 = 128` 行，已核对于 `artifacts/l1_e1_formal_run/l1_protocol_manifest_1568.jsonl`
 与 `l1_protocol_audit.json` `passed=true`），**但无 E2 执行器、无 E2 结果产物**（`scripts/run_l1_e1_formal.py`
-只取 `E1_` 行），**E2 尚未运行，是进入正式论文统计前的剩余核心实验**；
-（2）**真脑在环正式批次（RoboBrain2.5 分解 → `search_and_pick` → 正式技能层 MCP，基线载体）**——由
-`scripts/run_openflex_skill_world_baseline.sh` + `scripts/run_openflex_brain_in_loop_batch.sh` 补跑中，
-每轮完整冷启世界、脑每次只做分解（不发射位姿/速度/`object_id`/槽位）、失败计入分母（见 §11 段落）。
+只取 `E1_` 行），**E2 尚未运行，是进入正式论文统计前的剩余核心实验**。
+
+**真脑在环正式批次已完成（2026-12-07，仅仿真，冻结探针/资产未改）**：真实 RoboBrain2.5 每轮把中文指令
+分解为唯一的 `search_and_pick(query="红色商品", color="red")`（**NL 分解 5/5，各 1 次尝试，`validated=true`**，
+不发射位姿/速度/`object_id`/槽位），经 MCP 驱动**正式技能层**在**基线载体**（真值 TF + `sim_navigation` baseline，
+与已归档 `skill_layer_batch` 4/5 载体逐字节相同）上执行全链路；每轮完整冷启世界（脑与 MuJoCo 不同时占卡）。
+**分母 5，全链路授权 2/5**（轮 2/3 成功，纯视觉 `selected_object_id=null`、释放目标一致、撤臂后复核通过）；
+3 例失败**全部在抓取成功后**的放置腿、具名 fail-closed：`place_collision_audit`、
+`no_valid_base_and_ik_candidate`（实测基座放路径预规划）、`postplace_retract_planning`（已释放但撤臂被拒），
+属既有放置腿 `/compute_ik` 脆弱性（与 D1、条件 B 同源），非心跳/真值/超时/脑缺陷。一个无效批次
+（驱动器先起脑后关世界的显存排序缺陷 → 第 2 轮 CUDA OOM）已如实作废、不作证据。证据
+`artifacts/stage8_6_reliability/brain_in_loop_batch/BRAIN_IN_LOOP_BATCH_CN.md`。
 
 阶段 2 已按 §8 选项 b 收口为 **6/12**：冻结地图与 known-map profile 保持不动（静态完整 footprint 门 `free=12/unknown=0/occupied=0`），group-1 六个观察位记为具名路线不可达失败，启动门已从 footprint-free 收紧为 route-reachable（`validate_navigation_reachability()`，只驱动 `reachable_viewpoints()`）。仍不扩展未知地图探索，也不更新冻结 profile。
 
@@ -1192,7 +1200,8 @@ known-map 搜索启动门继续以 route-reachable 集合 fail-closed；不得�
   运行时共驻已达（导航/抓取 13/13）；放置腿可靠性为剩余具名项。**下一步：阶段 9（论文统计与证据整理），
    已于 2026-12-07 启动并产出汇总入口 `artifacts/stage9_thesis_statistics/STAGE9_STATISTICS_CN.md` +
    证据索引 `stage9_evidence_index.json`；盘点确认剩余核心实验为 **E2 四策略站位选择对照（设计已冻结 128 行、
-   但无执行器/无结果）**，以及真脑在环正式批次（`scripts/run_openflex_brain_in_loop_batch.sh`，补跑中）。**
+   但无执行器/无结果）**；真脑在环正式批次（`scripts/run_openflex_brain_in_loop_batch.sh`）已完成，**分母 5、
+   全链路 2/5**（NL 分解 5/5；失败全在抓取后的放置腿、具名）。**
 
 ### 当前第一优先级
 

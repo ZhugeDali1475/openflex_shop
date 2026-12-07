@@ -140,6 +140,26 @@ LIO odom 桥关、ICP 关）。即**基线载体**，与本文件 §7 的真实 
   独立在线 `track_`、`selected_object_id=null`、释放目标一致 `map≈(-1.8473,3.5238,0.845)`。
 - 证据：`artifacts/stage8_6_reliability/skill_layer_batch/SKILL_LAYER_BATCH_CN.md`。
 
+### 3.7 真脑在环批次（阶段 8.6，条件 A / 基线载体，每轮真实 NL 分解）
+
+真实 **RoboBrain2.5-4B GGUF** 每轮把中文指令分解为唯一的 `search_and_pick(query,color)`，再经 MCP 驱动
+**正式技能层**在同一基线载体上执行全链路；每轮整套世界冷重启、脑与 MuJoCo 不同时占卡。
+
+| 指标 | 分母 | 结果 |
+| --- | --- | --- |
+| NL 分解通过（`validated=true`） | 5 | **5/5**（各 1 次尝试，均 `search_and_pick(红色商品, red)`） |
+| 世界冷启成功 | 5 | **5/5** |
+| 全链路 `search_and_pick` 授权 | 5 | **2/5 = 40%**（轮 2/3） |
+| 失败 | 3 | 全部在抓取**成功之后**的放置腿、具名：`place_collision_audit`、`no_valid_base_and_ik_candidate`、`postplace_retract_planning` |
+
+- 两次成功均纯视觉 `authorized`（`selected_object_id=null`）、独立在线 `track_`、释放目标一致
+  `map≈(-1.84732,3.52380,0.845)`、撤臂后复核通过。
+- 3 例失败均 `search_and_pick.search.grasp.grasp_verified=true`（Stage-6 抓取已验证、物体已携物）；
+  精确阶段在终态 `detail`（复合的 `outcome=grasp_backend_failed`/`attachment_not_verified` 是复合门折叠）。
+- **瓶颈在放置腿执行，不在脑**；属既有放置腿 `/compute_ik` 脆弱性（与 §3.5 D1、§7 条件 B 同源）。
+- 证据：`artifacts/stage8_6_reliability/brain_in_loop_batch/BRAIN_IN_LOOP_BATCH_CN.md`（含 `batch_summary.json`
+  与 `round_1..5/`）。
+
 ---
 
 ## 4. E1 四策略（阶段 4，plan-only，分母 360/方法）
@@ -186,7 +206,7 @@ LIO odom 桥关、ICP 关）。即**基线载体**，与本文件 §7 的真实 
 | 搜索 | `target_absent`、`wrong_class`、`invalid_depth`、`ExtrapolationException` | 阶段 3 / ActiveSearch 13 场景 |
 | 抓取规划 | `no_candidate_with_reachable_ik`、`approach_failed:mujoco_safety_stop` | Wave-2 |
 | 抓取执行 | 退化回退推倒载荷、附着独立验证未过 | 阶段 8（run2/3/4） |
-| 放置/释放 | `preplace_planning`/`preplace_collision_audit`、`place_collision_audit`、`no_valid_base_and_ik_candidate`、`postplace_retract_planning`、`postplace_clearance_cartesian`、`place_plan_rejected`、释放倾倒 | 阶段 8、D1、条件 B |
+| 放置/释放 | `preplace_planning`/`preplace_collision_audit`、`place_collision_audit`、`no_valid_base_and_ik_candidate`、`postplace_retract_planning`、`postplace_clearance_cartesian`、`place_plan_rejected`、释放倾倒 | 阶段 8、D1、条件 B、脑在环（§3.7） |
 | 控制/基础设施 | `MoveIt exclusivity revoked mid-trajectory`（心跳缺口，已修 `084360d`）、`retreat_reverse_retrace_failed` | D3 run1、阶段 8 run9 |
 | 定位 | `DEGRADED`/`LOST`/`dual_icp_wheel_gate_reject`（退化通道，已由轮式独占 `odom` 处置） | §8 未完成项历史条目 |
 
@@ -233,14 +253,15 @@ LIO odom 桥关、ICP 关）。即**基线载体**，与本文件 §7 的真实 
 ## 10. 论文可用性判定与剩余项
 
 **已足以支撑论文的章节**：绪论/系统框架、定位与建图、正式 Nav2（条件 C）、感知与主动搜索、
-抓取（阶段 6）、放置/释放（D1）、E1 四策略、失败注入归因、端到端成功率（阶段 8/8.5 与 D1/技能层）。
+抓取（阶段 6）、放置/释放（D1）、E1 四策略、失败注入归因、端到端成功率（阶段 8/8.5 与 D1/技能层）、
+自然语言→技能→执行全链路（真脑在环，§3.7）。
 
 **进入正式论文统计前仍需的具名项**：
 
-1. **E2 四策略站位选择对照**（B0–B3，128 行）——设计已冻结、执行器/结果**缺失**（§5）。
+1. **E2 四策略站位选择对照**（B0–B3，128 行）——设计已冻结、执行器/结果**缺失**（§5）。**当前唯一未运行的核心实验。**
 2. **E2E 共同托管接线**（D2 的 Nav2-standoff→端到端）——当前记为具名阻塞（`integration_wired=false`）。
 3. **条件 B 放置腿可靠性**（1/13）——已如实单列，**不卡论文**（可作为局限性）。
-4. **真脑在环正式批次**——本阶段 9 之后由 `run_openflex_brain_in_loop_batch.sh` 补跑（见 §11）。
+4. ~~真脑在环正式批次~~ **已完成（§3.7，分母 5、全链路 2/5；NL 分解 5/5）**。
 
 ---
 

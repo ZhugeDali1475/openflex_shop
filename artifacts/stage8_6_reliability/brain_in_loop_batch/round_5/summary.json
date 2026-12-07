@@ -1,0 +1,1509 @@
+{
+  "scope": "P4.3_search_and_pick_isolated_MuJoCo_NOT_physical",
+  "physical_verification": false,
+  "query": "红色商品",
+  "object_id": "thesis_item_01",
+  "scene_dir": "/home/wgb/openflex_shop/local_dependencies/openflex_thesis/retail_fixture_single_red_runtime_20261116_left_v9",
+  "started_at": "2026-12-07T12:25:54.424546+08:00",
+  "rounds": [
+    {
+      "round": 1,
+      "name": "match",
+      "query": "红色商品",
+      "color": "red",
+      "expectation": "authorized",
+      "request_id": "search_match_20261207_122554_424637",
+      "terminal": {
+        "request_id": "search_match_20261207_122554_424637",
+        "tool": "search_and_pick",
+        "arguments": {
+          "query": "红色商品",
+          "request_id": "search_match_20261207_122554_424637",
+          "timeout_sec": 600.0,
+          "color": "red"
+        },
+        "fingerprint": "ceded6a02e9ba7dc52a45888a62f5544753e47b495a9fdb68cdbb3c3ce23bc5c",
+        "status": "failed",
+        "success": false,
+        "started_at": 1796617554.4982908,
+        "physical_verification": false,
+        "events": [
+          {
+            "time": 1796617554.5146084,
+            "kind": "hold_before_preflight",
+            "data": {
+              "mode": 0,
+              "epoch": 0
+            }
+          },
+          {
+            "time": 1796617556.2038157,
+            "kind": "offline_geometry_preflight",
+            "data": {
+              "accepted": true,
+              "samples": 3195,
+              "controller_path_samples": 2830,
+              "waypoints": [
+                [
+                  -0.05249999999999999,
+                  0.77,
+                  -1.5707963267948963
+                ],
+                [
+                  -0.05249999999999999,
+                  0.77,
+                  0.0
+                ]
+              ],
+              "scope": "empty_robot_static_scene_sampled_translation_then_rotation",
+              "not_continuous_collision_proof": true,
+              "physical_navigation_validated": false
+            }
+          },
+          {
+            "time": 1796617556.2654743,
+            "kind": "control_acquired",
+            "data": {
+              "mode": 1,
+              "epoch": 1
+            }
+          },
+          {
+            "time": 1796617556.2716777,
+            "kind": "controller_goal_intent",
+            "data": {
+              "goal_uuid": "49cd74ebce544e478e1167ee5ee190f2",
+              "endpoint": "/navigate_to_pose",
+              "phase": "navigation_waypoint"
+            }
+          },
+          {
+            "time": 1796617556.285762,
+            "kind": "controller_goal_accepted",
+            "data": {
+              "goal_uuid": "49cd74ebce544e478e1167ee5ee190f2",
+              "accepted": true,
+              "late": false
+            }
+          },
+          {
+            "time": 1796617574.073979,
+            "kind": "controller_result",
+            "data": {
+              "goal_uuid": "49cd74ebce544e478e1167ee5ee190f2",
+              "status": 4,
+              "terminal_confirmed": true
+            }
+          },
+          {
+            "time": 1796617574.0820527,
+            "kind": "action_result",
+            "data": {
+              "status": 4,
+              "waypoint": [
+                -0.05249999999999999,
+                0.77,
+                -1.5707963267948963
+              ]
+            }
+          },
+          {
+            "time": 1796617574.0854876,
+            "kind": "controller_goal_intent",
+            "data": {
+              "goal_uuid": "e154b6970f3b4e1f8ddcb463628c93c0",
+              "endpoint": "/navigate_to_pose",
+              "phase": "navigation_waypoint"
+            }
+          },
+          {
+            "time": 1796617574.0982883,
+            "kind": "controller_goal_accepted",
+            "data": {
+              "goal_uuid": "e154b6970f3b4e1f8ddcb463628c93c0",
+              "accepted": true,
+              "late": false
+            }
+          },
+          {
+            "time": 1796617580.324333,
+            "kind": "controller_result",
+            "data": {
+              "goal_uuid": "e154b6970f3b4e1f8ddcb463628c93c0",
+              "status": 4,
+              "terminal_confirmed": true
+            }
+          },
+          {
+            "time": 1796617580.3280206,
+            "kind": "action_result",
+            "data": {
+              "status": 4,
+              "waypoint": [
+                -0.05249999999999999,
+                0.77,
+                0.0
+              ]
+            }
+          },
+          {
+            "time": 1796617580.838669,
+            "kind": "measured_goal",
+            "data": {
+              "expected": [
+                -0.05249999999999999,
+                0.77,
+                0.0
+              ],
+              "actual": [
+                -0.052498665229575844,
+                0.7717716272824466,
+                -0.00236448001975821
+              ],
+              "gated_frame": "map->base_link",
+              "odom_actual": [
+                -0.052499,
+                0.771772,
+                -0.002364
+              ],
+              "settled": true,
+              "position_error_m": 0.001772,
+              "yaw_error_rad": 0.002364,
+              "position_tolerance_m": 0.1,
+              "yaw_tolerance_rad": 0.12,
+              "map_frame_available": true,
+              "map_actual": [
+                -0.052499,
+                0.771772,
+                -0.002364
+              ],
+              "odom_position_error_m": 0.001772,
+              "odom_yaw_error_rad": 0.002364
+            }
+          },
+          {
+            "time": 1796617580.924382,
+            "kind": "terminal_hold",
+            "data": {
+              "mode": 0,
+              "epoch": 2
+            }
+          },
+          {
+            "time": 1796617581.4369552,
+            "kind": "known_map_viewpoint_navigation",
+            "data": {
+              "viewpoint": {
+                "viewpoint_id": "shelf_view_thesis_shelf_00",
+                "position_xy": [
+                  -0.05249999999999999,
+                  0.77
+                ],
+                "yaw_rad": 0.0,
+                "standoff_m": 0.75,
+                "covered_y": [
+                  0.24484434634049934,
+                  1.2951556536595006
+                ]
+              },
+              "status": "succeeded",
+              "success": true,
+              "detail": "",
+              "map_profile": "retail_known_map_l1_v4_v9_mid360_floor"
+            }
+          },
+          {
+            "time": 1796617582.0868552,
+            "kind": "search_observation",
+            "data": {
+              "query": "红色商品",
+              "requested_color": "red",
+              "outcome": "authorized",
+              "reason": "target_visible",
+              "selection_reason": "unique visible target-colour candidate in the full frame; depth and pose confirmed from the live frame",
+              "selected_object_id": null,
+              "selected_candidate_id": "color[red]#2",
+              "selected_perception_track_id": "track_77146d65133f_color[red]#2",
+              "candidates": [
+                {
+                  "candidate_id": "color[red]#2",
+                  "color": "red",
+                  "confidence": 0.99,
+                  "depth_m": 0.712,
+                  "pose_xyzyaw": [
+                    0.9122164170904957,
+                    0.53419349162267,
+                    0.9567144961422565,
+                    0.0
+                  ],
+                  "visible": true,
+                  "pixel_count": 686,
+                  "bbox_px": [
+                    206,
+                    183,
+                    224,
+                    228
+                  ]
+                }
+              ],
+              "region": {
+                "expected_px": null,
+                "expected_depth_m": null,
+                "observed_depth_m": null,
+                "state": "unknown",
+                "detail": "no registered slot supplied"
+              },
+              "frame_sha256": "77146d65133f9d5faf4ebaa4dea45f8ac564979d78658c54f1550289cef6bfe2",
+              "model_output": {
+                "extractor": "saturated_hue_blob_segmenter_v1",
+                "frame_sha256": "77146d65133f9d5faf4ebaa4dea45f8ac564979d78658c54f1550289cef6bfe2",
+                "color_masks": {
+                  "red": 4394,
+                  "blue": 0,
+                  "green": 0,
+                  "yellow": 0,
+                  "magenta": 0
+                },
+                "candidate_count": 1,
+                "max_aspect_ratio": 4.0,
+                "slot_verdict": "unknown",
+                "depth_valid_fraction": 0.770156,
+                "pose_source": "image_depth_backprojection_map_frame",
+                "yaw_source": "unobserved_default_zero_not_object_orientation",
+                "identity_source": "visual_frame_candidate",
+                "mujoco_object_id_used": false,
+                "legacy_slot_binding": false
+              },
+              "selection_basis": "image_derived_candidates_not_oracle_object_id",
+              "physical_verification": false,
+              "target_observation": {
+                "perception_track_id": "track_77146d65133f_color[red]#2",
+                "task_target": "红色商品",
+                "color": "red",
+                "bbox_px": [
+                  206,
+                  183,
+                  224,
+                  228
+                ],
+                "position_camera_xyz": [
+                  0.2285010599691019,
+                  0.3552152841337857,
+                  0.712
+                ],
+                "position_map_xyz": [
+                  0.9122164170904957,
+                  0.53419349162267,
+                  0.9567144961422565
+                ],
+                "depth_valid_fraction": 1.0,
+                "timestamp_sec": 45.978,
+                "camera_frame": "thesis_head_color_optical_frame",
+                "map_frame": "map",
+                "tf_valid": true,
+                "confidence": 0.99,
+                "source": "rgbd_visual_observation",
+                "pointcloud_ref": null,
+                "mask_ref": null,
+                "metadata": {
+                  "arm_name": "right"
+                },
+                "mujoco_object_id": null,
+                "physical_verification": false
+              },
+              "frame_ref": "local_dependencies/openflex_roboos/runs/search_search_match_20261207_122554_424637/attempt01_frame.png",
+              "depth_ref": "local_dependencies/openflex_roboos/runs/search_search_match_20261207_122554_424637/attempt01_depth.png",
+              "attempt": 1,
+              "known_map_viewpoint": {
+                "viewpoint_id": "shelf_view_thesis_shelf_00",
+                "position_xy": [
+                  -0.05249999999999999,
+                  0.77
+                ],
+                "yaw_rad": 0.0,
+                "standoff_m": 0.75,
+                "covered_y": [
+                  0.24484434634049934,
+                  1.2951556536595006
+                ]
+              },
+              "known_map_profile": {
+                "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+                "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+                "map_version": 4,
+                "frame_id": "map",
+                "frozen": true,
+                "navigation_map_path": "local_dependencies/openflex_thesis/mujoco_maps/map_20261130_195114/2d/map.yaml",
+                "pointcloud_map_path": "local_dependencies/openflex_thesis/mujoco_maps/map_20261130_195114/3d/map.pcd",
+                "static_scene_path": "openflex_ws/src/openflex_thesis/openflex_thesis_experiments/config/known_map_v9_scene.yaml",
+                "localization_source": "prebuilt_map_localization",
+                "require_localization_quality": true,
+                "delivery_destination_id": "sim_delivery_top_left",
+                "target_semantics_only": true,
+                "target_pose_available": false,
+                "mujoco_object_id_available": false,
+                "viewpoint": {
+                  "source": "static_shelf_geometry",
+                  "standoff_m": 0.75,
+                  "lateral_step_m": 0.3,
+                  "horizontal_fov_rad": 1.2217304764,
+                  "clearance_m": 0.05,
+                  "navigable_bounds_m": [
+                    -2.95,
+                    2.95,
+                    0.3,
+                    3.95
+                  ],
+                  "footprint_half_extent_m": [
+                    0.46,
+                    0.45
+                  ],
+                  "footprint_padding_m": 0.02,
+                  "route_unreachable_viewpoints": [
+                    "shelf_view_shelf_group_1_00",
+                    "shelf_view_shelf_group_1_01",
+                    "shelf_view_shelf_group_1_02",
+                    "shelf_view_shelf_group_1_03",
+                    "shelf_view_shelf_group_1_04",
+                    "shelf_view_shelf_group_1_05"
+                  ]
+                }
+              },
+              "perception_evidence_ref": "local_dependencies/openflex_roboos/runs/search_search_match_20261207_122554_424637/attempt01_perception.json",
+              "simulation_evaluation_ref": "local_dependencies/openflex_roboos/runs/search_search_match_20261207_122554_424637/attempt01_evaluation.json"
+            }
+          },
+          {
+            "time": 1796617582.1144974,
+            "kind": "known_map_search_decision",
+            "data": {
+              "finished": true,
+              "outcome": "found",
+              "detail": "unique visible target-colour candidate in the full frame; depth and pose confirmed from the live frame",
+              "viewpoint_id": "shelf_view_thesis_shelf_00",
+              "selected_perception_track_id": "track_77146d65133f_color[red]#2"
+            }
+          },
+          {
+            "time": 1796617582.6431847,
+            "kind": "search_grasp_commissioning",
+            "data": {
+              "grasp_viewpoint_xyyaw": [
+                0.25,
+                0.6,
+                0.0
+              ],
+              "backend": "stage6_online_visual_grasp_subprocess"
+            }
+          },
+          {
+            "time": 1796617582.8830106,
+            "kind": "hold_before_preflight",
+            "data": {
+              "mode": 0,
+              "epoch": 2
+            }
+          },
+          {
+            "time": 1796617583.5609362,
+            "kind": "offline_geometry_preflight",
+            "data": {
+              "accepted": true,
+              "samples": 459,
+              "controller_path_samples": 421,
+              "waypoints": [
+                [
+                  0.25,
+                  0.6,
+                  -0.00236346718948655
+                ],
+                [
+                  0.25,
+                  0.6,
+                  0.0
+                ]
+              ],
+              "scope": "empty_robot_static_scene_sampled_translation_then_rotation",
+              "not_continuous_collision_proof": true,
+              "physical_navigation_validated": false
+            }
+          },
+          {
+            "time": 1796617584.0898893,
+            "kind": "control_acquired",
+            "data": {
+              "mode": 1,
+              "epoch": 3
+            }
+          },
+          {
+            "time": 1796617584.5691602,
+            "kind": "controller_goal_intent",
+            "data": {
+              "goal_uuid": "7b8f9d1710844220baa960931d77112b",
+              "endpoint": "/navigate_to_pose",
+              "phase": "navigation_waypoint"
+            }
+          },
+          {
+            "time": 1796617584.5841177,
+            "kind": "controller_goal_accepted",
+            "data": {
+              "goal_uuid": "7b8f9d1710844220baa960931d77112b",
+              "accepted": true,
+              "late": false
+            }
+          },
+          {
+            "time": 1796617589.8517025,
+            "kind": "controller_result",
+            "data": {
+              "goal_uuid": "7b8f9d1710844220baa960931d77112b",
+              "status": 4,
+              "terminal_confirmed": true
+            }
+          },
+          {
+            "time": 1796617590.3294117,
+            "kind": "action_result",
+            "data": {
+              "status": 4,
+              "waypoint": [
+                0.25,
+                0.6,
+                -0.00236346718948655
+              ]
+            }
+          },
+          {
+            "time": 1796617590.3329375,
+            "kind": "controller_goal_intent",
+            "data": {
+              "goal_uuid": "54a0723c99de4753904abae06a20bcc9",
+              "endpoint": "/navigate_to_pose",
+              "phase": "navigation_waypoint"
+            }
+          },
+          {
+            "time": 1796617590.346383,
+            "kind": "controller_goal_accepted",
+            "data": {
+              "goal_uuid": "54a0723c99de4753904abae06a20bcc9",
+              "accepted": true,
+              "late": false
+            }
+          },
+          {
+            "time": 1796617590.3699198,
+            "kind": "controller_result",
+            "data": {
+              "goal_uuid": "54a0723c99de4753904abae06a20bcc9",
+              "status": 4,
+              "terminal_confirmed": true
+            }
+          },
+          {
+            "time": 1796617590.377081,
+            "kind": "action_result",
+            "data": {
+              "status": 4,
+              "waypoint": [
+                0.25,
+                0.6,
+                0.0
+              ]
+            }
+          },
+          {
+            "time": 1796617590.8878136,
+            "kind": "measured_goal",
+            "data": {
+              "expected": [
+                0.25,
+                0.6,
+                0.0
+              ],
+              "actual": [
+                0.2484163206070994,
+                0.6008159453582587,
+                -0.0023634671894865503
+              ],
+              "gated_frame": "map->base_link",
+              "odom_actual": [
+                0.248416,
+                0.600816,
+                -0.002363
+              ],
+              "settled": true,
+              "position_error_m": 0.001782,
+              "yaw_error_rad": 0.002363,
+              "position_tolerance_m": 0.1,
+              "yaw_tolerance_rad": 0.12,
+              "map_frame_available": true,
+              "map_actual": [
+                0.248416,
+                0.600816,
+                -0.002363
+              ],
+              "odom_position_error_m": 0.001782,
+              "odom_yaw_error_rad": 0.002363
+            }
+          },
+          {
+            "time": 1796617591.2178442,
+            "kind": "terminal_hold",
+            "data": {
+              "mode": 0,
+              "epoch": 4
+            }
+          },
+          {
+            "time": 1796617686.5675993,
+            "kind": "visual_grasp_probe",
+            "data": {
+              "script": "probe_openflex_visual_grasp_execute.py",
+              "log": "/home/wgb/openflex_shop/local_dependencies/openflex_roboos/runs/search_match_20261207_122554_424637/probe_openflex_visual_grasp_execute_1796617593042632242.log",
+              "result": "/home/wgb/openflex_shop/local_dependencies/openflex_roboos/runs/search_match_20261207_122554_424637/stage6_visual_grasp/result.json",
+              "returncode": 0,
+              "failure_reasons": []
+            }
+          },
+          {
+            "time": 1796617686.5706472,
+            "kind": "visual_grasp_verified",
+            "data": {
+              "provenance": "Stage-6 subprocess + independent jaw-bracketed re-check; NOT physical",
+              "attachment_evidence": {
+                "object_id": "thesis_item_01",
+                "arm": "right",
+                "source": "mujoco_diagnostic_only_NOT_PHYSICAL",
+                "stamp": {
+                  "nanosec": 791999999,
+                  "sec": 149
+                },
+                "object_pose": {
+                  "position_m": [
+                    0.8268779665552866,
+                    0.5392982898925532,
+                    1.017728247056057
+                  ],
+                  "orientation_xyzw": [
+                    -0.0073646631786798405,
+                    -0.012236159261585795,
+                    0.9998829296403202,
+                    0.005492281555077748
+                  ],
+                  "frame_id": "map"
+                },
+                "hand_pose": {
+                  "position_m": [
+                    0.8363714930634549,
+                    0.5425748812232486,
+                    1.0056868158638865
+                  ],
+                  "orientation_xyzw": [
+                    0.7003424767081061,
+                    -0.05687369789156793,
+                    0.709448328744394,
+                    0.0544873072217836
+                  ],
+                  "frame_id": "map"
+                },
+                "attachment_transform": {
+                  "parent_frame": "map",
+                  "child_frame": "openarmx_right_hand",
+                  "translation_m": [
+                    0.01217245967601076,
+                    0.004673453928553194,
+                    -0.008709145496490477
+                  ],
+                  "orientation_xyzw": [
+                    0.04393835819665408,
+                    0.7051309863393368,
+                    0.05957279611423681,
+                    0.7052026621803326
+                  ]
+                },
+                "independently_measured": true
+              },
+              "result_ref": "local_dependencies/openflex_roboos/runs/search_match_20261207_122554_424637/stage6_visual_grasp/result.json"
+            }
+          },
+          {
+            "time": 1796617686.5731845,
+            "kind": "search_grasp_verified",
+            "data": {
+              "grasp_verified": true,
+              "attached_arm": "right",
+              "evaluation_ref": "local_dependencies/openflex_roboos/runs/search_match_20261207_122554_424637/stage6_visual_grasp/result.json"
+            }
+          },
+          {
+            "time": 1796617708.2078037,
+            "kind": "planning_probe",
+            "data": {
+              "script": "probe_openflex_release_place.py",
+              "report": "/home/wgb/openflex_shop/local_dependencies/openflex_roboos/runs/place_trajectory_20261207_122809_339811/result.json",
+              "blocked_at": null,
+              "error": null,
+              "elapsed_seconds": 20.582982582971454,
+              "motion_profile": "baseline"
+            }
+          },
+          {
+            "time": 1796617708.2225473,
+            "kind": "hold_before_preflight",
+            "data": {
+              "mode": 0,
+              "epoch": 6
+            }
+          },
+          {
+            "time": 1796617712.3074706,
+            "kind": "offline_geometry_preflight",
+            "data": {
+              "accepted": true,
+              "samples": 5262,
+              "controller_path_samples": 4691,
+              "waypoints": [
+                [
+                  0.2,
+                  2.5,
+                  0.0
+                ],
+                [
+                  -1.3,
+                  2.8,
+                  0.0
+                ],
+                [
+                  -1.3,
+                  2.8,
+                  3.141592653589793
+                ],
+                [
+                  -1.2999999999999998,
+                  3.45,
+                  3.141592653589793
+                ]
+              ],
+              "scope": "measured_rigid_payload_static_scene_sampled_translation_then_rotation",
+              "not_continuous_collision_proof": true,
+              "physical_navigation_validated": false
+            }
+          },
+          {
+            "time": 1796617712.3372731,
+            "kind": "control_acquired",
+            "data": {
+              "mode": 1,
+              "epoch": 7
+            }
+          },
+          {
+            "time": 1796617712.34324,
+            "kind": "controller_goal_intent",
+            "data": {
+              "goal_uuid": "498b2eb84bc34a768de7db281929f879",
+              "endpoint": "/navigate_to_pose",
+              "phase": "navigation_waypoint"
+            }
+          },
+          {
+            "time": 1796617712.3577554,
+            "kind": "controller_goal_accepted",
+            "data": {
+              "goal_uuid": "498b2eb84bc34a768de7db281929f879",
+              "accepted": true,
+              "late": false
+            }
+          },
+          {
+            "time": 1796617725.4264803,
+            "kind": "controller_result",
+            "data": {
+              "goal_uuid": "498b2eb84bc34a768de7db281929f879",
+              "status": 4,
+              "terminal_confirmed": true
+            }
+          },
+          {
+            "time": 1796617725.4347498,
+            "kind": "action_result",
+            "data": {
+              "status": 4,
+              "waypoint": [
+                0.2,
+                2.5,
+                0.0
+              ]
+            }
+          },
+          {
+            "time": 1796617725.438368,
+            "kind": "controller_goal_intent",
+            "data": {
+              "goal_uuid": "00522781d67c4ab2b337c64010e346eb",
+              "endpoint": "/navigate_to_pose",
+              "phase": "navigation_waypoint"
+            }
+          },
+          {
+            "time": 1796617725.45188,
+            "kind": "controller_goal_accepted",
+            "data": {
+              "goal_uuid": "00522781d67c4ab2b337c64010e346eb",
+              "accepted": true,
+              "late": false
+            }
+          },
+          {
+            "time": 1796617736.528858,
+            "kind": "controller_result",
+            "data": {
+              "goal_uuid": "00522781d67c4ab2b337c64010e346eb",
+              "status": 4,
+              "terminal_confirmed": true
+            }
+          },
+          {
+            "time": 1796617736.5369604,
+            "kind": "action_result",
+            "data": {
+              "status": 4,
+              "waypoint": [
+                -1.3,
+                2.8,
+                0.0
+              ]
+            }
+          },
+          {
+            "time": 1796617736.5404716,
+            "kind": "controller_goal_intent",
+            "data": {
+              "goal_uuid": "55f191cf1bc74be49b801a8b82653162",
+              "endpoint": "/navigate_to_pose",
+              "phase": "navigation_waypoint"
+            }
+          },
+          {
+            "time": 1796617736.5540652,
+            "kind": "controller_goal_accepted",
+            "data": {
+              "goal_uuid": "55f191cf1bc74be49b801a8b82653162",
+              "accepted": true,
+              "late": false
+            }
+          },
+          {
+            "time": 1796617747.2247553,
+            "kind": "controller_result",
+            "data": {
+              "goal_uuid": "55f191cf1bc74be49b801a8b82653162",
+              "status": 4,
+              "terminal_confirmed": true
+            }
+          },
+          {
+            "time": 1796617747.2678227,
+            "kind": "action_result",
+            "data": {
+              "status": 4,
+              "waypoint": [
+                -1.3,
+                2.8,
+                3.141592653589793
+              ]
+            }
+          },
+          {
+            "time": 1796617747.2701616,
+            "kind": "controller_goal_intent",
+            "data": {
+              "goal_uuid": "4ab3e8578eb2404c939d4d2dc372d5b0",
+              "endpoint": "/navigate_to_pose",
+              "phase": "navigation_waypoint"
+            }
+          },
+          {
+            "time": 1796617747.2833672,
+            "kind": "controller_goal_accepted",
+            "data": {
+              "goal_uuid": "4ab3e8578eb2404c939d4d2dc372d5b0",
+              "accepted": true,
+              "late": false
+            }
+          },
+          {
+            "time": 1796617754.0455997,
+            "kind": "controller_result",
+            "data": {
+              "goal_uuid": "4ab3e8578eb2404c939d4d2dc372d5b0",
+              "status": 4,
+              "terminal_confirmed": true
+            }
+          },
+          {
+            "time": 1796617754.6124609,
+            "kind": "action_result",
+            "data": {
+              "status": 4,
+              "waypoint": [
+                -1.2999999999999998,
+                3.45,
+                3.141592653589793
+              ]
+            }
+          },
+          {
+            "time": 1796617755.1225507,
+            "kind": "measured_goal",
+            "data": {
+              "expected": [
+                -1.2999999999999998,
+                3.45,
+                3.141592653589793
+              ],
+              "actual": [
+                -1.2999956876700576,
+                3.448208729782057,
+                -3.139228340548374
+              ],
+              "gated_frame": "map->base_link",
+              "odom_actual": [
+                -1.299996,
+                3.448209,
+                -3.139228
+              ],
+              "settled": true,
+              "position_error_m": 0.001791,
+              "yaw_error_rad": 0.002364,
+              "position_tolerance_m": 0.1,
+              "yaw_tolerance_rad": 0.12,
+              "map_frame_available": true,
+              "map_actual": [
+                -1.299996,
+                3.448209,
+                -3.139228
+              ],
+              "odom_position_error_m": 0.001791,
+              "odom_yaw_error_rad": 0.002364
+            }
+          },
+          {
+            "time": 1796617755.5984004,
+            "kind": "terminal_hold",
+            "data": {
+              "mode": 0,
+              "epoch": 8
+            }
+          },
+          {
+            "time": 1796617768.7906697,
+            "kind": "planning_probe",
+            "data": {
+              "script": "probe_openflex_release_place.py",
+              "report": "/home/wgb/openflex_shop/local_dependencies/openflex_roboos/runs/place_trajectory_20261207_122917_101324/result.json",
+              "blocked_at": null,
+              "error": null,
+              "elapsed_seconds": 12.632979573914781,
+              "motion_profile": "baseline"
+            }
+          },
+          {
+            "time": 1796617768.8069284,
+            "kind": "trajectory_start",
+            "data": {
+              "phase": "preplace",
+              "planned_points": 404,
+              "attached": true,
+              "duration_sec": 40.225183897
+            }
+          },
+          {
+            "time": 1796617768.8217027,
+            "kind": "controller_goal_intent",
+            "data": {
+              "goal_uuid": "a1ee9afb4c70416fb1c0520398293d95",
+              "endpoint": "/lift_joint_controller/follow_joint_trajectory",
+              "phase": "preplace"
+            }
+          },
+          {
+            "time": 1796617768.8460295,
+            "kind": "controller_goal_accepted",
+            "data": {
+              "goal_uuid": "a1ee9afb4c70416fb1c0520398293d95",
+              "accepted": true,
+              "late": false
+            }
+          },
+          {
+            "time": 1796617768.8608844,
+            "kind": "controller_goal_intent",
+            "data": {
+              "goal_uuid": "42d96b2cc2724d638a1363cf979df283",
+              "endpoint": "/right_joint_trajectory_controller/follow_joint_trajectory",
+              "phase": "preplace"
+            }
+          },
+          {
+            "time": 1796617768.938321,
+            "kind": "controller_goal_accepted",
+            "data": {
+              "goal_uuid": "42d96b2cc2724d638a1363cf979df283",
+              "accepted": true,
+              "late": false
+            }
+          },
+          {
+            "time": 1796617809.6836743,
+            "kind": "controller_result",
+            "data": {
+              "goal_uuid": "a1ee9afb4c70416fb1c0520398293d95",
+              "status": 4,
+              "terminal_confirmed": true,
+              "error_code": 0,
+              "error_string": "MuJoCo measured joint target and stationary velocities verified for 0.2s"
+            }
+          },
+          {
+            "time": 1796617809.6931157,
+            "kind": "controller_result",
+            "data": {
+              "goal_uuid": "42d96b2cc2724d638a1363cf979df283",
+              "status": 4,
+              "terminal_confirmed": true,
+              "error_code": 0,
+              "error_string": "MuJoCo measured joint target and stationary velocities verified for 0.2s"
+            }
+          },
+          {
+            "time": 1796617810.209107,
+            "kind": "trajectory_executed",
+            "data": {
+              "phase": "preplace",
+              "measured_stationary": true,
+              "controllers": [
+                "lift",
+                "right_arm"
+              ]
+            }
+          },
+          {
+            "time": 1796617810.3809738,
+            "kind": "trajectory_start",
+            "data": {
+              "phase": "place",
+              "planned_points": 25,
+              "attached": true,
+              "duration_sec": 2.380958498
+            }
+          },
+          {
+            "time": 1796617810.3852987,
+            "kind": "controller_goal_intent",
+            "data": {
+              "goal_uuid": "af1f91e5413047688400a2b30e002298",
+              "endpoint": "/lift_joint_controller/follow_joint_trajectory",
+              "phase": "place"
+            }
+          },
+          {
+            "time": 1796617810.399796,
+            "kind": "controller_goal_accepted",
+            "data": {
+              "goal_uuid": "af1f91e5413047688400a2b30e002298",
+              "accepted": true,
+              "late": false
+            }
+          },
+          {
+            "time": 1796617810.4032788,
+            "kind": "controller_goal_intent",
+            "data": {
+              "goal_uuid": "163ac280dbe14a73b5c93471e86c2cde",
+              "endpoint": "/right_joint_trajectory_controller/follow_joint_trajectory",
+              "phase": "place"
+            }
+          },
+          {
+            "time": 1796617810.416748,
+            "kind": "controller_goal_accepted",
+            "data": {
+              "goal_uuid": "163ac280dbe14a73b5c93471e86c2cde",
+              "accepted": true,
+              "late": false
+            }
+          },
+          {
+            "time": 1796617813.916459,
+            "kind": "controller_result",
+            "data": {
+              "goal_uuid": "af1f91e5413047688400a2b30e002298",
+              "status": 4,
+              "terminal_confirmed": true,
+              "error_code": 0,
+              "error_string": "MuJoCo measured joint target and stationary velocities verified for 0.2s"
+            }
+          },
+          {
+            "time": 1796617814.4767783,
+            "kind": "controller_result",
+            "data": {
+              "goal_uuid": "163ac280dbe14a73b5c93471e86c2cde",
+              "status": 4,
+              "terminal_confirmed": true,
+              "error_code": 0,
+              "error_string": "MuJoCo measured joint target and stationary velocities verified for 0.2s"
+            }
+          },
+          {
+            "time": 1796617814.993948,
+            "kind": "trajectory_executed",
+            "data": {
+              "phase": "place",
+              "measured_stationary": true,
+              "controllers": [
+                "lift",
+                "right_arm"
+              ]
+            }
+          },
+          {
+            "time": 1796617815.301423,
+            "kind": "actual_pose_release_requested",
+            "data": {
+              "target_map": [
+                -1.8473093795306443,
+                3.5237333797967723,
+                0.845
+              ],
+              "teleportation": false
+            }
+          },
+          {
+            "time": 1796617816.3426626,
+            "kind": "actual_release_settled",
+            "data": {
+              "detail": "MuJoCo actual-pose release: open gripper, detached box, table contact and 0.5s settled",
+              "physical_verification": false
+            }
+          },
+          {
+            "time": 1796617825.0238993,
+            "kind": "planning_probe",
+            "data": {
+              "script": "probe_openflex_release_place.py",
+              "report": "/home/wgb/openflex_shop/local_dependencies/openflex_roboos/runs/place_trajectory_20261207_123016_938677/result.json",
+              "blocked_at": "postplace_retract_planning",
+              "error": null,
+              "elapsed_seconds": 8.497909711906686,
+              "motion_profile": "baseline"
+            }
+          },
+          {
+            "time": 1796617826.1298711,
+            "kind": "search_delivery_result",
+            "data": {
+              "grasp_verified": true,
+              "place_status": "failed",
+              "place_verified": true
+            }
+          }
+        ],
+        "detail": "Post-release robot retreat rejected: postplace_retract_planning",
+        "stopped_confirmed": true,
+        "attempts": 1,
+        "search": {
+          "query": "红色商品",
+          "requested_color": "red",
+          "outcome": "authorized",
+          "reason": "target_visible",
+          "selection_reason": "unique visible target-colour candidate in the full frame; depth and pose confirmed from the live frame",
+          "selected_object_id": null,
+          "selected_candidate_id": "color[red]#2",
+          "selected_perception_track_id": "track_77146d65133f_color[red]#2",
+          "candidates": [
+            {
+              "candidate_id": "color[red]#2",
+              "color": "red",
+              "confidence": 0.99,
+              "depth_m": 0.712,
+              "pose_xyzyaw": [
+                0.9122164170904957,
+                0.53419349162267,
+                0.9567144961422565,
+                0.0
+              ],
+              "visible": true,
+              "pixel_count": 686,
+              "bbox_px": [
+                206,
+                183,
+                224,
+                228
+              ]
+            }
+          ],
+          "region": {
+            "expected_px": null,
+            "expected_depth_m": null,
+            "observed_depth_m": null,
+            "state": "unknown",
+            "detail": "no registered slot supplied"
+          },
+          "frame_sha256": "77146d65133f9d5faf4ebaa4dea45f8ac564979d78658c54f1550289cef6bfe2",
+          "model_output": {
+            "extractor": "saturated_hue_blob_segmenter_v1",
+            "frame_sha256": "77146d65133f9d5faf4ebaa4dea45f8ac564979d78658c54f1550289cef6bfe2",
+            "color_masks": {
+              "red": 4394,
+              "blue": 0,
+              "green": 0,
+              "yellow": 0,
+              "magenta": 0
+            },
+            "candidate_count": 1,
+            "max_aspect_ratio": 4.0,
+            "slot_verdict": "unknown",
+            "depth_valid_fraction": 0.770156,
+            "pose_source": "image_depth_backprojection_map_frame",
+            "yaw_source": "unobserved_default_zero_not_object_orientation",
+            "identity_source": "visual_frame_candidate",
+            "mujoco_object_id_used": false,
+            "legacy_slot_binding": false
+          },
+          "selection_basis": "image_derived_candidates_not_oracle_object_id",
+          "physical_verification": false,
+          "target_observation": {
+            "perception_track_id": "track_77146d65133f_color[red]#2",
+            "task_target": "红色商品",
+            "color": "red",
+            "bbox_px": [
+              206,
+              183,
+              224,
+              228
+            ],
+            "position_camera_xyz": [
+              0.2285010599691019,
+              0.3552152841337857,
+              0.712
+            ],
+            "position_map_xyz": [
+              0.9122164170904957,
+              0.53419349162267,
+              0.9567144961422565
+            ],
+            "depth_valid_fraction": 1.0,
+            "timestamp_sec": 45.978,
+            "camera_frame": "thesis_head_color_optical_frame",
+            "map_frame": "map",
+            "tf_valid": true,
+            "confidence": 0.99,
+            "source": "rgbd_visual_observation",
+            "pointcloud_ref": null,
+            "mask_ref": null,
+            "metadata": {
+              "arm_name": "right"
+            },
+            "mujoco_object_id": null,
+            "physical_verification": false
+          },
+          "frame_ref": "local_dependencies/openflex_roboos/runs/search_search_match_20261207_122554_424637/attempt01_frame.png",
+          "depth_ref": "local_dependencies/openflex_roboos/runs/search_search_match_20261207_122554_424637/attempt01_depth.png",
+          "attempt": 1,
+          "known_map_viewpoint": {
+            "viewpoint_id": "shelf_view_thesis_shelf_00",
+            "position_xy": [
+              -0.05249999999999999,
+              0.77
+            ],
+            "yaw_rad": 0.0,
+            "standoff_m": 0.75,
+            "covered_y": [
+              0.24484434634049934,
+              1.2951556536595006
+            ]
+          },
+          "known_map_profile": {
+            "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+            "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+            "map_version": 4,
+            "frame_id": "map",
+            "frozen": true,
+            "navigation_map_path": "local_dependencies/openflex_thesis/mujoco_maps/map_20261130_195114/2d/map.yaml",
+            "pointcloud_map_path": "local_dependencies/openflex_thesis/mujoco_maps/map_20261130_195114/3d/map.pcd",
+            "static_scene_path": "openflex_ws/src/openflex_thesis/openflex_thesis_experiments/config/known_map_v9_scene.yaml",
+            "localization_source": "prebuilt_map_localization",
+            "require_localization_quality": true,
+            "delivery_destination_id": "sim_delivery_top_left",
+            "target_semantics_only": true,
+            "target_pose_available": false,
+            "mujoco_object_id_available": false,
+            "viewpoint": {
+              "source": "static_shelf_geometry",
+              "standoff_m": 0.75,
+              "lateral_step_m": 0.3,
+              "horizontal_fov_rad": 1.2217304764,
+              "clearance_m": 0.05,
+              "navigable_bounds_m": [
+                -2.95,
+                2.95,
+                0.3,
+                3.95
+              ],
+              "footprint_half_extent_m": [
+                0.46,
+                0.45
+              ],
+              "footprint_padding_m": 0.02,
+              "route_unreachable_viewpoints": [
+                "shelf_view_shelf_group_1_00",
+                "shelf_view_shelf_group_1_01",
+                "shelf_view_shelf_group_1_02",
+                "shelf_view_shelf_group_1_03",
+                "shelf_view_shelf_group_1_04",
+                "shelf_view_shelf_group_1_05"
+              ]
+            }
+          },
+          "perception_evidence_ref": "local_dependencies/openflex_roboos/runs/search_search_match_20261207_122554_424637/attempt01_perception.json",
+          "simulation_evaluation_ref": "local_dependencies/openflex_roboos/runs/search_search_match_20261207_122554_424637/attempt01_evaluation.json"
+        },
+        "evidence_dir": "local_dependencies/openflex_roboos/runs/search_search_match_20261207_122554_424637",
+        "backend": "known_map_viewpoint_search_image_candidates_NOT_oracle_id",
+        "known_map_search": {
+          "outcome": "found",
+          "finished": true,
+          "detail": "unique visible target-colour candidate in the full frame; depth and pose confirmed from the live frame",
+          "viewpoints_total": 6,
+          "viewpoints_observed": 1,
+          "history": [
+            {
+              "viewpoint_id": "shelf_view_thesis_shelf_00",
+              "frame_age_sec": 0.744,
+              "depth_valid_fraction": 0.770156,
+              "settled": true,
+              "resolution_outcome": "authorized",
+              "resolution_reason": "target_visible"
+            }
+          ],
+          "physical_verification": false,
+          "robot_motion_executed": false,
+          "map_profile": {
+            "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+            "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+            "map_version": 4,
+            "frame_id": "map",
+            "frozen": true,
+            "navigation_map_path": "local_dependencies/openflex_thesis/mujoco_maps/map_20261130_195114/2d/map.yaml",
+            "pointcloud_map_path": "local_dependencies/openflex_thesis/mujoco_maps/map_20261130_195114/3d/map.pcd",
+            "static_scene_path": "openflex_ws/src/openflex_thesis/openflex_thesis_experiments/config/known_map_v9_scene.yaml",
+            "localization_source": "prebuilt_map_localization",
+            "require_localization_quality": true,
+            "delivery_destination_id": "sim_delivery_top_left",
+            "target_semantics_only": true,
+            "target_pose_available": false,
+            "mujoco_object_id_available": false,
+            "viewpoint": {
+              "source": "static_shelf_geometry",
+              "standoff_m": 0.75,
+              "lateral_step_m": 0.3,
+              "horizontal_fov_rad": 1.2217304764,
+              "clearance_m": 0.05,
+              "navigable_bounds_m": [
+                -2.95,
+                2.95,
+                0.3,
+                3.95
+              ],
+              "footprint_half_extent_m": [
+                0.46,
+                0.45
+              ],
+              "footprint_padding_m": 0.02,
+              "route_unreachable_viewpoints": [
+                "shelf_view_shelf_group_1_00",
+                "shelf_view_shelf_group_1_01",
+                "shelf_view_shelf_group_1_02",
+                "shelf_view_shelf_group_1_03",
+                "shelf_view_shelf_group_1_04",
+                "shelf_view_shelf_group_1_05"
+              ]
+            }
+          },
+          "color": "red",
+          "failure": null,
+          "target_observation": {
+            "perception_track_id": "track_77146d65133f_color[red]#2",
+            "task_target": "红色商品",
+            "color": "red",
+            "bbox_px": [
+              206,
+              183,
+              224,
+              228
+            ],
+            "position_camera_xyz": [
+              0.2285010599691019,
+              0.3552152841337857,
+              0.712
+            ],
+            "position_map_xyz": [
+              0.9122164170904957,
+              0.53419349162267,
+              0.9567144961422565
+            ],
+            "depth_valid_fraction": 1.0,
+            "timestamp_sec": 45.978,
+            "camera_frame": "thesis_head_color_optical_frame",
+            "map_frame": "map",
+            "tf_valid": true,
+            "confidence": 0.99,
+            "source": "rgbd_visual_observation",
+            "pointcloud_ref": null,
+            "mask_ref": null,
+            "metadata": {
+              "arm_name": "right"
+            },
+            "mujoco_object_id": null,
+            "physical_verification": false
+          }
+        },
+        "search_and_pick": {
+          "tool": "search_and_pick",
+          "request_id": "search_match_20261207_122554_424637",
+          "scope": "d3_nl_v9_pure_vision_search_and_pick_NOT_PHYSICAL",
+          "physical_verification": false,
+          "success": false,
+          "stopped_confirmed": true,
+          "search": {
+            "tool": "search_and_pick",
+            "outcome": "grasp_backend_failed",
+            "requested_color": "red",
+            "viewpoints_total": 6,
+            "viewpoints_observed": 1,
+            "history": [
+              {
+                "viewpoint_id": "shelf_view_thesis_shelf_00",
+                "frame_age_sec": 0.744,
+                "depth_valid_fraction": 0.770156,
+                "settled": true,
+                "resolution_outcome": "authorized",
+                "resolution_reason": "target_visible"
+              }
+            ],
+            "map_profile": {
+              "profile_id": "retail_known_map_l1_v4_v9_mid360_floor",
+              "map_id": "retail_fixture_sim_static_shelf_v9_20261130_195114",
+              "map_version": 4,
+              "frame_id": "map",
+              "frozen": true,
+              "navigation_map_path": "local_dependencies/openflex_thesis/mujoco_maps/map_20261130_195114/2d/map.yaml",
+              "pointcloud_map_path": "local_dependencies/openflex_thesis/mujoco_maps/map_20261130_195114/3d/map.pcd",
+              "static_scene_path": "openflex_ws/src/openflex_thesis/openflex_thesis_experiments/config/known_map_v9_scene.yaml",
+              "localization_source": "prebuilt_map_localization",
+              "require_localization_quality": true,
+              "delivery_destination_id": "sim_delivery_top_left",
+              "target_semantics_only": true,
+              "target_pose_available": false,
+              "mujoco_object_id_available": false,
+              "viewpoint": {
+                "source": "static_shelf_geometry",
+                "standoff_m": 0.75,
+                "lateral_step_m": 0.3,
+                "horizontal_fov_rad": 1.2217304764,
+                "clearance_m": 0.05,
+                "navigable_bounds_m": [
+                  -2.95,
+                  2.95,
+                  0.3,
+                  3.95
+                ],
+                "footprint_half_extent_m": [
+                  0.46,
+                  0.45
+                ],
+                "footprint_padding_m": 0.02,
+                "route_unreachable_viewpoints": [
+                  "shelf_view_shelf_group_1_00",
+                  "shelf_view_shelf_group_1_01",
+                  "shelf_view_shelf_group_1_02",
+                  "shelf_view_shelf_group_1_03",
+                  "shelf_view_shelf_group_1_04",
+                  "shelf_view_shelf_group_1_05"
+                ]
+              }
+            },
+            "perception_track_id": "track_77146d65133f_color[red]#2",
+            "selected_object_id": null,
+            "target_observation": {
+              "perception_track_id": "track_77146d65133f_color[red]#2",
+              "task_target": "红色商品",
+              "color": "red",
+              "bbox_px": [
+                206,
+                183,
+                224,
+                228
+              ],
+              "position_camera_xyz": [
+                0.2285010599691019,
+                0.3552152841337857,
+                0.712
+              ],
+              "position_map_xyz": [
+                0.9122164170904957,
+                0.53419349162267,
+                0.9567144961422565
+              ],
+              "depth_valid_fraction": 1.0,
+              "timestamp_sec": 45.978,
+              "camera_frame": "thesis_head_color_optical_frame",
+              "map_frame": "map",
+              "tf_valid": true,
+              "confidence": 0.99,
+              "source": "rgbd_visual_observation",
+              "pointcloud_ref": null,
+              "mask_ref": null,
+              "metadata": {
+                "arm_name": "right"
+              },
+              "mujoco_object_id": null,
+              "physical_verification": false
+            },
+            "identity": {
+              "perception_track_id": "track_77146d65133f_color[red]#2",
+              "selected_object_id": null,
+              "mujoco_object_id": null,
+              "identity_source": "visual_frame_candidate",
+              "source": "rgbd_visual_observation"
+            },
+            "attachment_verified": false,
+            "grasp": {
+              "grasp_verified": true,
+              "transport_safe": false,
+              "attachment_evidence_valid": true,
+              "backend": "skill_layer_stage6_visual_grasp_then_place_skill_NOT_PHYSICAL",
+              "attached_arm": "right",
+              "evaluation_ref": "local_dependencies/openflex_roboos/runs/search_match_20261207_122554_424637/stage6_visual_grasp/result.json",
+              "physical_verification": false
+            },
+            "physical_verification": false
+          },
+          "failure_reasons": [
+            "grasp_backend:attachment_not_verified"
+          ]
+        },
+        "finished_at": 1796617826.138682
+      },
+      "passed": false
+    }
+  ],
+  "passed_rounds": 0,
+  "total_rounds": 1,
+  "finished_at": "2026-12-07T12:30:26.864181+08:00"
+}

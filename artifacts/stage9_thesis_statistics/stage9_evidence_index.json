@@ -100,6 +100,13 @@
       "evidence": ["artifacts/stage8_6_reliability/skill_layer_batch/SKILL_LAYER_BATCH_CN.md"]
     },
     {
+      "id": "brain_in_loop_full_chain", "stage": "8.6", "condition": "A", "carrier": "formal skill layer + sim_navigation baseline + MCP; real RoboBrain2.5 decomposition each round; world = truth-TF isolation",
+      "denominator": 5, "success": 2, "metric": "NL decomposition accepted / world_up / search_and_pick authorized",
+      "nl_decomposition_accepted": 5, "world_up": 5, "full_chain_authorized": 2,
+      "detail": "NL 5/5 (each 1 attempt, all search_and_pick(红商品,red)); full chain 2/5=40%; all 3 failures post-grasp place leg, named place_collision_audit / no_valid_base_and_ik_candidate / postplace_retract_planning; one invalid driver batch (CUDA OOM ordering) discarded, not counted",
+      "evidence": ["artifacts/stage8_6_reliability/brain_in_loop_batch/BRAIN_IN_LOOP_BATCH_CN.md"]
+    },
+    {
       "id": "e1_direct_full_space", "stage": "4", "condition": "A", "carrier": "plan-only (MoveIt)",
       "denominator": 360, "success_ik": 0, "success_collision_free": 0,
       "evidence": ["artifacts/l1_e1_formal_run/L1_E1_FORMAL_RESULTS_CN.md"]
@@ -143,9 +150,9 @@
     }
   ],
   "outstanding_named_gaps": [
-    {"id": "e2_four_strategy_ablation", "detail": "E2 B0-B3 station selection frozen but not run (no executor, no results)"},
+    {"id": "e2_four_strategy_ablation", "detail": "E2 B0-B3 station selection frozen but not run (no executor, no results); THE remaining core experiment before formal statistics"},
     {"id": "d2_e2e_nav_standoff_wiring", "detail": "D2 Nav2-standoff end-to-end co-hosting integration_wired=false (named blocker); nav leg A/C 3/3 each"},
     {"id": "condition_b_place_leg", "detail": "real-Nav2 condition B place leg 1/13 (existing place-IK brittleness amplified); does not block the thesis, reported as limitation"},
-    {"id": "brain_in_the_loop_batch", "detail": "real RoboBrain2.5 NL -> search_and_pick -> formal skill layer MCP batch committed after this index"}
+    {"id": "brain_in_the_loop_batch", "detail": "DONE 2026-12-07: NL decomposition 5/5, full chain 2/5, failures post-grasp place leg (named); evidence artifacts/stage8_6_reliability/brain_in_loop_batch/"}
   ]
 }

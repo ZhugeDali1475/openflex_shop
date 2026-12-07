@@ -1,0 +1,55 @@
+{
+  "scope": "stage8_6_brain_in_the_loop_NL_decomposition_drives_formal_skill_MCP_NOT_PHYSICAL",
+  "physical_verification": false,
+  "rounds": 5,
+  "nl_decomposition_accepted": 5,
+  "world_up": 5,
+  "full_chain_authorized": 2,
+  "rounds_detail": [
+    {
+      "round_dir": "/tmp/opencode/runs/brain_in_loop_20261207B/round_1",
+      "nl_ok": true,
+      "query": "红色商品",
+      "color": "red",
+      "world_ok": true,
+      "chain_ok": false,
+      "failure": "search_and_pick_not_authorized"
+    },
+    {
+      "round_dir": "/tmp/opencode/runs/brain_in_loop_20261207B/round_2",
+      "nl_ok": true,
+      "query": "红色商品",
+      "color": "red",
+      "world_ok": true,
+      "chain_ok": true,
+      "failure": null
+    },
+    {
+      "round_dir": "/tmp/opencode/runs/brain_in_loop_20261207B/round_3",
+      "nl_ok": true,
+      "query": "红色商品",
+      "color": "red",
+      "world_ok": true,
+      "chain_ok": true,
+      "failure": null
+    },
+    {
+      "round_dir": "/tmp/opencode/runs/brain_in_loop_20261207B/round_4",
+      "nl_ok": true,
+      "query": "红色商品",
+      "color": "red",
+      "world_ok": true,
+      "chain_ok": false,
+      "failure": "search_and_pick_not_authorized"
+    },
+    {
+      "round_dir": "/tmp/opencode/runs/brain_in_loop_20261207B/round_5",
+      "nl_ok": true,
+      "query": "红色商品",
+      "color": "red",
+      "world_ok": true,
+      "chain_ok": false,
+      "failure": "search_and_pick_not_authorized"
+    }
+  ]
+}

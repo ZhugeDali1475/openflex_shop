@@ -1,0 +1,232 @@
+{
+  "scope": "d3_nl_decomposition_only_NOT_PHYSICAL",
+  "physical_verification": false,
+  "task": "请把货架上的红色商品取下来，送到交付台并放稳。",
+  "model": "robobrain2.5-4b-gguf",
+  "base_url": "http://127.0.0.1:4567/v1",
+  "attempts_allowed": 3,
+  "attempts": [
+    {
+      "attempt": 1,
+      "response_sha256": "3c4098b3e1b51b6945a583908580bbbf19cf2f5ffaac613f9ab06c56cceed988",
+      "skill_call": {
+        "name": "search_and_pick",
+        "arguments": {
+          "query": "红色商品",
+          "color": "red"
+        }
+      },
+      "validated": true,
+      "is_required_skill": true
+    }
+  ],
+  "request": {
+    "model": "robobrain2.5-4b-gguf",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是 OpenFlex 隔离仿真的自然语言前端，只负责把用户的中文取送指令分解为**恰一个**\n已登记技能调用，供技能层执行。你在任何情况下都不得输出位姿、速度、坐标、路径、槽位编号、\n控制器或调试句柄；也不得输出 request_id、timeout_sec 或仿真 object_id —— 这些参数由宿主创建，\n根本不在你的工具定义里。不要在文本里编造成功、对象或目的地。\n选择最贴合任务的那一个工具并给出它的已登记参数：\n- 目标位置未确认时，优先 search_and_pick(query=非空中文查询, color∈已登记颜色)。\n- 约束：只选择一个工具；只填该工具 schema 里声明的字段。"
+      },
+      {
+        "role": "user",
+        "content": "用户任务：请把货架上的红色商品取下来，送到交付台并放稳。"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_robot_state",
+          "description": "读取 OpenFlex 当前真实 ROS 状态，不移动机器人。",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "observe_scene",
+          "description": "读取头部相机实时图像与独立标记的仿真 Oracle 目标数据，不移动机器人。",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "navigate_to_target",
+          "description": "在隔离仿真中导航到登记站点（pickup_zone / delivery_zone）。禁止自由坐标。",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "target_id": {
+                "type": "string",
+                "enum": [
+                  "pickup_zone",
+                  "delivery_zone"
+                ]
+              }
+            },
+            "required": [
+              "target_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "grasp_object",
+          "description": "凭实时 RGB-D 视觉身份抓取一件已登记商品；禁止传仿真 object_id。",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "perception_track_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "perception_track_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "place_to_affordance",
+          "description": "把已抓稳的商品放到登记交付台（delivery_zone）。",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "object_id": {
+                "type": "string",
+                "enum": [
+                  "thesis_item_01"
+                ]
+              },
+              "affordance_id": {
+                "type": "string",
+                "enum": [
+                  "delivery_zone"
+                ]
+              }
+            },
+            "required": [
+              "object_id",
+              "affordance_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "search_and_pick",
+          "description": "按自然语言查询用头部相机图像消歧，唯一可见目标才抓取；空位/遮挡/错类/多义一律安全结束。",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "color": {
+                "type": "string",
+                "enum": [
+                  "red",
+                  "blue",
+                  "green",
+                  "yellow",
+                  "magenta"
+                ]
+              }
+            },
+            "required": [
+              "query",
+              "color"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "parallel_tool_calls": false,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "max_tokens": 256,
+    "stream": false
+  },
+  "response": {
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "search_and_pick",
+                "arguments": "{\"query\": \"红色商品\", \"color\": \"red\"}"
+              },
+              "id": "hZtLzMLMOiEU3hbBhipzRCFKFSnC3HNJ"
+            }
+          ]
+        }
+      }
+    ],
+    "created": 1796616273,
+    "model": "robobrain2.5-4b-gguf",
+    "system_fingerprint": "b12110-cd959bae9",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 826,
+      "total_tokens": 854,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "id": "chatcmpl-P5JqSZh9osbQTpgyzb5zaxVCJcguISOh",
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 826,
+      "prompt_ms": 268.231,
+      "prompt_per_token_ms": 0.32473486682808717,
+      "prompt_per_second": 3079.435262889077,
+      "predicted_n": 28,
+      "predicted_ms": 353.042,
+      "predicted_per_token_ms": 13.07562962962963,
+      "predicted_per_second": 76.47815274103365
+    }
+  },
+  "skill_call": {
+    "name": "search_and_pick",
+    "arguments": {
+      "query": "红色商品",
+      "color": "red"
+    }
+  },
+  "validated": true,
+  "failure": null,
+  "satisfies_required_skill": true,
+  "elapsed_seconds": 0.6343958389479667,
+  "response_sha256": "3c4098b3e1b51b6945a583908580bbbf19cf2f5ffaac613f9ab06c56cceed988"
+}
